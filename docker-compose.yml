@@ -65,7 +65,13 @@ services:
       - /app/node_modules
     ports: ["3000:3000"]
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      # All current API calls happen in Server Components (see src/app),
+      # so this only ever needs to resolve from inside the container —
+      # hence the "backend" service DNS name, not localhost. If a Client
+      # Component ever fetches the API directly from the browser, that
+      # call needs a browser-reachable URL (http://localhost:8000/api)
+      # instead, since "backend" isn't resolvable outside the compose network.
+      NEXT_PUBLIC_API_URL: http://backend:8000/api
     depends_on: [backend]
 
   # Uncomment once search volume justifies it (see PLAN.md)
