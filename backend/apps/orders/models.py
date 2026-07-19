@@ -13,8 +13,13 @@ class Order(TimeStampedModel):
         CANCELLED = "cancelled", "Cancelled"
         REFUNDED = "refunded", "Refunded"
 
+    class Channel(models.TextChoices):
+        ONLINE = "online", "Online"
+        POS = "pos", "In-store"
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    channel = models.CharField(max_length=10, choices=Channel.choices, default=Channel.ONLINE)
     total_cents = models.PositiveIntegerField()
     currency = models.CharField(max_length=3, default="UGX")
     shipping_address = models.JSONField()

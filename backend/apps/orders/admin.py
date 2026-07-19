@@ -17,8 +17,8 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "status", "total_cents", "currency", "created_at"]
-    list_filter = ["status", "currency"]
+    list_display = ["id", "user", "status", "channel", "total_cents", "currency", "created_at"]
+    list_filter = ["status", "channel", "currency"]
     search_fields = ["id", "user__email"]
     date_hierarchy = "created_at"
     list_select_related = ["user"]
