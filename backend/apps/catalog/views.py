@@ -35,8 +35,14 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ["category__slug", "brand__slug", "is_featured"]
-    search_fields = ["name", "description"]
+    search_fields = ["name", "description", "variants__sku"]
     ordering_fields = ["created_at", "price_cents"]
+
+    def filter_queryset(self, queryset):
+        # Searching across variants__sku joins to a to-many relation, which
+        # can duplicate a product row per matching variant — collapse back
+        # to distinct products.
+        return super().filter_queryset(queryset).distinct()
 
     @action(detail=False, methods=["get"])
     def best_sellers(self, request):
