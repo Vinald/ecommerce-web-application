@@ -1,14 +1,6 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
+import type { Category, Paginated, Product } from "./types";
 
-export type Product = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  price_cents: number;
-  currency: string;
-  images: { image: string; alt_text: string }[];
-};
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
@@ -21,10 +13,18 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-export function getProducts() {
-  return apiFetch<{ results: Product[] }>("/catalog/products/");
+export function getProducts(params?: { category?: string; q?: string }) {
+  const search = new URLSearchParams();
+  if (params?.category) search.set("category__slug", params.category);
+  if (params?.q) search.set("search", params.q);
+  const qs = search.toString();
+  return apiFetch<Paginated<Product>>(`/catalog/products/${qs ? `?${qs}` : ""}`);
 }
 
 export function getProduct(slug: string) {
   return apiFetch<Product>(`/catalog/products/${slug}/`);
+}
+
+export function getCategories() {
+  return apiFetch<Paginated<Category>>("/catalog/categories/");
 }
