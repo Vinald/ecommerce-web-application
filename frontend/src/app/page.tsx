@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getBestSellers, getBrands, getCategories, getFeaturedProducts, getLatestProducts, getProducts } from "@/lib/api";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductSection } from "@/components/ProductSection";
+import { CategoryTile } from "@/components/CategoryTile";
+import { BrandTile } from "@/components/BrandTile";
 
 // Statically generated at build time, refreshed via ISR (see revalidate in lib/api.ts)
 export default async function HomePage({
@@ -28,6 +30,24 @@ export default async function HomePage({
 
       {isUnfiltered && (
         <>
+          <section className="mb-12">
+            <h2 className="text-lg font-semibold mb-4">Shop by category</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+              {categories.map((c) => (
+                <CategoryTile key={c.id} category={c} />
+              ))}
+            </div>
+          </section>
+
+          <section className="mb-12">
+            <h2 className="text-lg font-semibold mb-4">Shop by brand</h2>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
+              {brands.map((b) => (
+                <BrandTile key={b.id} brand={b} />
+              ))}
+            </div>
+          </section>
+
           <ProductSection title="Featured" products={featured} />
           <ProductSection title="New Arrivals" products={latest} />
           <ProductSection title="Best Sellers" products={bestSellers} />
