@@ -1,0 +1,93 @@
+import pytest
+
+from apps.core.factories import (
+    BrandFactory,
+    CategoryFactory,
+    OrderItemFactory,
+    ProductFactory,
+    ProductVariantFactory,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def test_product_list_excludes_inactive_products(api_client):
+    ProductFactory(name="Active", is_active=True)
+    ProductFactory(name="Hidden", is_active=False)
+
+    res = api_client.get("/api/catalog/products/")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert "Active" in names
+    assert "Hidden" not in names
+
+
+def test_filter_by_category_slug(api_client):
+    boards = CategoryFactory(slug="boards")
+    sensors = CategoryFactory(slug="sensors")
+    ProductFactory(name="Board Product", category=boards)
+    ProductFactory(name="Sensor Product", category=sensors)
+
+    res = api_client.get("/api/catalog/products/?category__slug=boards")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Board Product"]
+
+
+def test_filter_by_brand_slug(api_client):
+    acme = BrandFactory(slug="acme")
+    ProductFactory(name="Acme Product", brand=acme)
+    ProductFactory(name="Unbranded Product", brand=None)
+
+    res = api_client.get("/api/catalog/products/?brand__slug=acme")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Acme Product"]
+
+
+def test_search_by_name(api_client):
+    ProductFactory(name="Raspberry Pi 4", description="")
+    ProductFactory(name="Arduino Uno", description="")
+
+    res = api_client.get("/api/catalog/products/?search=raspberry")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Raspberry Pi 4"]
+
+
+def test_is_featured_filter(api_client):
+    ProductFactory(name="Featured", is_featured=True)
+    ProductFactory(name="Regular", is_featured=False)
+
+    res = api_client.get("/api/catalog/products/?is_featured=true")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Featured"]
+
+
+def test_product_detail_by_slug(api_client):
+    product = ProductFactory(slug="my-product")
+
+    res = api_client.get(f"/api/catalog/products/{product.slug}/")
+
+    assert res.status_code == 200
+    assert res.data["slug"] == "my-product"
+
+
+def test_best_sellers_ranks_by_total_units_sold(api_client):
+    popular = ProductFactory(name="Popular")
+    unpopular = ProductFactory(name="Unpopular")
+    never_sold = ProductFactory(name="Never Sold")
+
+    popular_variant = ProductVariantFactory(product=popular)
+    unpopular_variant = ProductVariantFactory(product=unpopular)
+    ProductVariantFactory(product=never_sold)
+
+    OrderItemFactory(variant=popular_variant, quantity=10)
+    OrderItemFactory(variant=unpopular_variant, quantity=1)
+
+    res = api_client.get("/api/catalog/products/best_sellers/")
+
+    names = [p["name"] for p in res.data]
+    assert names[0] == "Popular"
+    assert "Never Sold" not in names
