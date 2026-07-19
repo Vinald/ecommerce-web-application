@@ -1,36 +1,52 @@
 import Link from "next/link";
-import { getCategories, getProducts } from "@/lib/api";
-import { formatPrice } from "@/lib/format";
+import { getBestSellers, getBrands, getCategories, getFeaturedProducts, getLatestProducts, getProducts } from "@/lib/api";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductSection } from "@/components/ProductSection";
 
 // Statically generated at build time, refreshed via ISR (see revalidate in lib/api.ts)
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { category?: string; q?: string };
+  searchParams: { category?: string; brand?: string; q?: string };
 }) {
-  const { category, q } = searchParams;
-  const [{ results: products }, { results: categories }] = await Promise.all([
-    getProducts({ category, q }),
-    getCategories(),
-  ]);
+  const { category, brand, q } = searchParams;
+  const isUnfiltered = !category && !brand && !q;
+
+  const [{ results: products }, { results: categories }, { results: brands }, featured, latest, bestSellers] =
+    await Promise.all([
+      getProducts({ category, brand, q }),
+      getCategories(),
+      getBrands(),
+      isUnfiltered ? getFeaturedProducts().then((r) => r.results) : Promise.resolve([]),
+      isUnfiltered ? getLatestProducts().then((r) => r.results.slice(0, 6)) : Promise.resolve([]),
+      isUnfiltered ? getBestSellers() : Promise.resolve([]),
+    ]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-2xl font-semibold mb-6">Shop</h1>
 
-      <div className="flex flex-wrap gap-2 mb-8">
+      {isUnfiltered && (
+        <>
+          <ProductSection title="Featured" products={featured} />
+          <ProductSection title="New Arrivals" products={latest} />
+          <ProductSection title="Best Sellers" products={bestSellers} />
+        </>
+      )}
+
+      <div className="flex flex-wrap gap-2 mb-3">
         <Link
           href="/"
           className={`px-3 py-1.5 text-sm rounded-full border ${
             !category ? "bg-black text-white border-black" : "border-gray-300"
           }`}
         >
-          All
+          All categories
         </Link>
         {categories.map((c) => (
           <Link
             key={c.id}
-            href={`/?category=${c.slug}`}
+            href={`/?category=${c.slug}${brand ? `&brand=${brand}` : ""}`}
             className={`px-3 py-1.5 text-sm rounded-full border ${
               category === c.slug ? "bg-black text-white border-black" : "border-gray-300"
             }`}
@@ -40,16 +56,34 @@ export default async function HomePage({
         ))}
       </div>
 
+      <div className="flex flex-wrap gap-2 mb-8">
+        <Link
+          href={category ? `/?category=${category}` : "/"}
+          className={`px-3 py-1.5 text-sm rounded-full border ${
+            !brand ? "bg-black text-white border-black" : "border-gray-300"
+          }`}
+        >
+          All brands
+        </Link>
+        {brands.map((b) => (
+          <Link
+            key={b.id}
+            href={`/?brand=${b.slug}${category ? `&category=${category}` : ""}`}
+            className={`px-3 py-1.5 text-sm rounded-full border ${
+              brand === b.slug ? "bg-black text-white border-black" : "border-gray-300"
+            }`}
+          >
+            {b.name}
+          </Link>
+        ))}
+      </div>
+
       {products.length === 0 ? (
         <p className="text-gray-500">No products found.</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
           {products.map((p) => (
-            <Link key={p.id} href={`/products/${p.slug}`} className="block">
-              <div className="aspect-square bg-gray-100 rounded-lg mb-2" />
-              <p className="text-sm font-medium">{p.name}</p>
-              <p className="text-sm text-gray-500">{formatPrice(p.price_cents, p.currency)}</p>
-            </Link>
+            <ProductCard key={p.id} product={p} />
           ))}
         </div>
       )}

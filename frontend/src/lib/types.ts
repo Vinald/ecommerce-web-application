@@ -12,6 +12,12 @@ export type Category = {
   parent: number | null;
 };
 
+export type Brand = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
 export type ProductImage = {
   id: number;
   image: string;
@@ -35,9 +41,12 @@ export type Product = {
   price_cents: number;
   currency: string;
   is_active: boolean;
+  is_featured: boolean;
   category: Category;
+  brand: Brand | null;
   images: ProductImage[];
   variants: ProductVariant[];
+  created_at: string;
 };
 
 export type Address = {

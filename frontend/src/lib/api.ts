@@ -1,4 +1,4 @@
-import type { Category, Paginated, Product } from "./types";
+import type { Brand, Category, Paginated, Product } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
@@ -13,9 +13,10 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-export function getProducts(params?: { category?: string; q?: string }) {
+export function getProducts(params?: { category?: string; brand?: string; q?: string }) {
   const search = new URLSearchParams();
   if (params?.category) search.set("category__slug", params.category);
+  if (params?.brand) search.set("brand__slug", params.brand);
   if (params?.q) search.set("search", params.q);
   const qs = search.toString();
   return apiFetch<Paginated<Product>>(`/catalog/products/${qs ? `?${qs}` : ""}`);
@@ -27,4 +28,20 @@ export function getProduct(slug: string) {
 
 export function getCategories() {
   return apiFetch<Paginated<Category>>("/catalog/categories/");
+}
+
+export function getBrands() {
+  return apiFetch<Paginated<Brand>>("/catalog/brands/");
+}
+
+export function getFeaturedProducts() {
+  return apiFetch<Paginated<Product>>("/catalog/products/?is_featured=true");
+}
+
+export function getLatestProducts() {
+  return apiFetch<Paginated<Product>>("/catalog/products/?ordering=-created_at");
+}
+
+export function getBestSellers() {
+  return apiFetch<Product[]>("/catalog/products/best_sellers/");
 }
