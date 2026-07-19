@@ -60,7 +60,7 @@ class Command(BaseCommand):
                     "name": "Raspberry Pi 4 Model B",
                     "slug": "raspberry-pi-4-model-b",
                     "description": "64-bit quad-core 1.5GHz, dual micro-HDMI (4K@60Hz), Gigabit Ethernet, WiFi + Bluetooth 5.0.",
-                    "price_cents": 420000,
+                    "price": 420000,
                     "is_featured": True,
                     "variants": [
                         {"sku": "RPI4-2GB", "attributes": {"ram": "2GB"}, "stock_quantity": 10},
@@ -74,7 +74,7 @@ class Command(BaseCommand):
                     "name": "Raspberry Pi 5",
                     "slug": "raspberry-pi-5",
                     "description": "2.4GHz quad-core Cortex-A76, PCIe 2.0, dual 4Kp60 HDMI, faster GPIO and I/O throughout.",
-                    "price_cents": 650000,
+                    "price": 650000,
                     "is_featured": True,
                     "variants": [
                         {"sku": "RPI5-4GB", "attributes": {"ram": "4GB"}, "stock_quantity": 6},
@@ -87,7 +87,7 @@ class Command(BaseCommand):
                     "name": "Arduino Uno R3",
                     "slug": "arduino-uno-r3",
                     "description": "ATmega328P microcontroller board, 14 digital I/O pins, USB-powered, the classic starter board.",
-                    "price_cents": 55000,
+                    "price": 55000,
                     "is_featured": True,
                     "variants": [
                         {"sku": "ARD-UNO-R3", "attributes": {}, "stock_quantity": 30},
@@ -99,7 +99,7 @@ class Command(BaseCommand):
                     "name": "ESP32 Dev Board",
                     "slug": "esp32-dev-board",
                     "description": "Dual-core WiFi + Bluetooth microcontroller module, ideal for IoT projects.",
-                    "price_cents": 60000,
+                    "price": 60000,
                     "variants": [
                         {"sku": "ESP32-DEVKIT", "attributes": {}, "stock_quantity": 25},
                     ],
@@ -109,7 +109,7 @@ class Command(BaseCommand):
                     "name": "DHT22 Temperature & Humidity Sensor",
                     "slug": "dht22-temperature-humidity-sensor",
                     "description": "Digital sensor with capacitive humidity and thermistor for accurate readings.",
-                    "price_cents": 25000,
+                    "price": 25000,
                     "variants": [
                         {"sku": "DHT22", "attributes": {}, "stock_quantity": 40},
                     ],
@@ -119,7 +119,7 @@ class Command(BaseCommand):
                     "name": "HC-SR04 Ultrasonic Distance Sensor",
                     "slug": "hc-sr04-ultrasonic-sensor",
                     "description": "Non-contact distance measurement from 2cm to 400cm.",
-                    "price_cents": 15000,
+                    "price": 15000,
                     "variants": [
                         {"sku": "HCSR04", "attributes": {}, "stock_quantity": 50},
                     ],
@@ -129,7 +129,7 @@ class Command(BaseCommand):
                     "name": "HC-SR501 PIR Motion Sensor",
                     "slug": "hc-sr501-pir-motion-sensor",
                     "description": "Passive infrared motion sensor with adjustable sensitivity and delay.",
-                    "price_cents": 18000,
+                    "price": 18000,
                     "variants": [
                         {"sku": "HCSR501", "attributes": {}, "stock_quantity": 35},
                     ],
@@ -139,7 +139,7 @@ class Command(BaseCommand):
                     "name": "SIM800L GSM/GPRS Module",
                     "slug": "sim800l-gsm-gprs-module",
                     "description": "Quad-band GSM/GPRS module for SMS, calls, and mobile data connectivity.",
-                    "price_cents": 45000,
+                    "price": 45000,
                     "variants": [
                         {"sku": "SIM800L", "attributes": {}, "stock_quantity": 15},
                     ],
@@ -149,7 +149,7 @@ class Command(BaseCommand):
                     "name": "NEO-6M GPS Module",
                     "slug": "neo-6m-gps-module",
                     "description": "u-blox NEO-6M GPS receiver module with external antenna.",
-                    "price_cents": 35000,
+                    "price": 35000,
                     "variants": [
                         {"sku": "NEO6M", "attributes": {}, "stock_quantity": 20},
                     ],
@@ -159,7 +159,7 @@ class Command(BaseCommand):
                     "name": "HC-05 Bluetooth Module",
                     "slug": "hc-05-bluetooth-module",
                     "description": "Serial Bluetooth module for wireless UART communication.",
-                    "price_cents": 20000,
+                    "price": 20000,
                     "variants": [
                         {"sku": "HC05", "attributes": {}, "stock_quantity": 30},
                     ],
@@ -169,7 +169,7 @@ class Command(BaseCommand):
                     "name": "Breadboard MB102",
                     "slug": "breadboard-mb102",
                     "description": "Solderless prototyping breadboard for circuit building.",
-                    "price_cents": 8000,
+                    "price": 8000,
                     "variants": [
                         {"sku": "MB102-400", "attributes": {"points": "400"}, "stock_quantity": 30},
                         {"sku": "MB102-830", "attributes": {"points": "830"}, "price_override_cents": 15000, "stock_quantity": 20},
@@ -180,7 +180,7 @@ class Command(BaseCommand):
                     "name": "Jumper Wire Set (40pcs)",
                     "slug": "jumper-wire-set-40pcs",
                     "description": "Breadboard jumper wires for prototyping, sold in packs of 40.",
-                    "price_cents": 8000,
+                    "price": 8000,
                     "variants": [
                         {"sku": "JMP-MM", "attributes": {"type": "male-to-male"}, "stock_quantity": 40},
                         {"sku": "JMP-MF", "attributes": {"type": "male-to-female"}, "stock_quantity": 40},
@@ -192,7 +192,7 @@ class Command(BaseCommand):
                     "name": "L298N Motor Driver Module",
                     "slug": "l298n-motor-driver-module",
                     "description": "Dual H-bridge motor driver for controlling DC and stepper motors.",
-                    "price_cents": 30000,
+                    "price": 30000,
                     "variants": [
                         {"sku": "L298N", "attributes": {}, "stock_quantity": 20},
                     ],
@@ -220,7 +220,7 @@ class Command(BaseCommand):
 
         for sku, quantity in DEMO_SALES:
             variant = variants_by_sku[sku]
-            unit_price_cents = variant.price_override_cents or variant.product.price_cents
+            unit_price_cents = variant.price_override_cents or variant.product.price
             order = Order.objects.create(
                 user=demo_user,
                 status=Order.Status.PAID,

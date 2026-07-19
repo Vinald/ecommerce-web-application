@@ -29,7 +29,7 @@ def test_order_creation_requires_authentication(api_client):
 
 
 def test_order_creation_computes_price_from_variant_ignoring_client_input(auth_client):
-    variant = ProductVariantFactory(product__price_cents=50000)
+    variant = ProductVariantFactory(product__price=50000)
 
     res = auth_client.post(
         "/api/orders/",
@@ -50,7 +50,7 @@ def test_order_creation_computes_price_from_variant_ignoring_client_input(auth_c
 
 
 def test_order_creation_uses_variant_price_override_when_set(auth_client):
-    variant = ProductVariantFactory(product__price_cents=50000, price_override_cents=30000)
+    variant = ProductVariantFactory(product__price=50000, price_override_cents=30000)
 
     res = auth_client.post(
         "/api/orders/",

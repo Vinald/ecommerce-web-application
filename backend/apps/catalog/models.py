@@ -29,7 +29,7 @@ class Product(TimeStampedModel):
     name = models.CharField(max_length=255)
     slug = models.SlugField(unique=True)
     description = models.TextField(blank=True)
-    price_cents = models.PositiveIntegerField()
+    price = models.PositiveIntegerField()
     currency = models.CharField(max_length=3, default="UGX")
     is_active = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)

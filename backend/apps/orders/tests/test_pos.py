@@ -28,7 +28,7 @@ def test_pos_sale_requires_staff(auth_client):
 
 
 def test_pos_cash_sale_creates_paid_in_store_order(staff_client):
-    variant = ProductVariantFactory(product__price_cents=20000, stock_quantity=10)
+    variant = ProductVariantFactory(product__price=20000, stock_quantity=10)
 
     res = staff_client.post(
         "/api/orders/pos/",

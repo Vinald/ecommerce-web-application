@@ -32,7 +32,7 @@ def price_and_reserve_items(items_data):
         variant.stock_quantity -= quantity
         variant.save(update_fields=["stock_quantity"])
 
-        unit_price_cents = variant.price_override_cents or variant.product.price_cents
+        unit_price_cents = variant.price_override_cents or variant.product.price
         currency = variant.product.currency
         total_cents += unit_price_cents * quantity
         priced_items.append((variant, quantity, unit_price_cents))

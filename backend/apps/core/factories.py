@@ -48,7 +48,7 @@ class ProductFactory(factory.django.DjangoModelFactory):
     name = factory.Sequence(lambda n: f"Product {n}")
     slug = factory.Sequence(lambda n: f"product-{n}")
     description = "A test product"
-    price_cents = 10000
+    price = 10000
     currency = "UGX"
     is_active = True
 

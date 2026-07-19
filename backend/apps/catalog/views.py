@@ -36,7 +36,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ["category__slug", "brand__slug", "is_featured"]
     search_fields = ["name", "description", "variants__sku"]
-    ordering_fields = ["created_at", "price_cents"]
+    ordering_fields = ["created_at", "price"]
 
     def filter_queryset(self, queryset):
         # Searching across variants__sku joins to a to-many relation, which

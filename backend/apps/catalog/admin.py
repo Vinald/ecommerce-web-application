@@ -16,7 +16,7 @@ class ProductVariantInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ["name", "category", "brand", "price_cents", "is_active", "is_featured"]
+    list_display = ["name", "category", "brand", "price", "is_active", "is_featured"]
     list_editable = ["is_active", "is_featured"]
     list_filter = ["is_active", "is_featured", "category", "brand"]
     search_fields = ["name", "description"]
