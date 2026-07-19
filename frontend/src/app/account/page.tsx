@@ -100,10 +100,13 @@ const emptyAddressForm = {
   is_default: false,
 };
 
+type AddressFormValues = typeof emptyAddressForm;
+
 function AddressBook() {
   const [addresses, setAddresses] = useState<Address[]>([]);
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(emptyAddressForm);
+  // null = no form shown, "new" = adding, a number = editing that address's id
+  const [editingId, setEditingId] = useState<number | "new" | null>(null);
+  const [form, setForm] = useState<AddressFormValues>(emptyAddressForm);
   const [error, setError] = useState<string | null>(null);
 
   async function loadAddresses() {
@@ -115,13 +118,36 @@ function AddressBook() {
     loadAddresses().catch(() => {});
   }, []);
 
-  async function handleAdd(e: FormEvent) {
+  function startAdd() {
+    setForm(emptyAddressForm);
+    setError(null);
+    setEditingId("new");
+  }
+
+  function startEdit(address: Address) {
+    setForm({
+      line1: address.line1,
+      line2: address.line2,
+      city: address.city,
+      region: address.region,
+      postal_code: address.postal_code,
+      country: address.country,
+      is_default: address.is_default,
+    });
+    setError(null);
+    setEditingId(address.id);
+  }
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     try {
-      await clientFetch("/users/addresses/", { method: "POST", body: JSON.stringify(form) });
-      setForm(emptyAddressForm);
-      setShowForm(false);
+      if (editingId === "new") {
+        await clientFetch("/users/addresses/", { method: "POST", body: JSON.stringify(form) });
+      } else {
+        await clientFetch(`/users/addresses/${editingId}/`, { method: "PATCH", body: JSON.stringify(form) });
+      }
+      setEditingId(null);
       await loadAddresses();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save address.");
@@ -130,6 +156,7 @@ function AddressBook() {
 
   async function handleDelete(id: number) {
     await clientFetch(`/users/addresses/${id}/`, { method: "DELETE" });
+    if (editingId === id) setEditingId(null);
     await loadAddresses();
   }
 
@@ -137,84 +164,117 @@ function AddressBook() {
     <section>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold">Addresses</h2>
-        <button onClick={() => setShowForm((s) => !s)} className="text-sm underline">
-          {showForm ? "Cancel" : "Add address"}
+        <button
+          onClick={() => (editingId === "new" ? setEditingId(null) : startAdd())}
+          className="text-sm underline"
+        >
+          {editingId === "new" ? "Cancel" : "Add address"}
         </button>
       </div>
 
       <ul className="space-y-3 mb-4">
         {addresses.map((a) => (
-          <li key={a.id} className="flex items-center justify-between border rounded-lg px-4 py-3 text-sm">
-            <span>
-              {a.line1}, {a.city}, {a.country} {a.is_default && <span className="text-gray-400">(default)</span>}
-            </span>
-            <button onClick={() => handleDelete(a.id)} className="text-gray-500 underline">
-              Remove
-            </button>
+          <li key={a.id} className="border rounded-lg px-4 py-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span>
+                {a.line1}, {a.city}, {a.country} {a.is_default && <span className="text-gray-400">(default)</span>}
+              </span>
+              <div className="flex items-center gap-3">
+                <button onClick={() => (editingId === a.id ? setEditingId(null) : startEdit(a))} className="text-gray-500 underline">
+                  {editingId === a.id ? "Cancel" : "Edit"}
+                </button>
+                <button onClick={() => handleDelete(a.id)} className="text-gray-500 underline">
+                  Remove
+                </button>
+              </div>
+            </div>
+            {editingId === a.id && (
+              <div className="mt-3">
+                <AddressForm form={form} setForm={setForm} error={error} onSubmit={handleSubmit} submitLabel="Save changes" />
+              </div>
+            )}
           </li>
         ))}
         {addresses.length === 0 && <p className="text-sm text-gray-500">No saved addresses.</p>}
       </ul>
 
-      {showForm && (
-        <form onSubmit={handleAdd} className="space-y-3 max-w-sm">
-          <input
-            required
-            placeholder="Address line 1"
-            value={form.line1}
-            onChange={(e) => setForm({ ...form, line1: e.target.value })}
-            className="w-full border rounded-lg px-3 py-2"
-          />
-          <input
-            placeholder="Address line 2 (optional)"
-            value={form.line2}
-            onChange={(e) => setForm({ ...form, line2: e.target.value })}
-            className="w-full border rounded-lg px-3 py-2"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              required
-              placeholder="City"
-              value={form.city}
-              onChange={(e) => setForm({ ...form, city: e.target.value })}
-              className="border rounded-lg px-3 py-2"
-            />
-            <input
-              placeholder="Region/State"
-              value={form.region}
-              onChange={(e) => setForm({ ...form, region: e.target.value })}
-              className="border rounded-lg px-3 py-2"
-            />
-            <input
-              required
-              placeholder="Postal code"
-              value={form.postal_code}
-              onChange={(e) => setForm({ ...form, postal_code: e.target.value })}
-              className="border rounded-lg px-3 py-2"
-            />
-            <input
-              required
-              placeholder="Country (e.g. UG)"
-              maxLength={2}
-              value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value.toUpperCase() })}
-              className="border rounded-lg px-3 py-2"
-            />
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={form.is_default}
-              onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
-            />
-            Set as default
-          </label>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="submit" className="px-6 py-2.5 bg-black text-white rounded-lg">
-            Save address
-          </button>
-        </form>
+      {editingId === "new" && (
+        <AddressForm form={form} setForm={setForm} error={error} onSubmit={handleSubmit} submitLabel="Save address" />
       )}
     </section>
+  );
+}
+
+function AddressForm({
+  form,
+  setForm,
+  error,
+  onSubmit,
+  submitLabel,
+}: {
+  form: AddressFormValues;
+  setForm: (form: AddressFormValues) => void;
+  error: string | null;
+  onSubmit: (e: FormEvent) => void;
+  submitLabel: string;
+}) {
+  return (
+    <form onSubmit={onSubmit} className="space-y-3 max-w-sm">
+      <input
+        required
+        placeholder="Address line 1"
+        value={form.line1}
+        onChange={(e) => setForm({ ...form, line1: e.target.value })}
+        className="w-full border rounded-lg px-3 py-2"
+      />
+      <input
+        placeholder="Address line 2 (optional)"
+        value={form.line2}
+        onChange={(e) => setForm({ ...form, line2: e.target.value })}
+        className="w-full border rounded-lg px-3 py-2"
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <input
+          required
+          placeholder="City"
+          value={form.city}
+          onChange={(e) => setForm({ ...form, city: e.target.value })}
+          className="border rounded-lg px-3 py-2"
+        />
+        <input
+          placeholder="Region/State"
+          value={form.region}
+          onChange={(e) => setForm({ ...form, region: e.target.value })}
+          className="border rounded-lg px-3 py-2"
+        />
+        <input
+          required
+          placeholder="Postal code"
+          value={form.postal_code}
+          onChange={(e) => setForm({ ...form, postal_code: e.target.value })}
+          className="border rounded-lg px-3 py-2"
+        />
+        <input
+          required
+          placeholder="Country (e.g. UG)"
+          maxLength={2}
+          value={form.country}
+          onChange={(e) => setForm({ ...form, country: e.target.value.toUpperCase() })}
+          className="border rounded-lg px-3 py-2"
+        />
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={form.is_default}
+          onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
+        />
+        Set as default
+      </label>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <button type="submit" className="px-6 py-2.5 bg-black text-white rounded-lg">
+        {submitLabel}
+      </button>
+    </form>
   );
 }
