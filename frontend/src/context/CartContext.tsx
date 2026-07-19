@@ -7,6 +7,7 @@ export type CartItem = {
   productSlug: string;
   productName: string;
   image?: string;
+  categorySlug?: string | null;
   unitPriceCents: number;
   currency: string;
   attributes: Record<string, string>;

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
+import { ProductImage } from "@/components/ProductImage";
 
 export default function CartPage() {
   const { items, subtotalCents, updateQuantity, remove } = useCart();
@@ -34,7 +35,7 @@ export default function CartPage() {
       <ul className="divide-y">
         {items.map((item) => (
           <li key={item.variantId} className="flex items-center gap-4 py-4">
-            <div className="w-16 h-16 bg-gray-100 rounded-lg flex-shrink-0" />
+            <ProductImage categorySlug={item.categorySlug} className="w-16 h-16 flex-shrink-0" />
             <div className="flex-1">
               <p className="font-medium">{item.productName}</p>
               <p className="text-sm text-gray-500">
@@ -62,7 +63,7 @@ export default function CartPage() {
         <button
           onClick={handleCheckout}
           disabled={loading}
-          className="px-6 py-3 bg-black text-white rounded-lg disabled:opacity-50"
+          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
         >
           Checkout
         </button>

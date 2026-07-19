@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
+import { ProductImage } from "@/components/ProductImage";
 import type { Product } from "@/lib/types";
 
 const LOW_STOCK_THRESHOLD = 5;
@@ -9,7 +10,8 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <Link href={`/products/${product.slug}`} className="block">
-      <div className="relative aspect-square bg-gray-100 rounded-lg mb-2">
+      <div className="relative mb-2">
+        <ProductImage categorySlug={product.category?.slug} className="aspect-square" />
         {totalStock === 0 ? (
           <span className="absolute top-2 left-2 text-xs font-medium px-2 py-0.5 rounded-full bg-red-600 text-white">
             Out of stock

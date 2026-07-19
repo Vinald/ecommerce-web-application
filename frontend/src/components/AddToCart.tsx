@@ -36,6 +36,7 @@ export function AddToCart({ product }: { product: Product }) {
         productSlug: product.slug,
         productName: product.name,
         image: product.images[0]?.image,
+        categorySlug: product.category?.slug,
         unitPriceCents: variant.price_override_cents ?? product.price_cents,
         currency: product.currency,
         attributes: variant.attributes,
@@ -65,7 +66,7 @@ export function AddToCart({ product }: { product: Product }) {
                   type="button"
                   onClick={() => selectAttribute(key, value)}
                   className={`px-3 py-1.5 text-sm rounded-full border ${
-                    selected[key] === value ? "bg-black text-white border-black" : "border-gray-300"
+                    selected[key] === value ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
                   }`}
                 >
                   {value}
@@ -98,7 +99,7 @@ export function AddToCart({ product }: { product: Product }) {
             type="button"
             onClick={handleAdd}
             disabled={!variant}
-            className="px-6 py-3 bg-black text-white rounded-lg disabled:opacity-50"
+            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
           >
             {added ? "Added!" : "Add to cart"}
           </button>
