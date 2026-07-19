@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 
 const LOW_STOCK_THRESHOLD = 5;
@@ -87,6 +88,15 @@ export function AddToCart({ product }: { product: Product }) {
           className="w-16 border rounded-lg px-2 py-1"
         />
       </div>
+
+      {variant && (
+        <p className="text-sm text-gray-600">
+          Total price:{" "}
+          <span className="font-semibold text-gray-900">
+            {formatPrice((variant.price_override_cents ?? product.price_cents) * quantity, product.currency)}
+          </span>
+        </p>
+      )}
 
       {variant && variant.stock_quantity === 0 ? (
         <p className="text-sm text-red-600">Out of stock.</p>
