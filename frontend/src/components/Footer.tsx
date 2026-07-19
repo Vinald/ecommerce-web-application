@@ -1,18 +1,70 @@
 import Link from "next/link";
+import { NewsletterForm } from "@/components/NewsletterForm";
 
 export function Footer() {
   return (
-    <footer className="border-t mt-16">
-      <div className="mx-auto max-w-6xl px-4 py-6 flex flex-wrap items-center justify-between gap-4 text-sm text-gray-500">
-        <p>&copy; {new Date().getFullYear()} Shop. All rights reserved.</p>
-        <nav className="flex items-center gap-4">
-          <Link href="/terms" className="hover:underline">
-            Terms of Service
-          </Link>
-          <Link href="/privacy" className="hover:underline">
-            Privacy Policy
-          </Link>
-        </nav>
+    <footer className="border-t mt-16 bg-gray-50">
+      <div className="mx-auto max-w-6xl px-4 py-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <p className="text-lg font-semibold text-indigo-600 mb-2">Shop</p>
+          <p className="text-sm text-gray-500">
+            Development boards, sensors, and embedded electronics for makers and engineers in Uganda.
+          </p>
+        </div>
+
+        <div>
+          <p className="text-sm font-semibold text-gray-900 mb-3">Quick links</p>
+          <ul className="space-y-2 text-sm text-gray-500">
+            <li>
+              <Link href="/" className="hover:underline">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link href="/cart" className="hover:underline">
+                Cart
+              </Link>
+            </li>
+            <li>
+              <Link href="/orders" className="hover:underline">
+                Orders
+              </Link>
+            </li>
+            <li>
+              <Link href="/account" className="hover:underline">
+                Account
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-sm font-semibold text-gray-900 mb-3">Legal</p>
+          <ul className="space-y-2 text-sm text-gray-500">
+            <li>
+              <Link href="/terms" className="hover:underline">
+                Terms of Service
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="hover:underline">
+                Privacy Policy
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-sm font-semibold text-gray-900 mb-3">Newsletter</p>
+          <p className="text-sm text-gray-500 mb-3">Get updates on new products and restocks.</p>
+          <NewsletterForm />
+        </div>
+      </div>
+
+      <div className="border-t">
+        <div className="mx-auto max-w-6xl px-4 py-4 text-sm text-gray-500">
+          &copy; {new Date().getFullYear()} Shop. All rights reserved.
+        </div>
       </div>
     </footer>
   );
