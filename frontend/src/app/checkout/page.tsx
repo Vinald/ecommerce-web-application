@@ -7,6 +7,7 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { loadStripe } from "@stripe/stripe-js";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { useToast } from "@/context/ToastContext";
 import { clientFetch } from "@/lib/client-api";
 import { formatPrice } from "@/lib/format";
 import type { Address, Order, Paginated } from "@/lib/types";
@@ -36,6 +37,7 @@ const emptyAddress: ShippingAddress = {
 export default function CheckoutPage() {
   const { user, loading: authLoading } = useAuth();
   const { items, subtotalCents, clear } = useCart();
+  const { showToast } = useToast();
   const router = useRouter();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -124,6 +126,7 @@ export default function CheckoutPage() {
           <PaymentForm
             onSuccess={() => {
               clear();
+              showToast("Order placed!");
               router.push(`/orders/${order.id}`);
             }}
           />
@@ -142,6 +145,7 @@ export default function CheckoutPage() {
         <button
           onClick={() => {
             clear();
+            showToast("Order placed!");
             router.push(`/orders/${order.id}`);
           }}
           className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"

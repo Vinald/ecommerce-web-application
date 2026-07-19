@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { useToast } from "@/context/ToastContext";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 
@@ -9,6 +10,7 @@ const LOW_STOCK_THRESHOLD = 5;
 
 export function AddToCart({ product }: { product: Product }) {
   const { add } = useCart();
+  const { showToast } = useToast();
 
   const attributeKeys = useMemo(() => {
     const keys = new Set<string>();
@@ -45,6 +47,7 @@ export function AddToCart({ product }: { product: Product }) {
       quantity
     );
     setAdded(true);
+    showToast(`Added ${product.name} to cart`);
   }
 
   if (product.variants.length === 0) {

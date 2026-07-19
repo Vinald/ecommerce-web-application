@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { clientFetch } from "@/lib/client-api";
 import type { Address, Paginated, User } from "@/lib/types";
 
@@ -26,6 +27,7 @@ export default function AccountPage() {
 }
 
 function ProfileForm({ user }: { user: User }) {
+  const { showToast } = useToast();
   const [firstName, setFirstName] = useState(user.first_name);
   const [lastName, setLastName] = useState(user.last_name);
   const [phone, setPhone] = useState(user.phone_number);
@@ -44,6 +46,7 @@ function ProfileForm({ user }: { user: User }) {
         body: JSON.stringify({ first_name: firstName, last_name: lastName, phone_number: phone }),
       });
       setSaved(true);
+      showToast("Profile saved");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save profile.");
     } finally {
@@ -103,6 +106,7 @@ const emptyAddressForm = {
 type AddressFormValues = typeof emptyAddressForm;
 
 function AddressBook() {
+  const { showToast } = useToast();
   const [addresses, setAddresses] = useState<Address[]>([]);
   // null = no form shown, "new" = adding, a number = editing that address's id
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
@@ -149,6 +153,7 @@ function AddressBook() {
       }
       setEditingId(null);
       await loadAddresses();
+      showToast("Address saved");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save address.");
     }
@@ -158,6 +163,7 @@ function AddressBook() {
     await clientFetch(`/users/addresses/${id}/`, { method: "DELETE" });
     if (editingId === id) setEditingId(null);
     await loadAddresses();
+    showToast("Address removed");
   }
 
   return (

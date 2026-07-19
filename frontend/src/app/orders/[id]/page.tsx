@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { clientFetch } from "@/lib/client-api";
 import { formatPrice } from "@/lib/format";
 import type { Order } from "@/lib/types";
@@ -10,6 +11,7 @@ import type { Order } from "@/lib/types";
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user, loading } = useAuth();
+  const { showToast } = useToast();
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +43,7 @@ export default function OrderDetailPage() {
       const updated = await clientFetch<Order>(`/orders/${id}/cancel/`, { method: "POST" });
       setOrder(updated);
       setConfirmingCancel(false);
+      showToast("Order cancelled");
     } catch (err) {
       setCancelError(err instanceof Error ? err.message : "Could not cancel order.");
     } finally {
