@@ -45,6 +45,7 @@ export function Header() {
             (user ? (
               <>
                 <Link href="/orders">Orders</Link>
+                {user.is_staff && <Link href="/pos">POS</Link>}
                 <Link href="/account">{user.email}</Link>
                 <button onClick={logout} className="text-gray-500">
                   Log out
