@@ -1,4 +1,6 @@
-from rest_framework import permissions, viewsets
+from rest_framework import permissions, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from .models import Order
 from .serializers import OrderSerializer
@@ -17,3 +19,14 @@ class OrderViewSet(viewsets.ModelViewSet):
         order = serializer.save(user=self.request.user)
         send_order_confirmation_email.delay(str(order.id))
         sync_inventory_after_order.delay(str(order.id))
+
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        order = self.get_object()
+        if order.status != Order.Status.PENDING:
+            return Response(
+                {"detail": "Only pending orders can be cancelled."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        order.status = Order.Status.CANCELLED
+        order.save(update_fields=["status"])
+        return Response(self.get_serializer(order).data)
