@@ -13,6 +13,9 @@ export default function OrderDetailPage() {
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) router.replace(`/login?next=/orders/${id}`);
@@ -31,12 +34,51 @@ export default function OrderDetailPage() {
   }
   if (!order) return null;
 
+  async function handleCancel() {
+    setCancelling(true);
+    setCancelError(null);
+    try {
+      const updated = await clientFetch<Order>(`/orders/${id}/cancel/`, { method: "POST" });
+      setOrder(updated);
+      setConfirmingCancel(false);
+    } catch (err) {
+      setCancelError(err instanceof Error ? err.message : "Could not cancel order.");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <h1 className="text-2xl font-semibold mb-1">Order #{order.id.slice(0, 8)}</h1>
-      <p className="text-sm text-gray-500 mb-6 capitalize">
+      <p className="text-sm text-gray-500 mb-2 capitalize">
         Status: {order.status} · Placed {new Date(order.created_at).toLocaleString()}
       </p>
+
+      {order.status === "pending" && (
+        <div className="mb-6">
+          {confirmingCancel ? (
+            <div className="flex items-center gap-3 text-sm">
+              <span>Cancel this order?</span>
+              <button
+                onClick={handleCancel}
+                disabled={cancelling}
+                className="text-red-600 underline disabled:opacity-50"
+              >
+                {cancelling ? "Cancelling..." : "Yes, cancel"}
+              </button>
+              <button onClick={() => setConfirmingCancel(false)} className="text-gray-500 underline">
+                No
+              </button>
+            </div>
+          ) : (
+            <button onClick={() => setConfirmingCancel(true)} className="text-sm text-red-600 underline">
+              Cancel order
+            </button>
+          )}
+          {cancelError && <p className="text-sm text-red-600 mt-1">{cancelError}</p>}
+        </div>
+      )}
 
       <div className="border rounded-lg divide-y mb-6">
         {order.items.map((item) => (
