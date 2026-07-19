@@ -40,7 +40,7 @@ export function AddToCart({ product }: { product: Product }) {
         productName: product.name,
         image: product.images[0]?.image,
         categorySlug: product.category?.slug,
-        unitPriceCents: variant.price_override_cents ?? product.price_cents,
+        unitPriceCents: variant.price_override_cents ?? product.price,
         currency: product.currency,
         attributes: variant.attributes,
       },
@@ -96,7 +96,7 @@ export function AddToCart({ product }: { product: Product }) {
         <p className="text-sm text-gray-600">
           Total price:{" "}
           <span className="font-semibold text-gray-900">
-            {formatPrice((variant.price_override_cents ?? product.price_cents) * quantity, product.currency)}
+            {formatPrice((variant.price_override_cents ?? product.price) * quantity, product.currency)}
           </span>
         </p>
       )}

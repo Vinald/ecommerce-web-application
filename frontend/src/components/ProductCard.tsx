@@ -23,7 +23,7 @@ export function ProductCard({ product }: { product: Product }) {
         ) : null}
       </div>
       <p className="text-sm font-medium">{product.name}</p>
-      <p className="text-sm text-gray-500">{formatPrice(product.price_cents, product.currency)}</p>
+      <p className="text-sm text-gray-500">{formatPrice(product.price, product.currency)}</p>
     </Link>
   );
 }

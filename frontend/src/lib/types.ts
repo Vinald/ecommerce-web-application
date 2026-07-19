@@ -38,7 +38,7 @@ export type Product = {
   name: string;
   slug: string;
   description: string;
-  price_cents: number;
+  price: number;
   currency: string;
   is_active: boolean;
   is_featured: boolean;

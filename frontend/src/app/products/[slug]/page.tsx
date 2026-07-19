@@ -22,12 +22,12 @@ export default async function ProductPage({ params }: { params: { slug: string }
         <div>
           <h1 className="text-2xl font-semibold">{product.name}</h1>
           <p className="text-gray-600 mt-2">{product.description}</p>
-          <p className="text-xl font-bold mt-4">{formatPrice(product.price_cents, product.currency)}</p>
+          <p className="text-xl font-bold mt-4">{formatPrice(product.price, product.currency)}</p>
           <AddToCart product={product} />
           <div className="mt-4 flex items-center gap-4">
             <ShareButton />
             <WhatsAppLink
-              message={`Hi, I'd like to order: ${product.name} (${formatPrice(product.price_cents, product.currency)})`}
+              message={`Hi, I'd like to order: ${product.name} (${formatPrice(product.price, product.currency)})`}
               className="inline-flex items-center gap-1.5 text-sm text-green-600 hover:text-green-700"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
