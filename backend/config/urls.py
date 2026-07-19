@@ -29,4 +29,5 @@ urlpatterns = [
     path("api/catalog/", include("apps.catalog.urls")),
     path("api/orders/", include("apps.orders.urls")),
     path("api/payments/", include("apps.payments.urls")),
+    path("api/newsletter/", include("apps.marketing.urls")),
 ]
