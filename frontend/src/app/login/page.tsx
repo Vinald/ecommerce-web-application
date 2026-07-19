@@ -9,7 +9,10 @@ import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 function LoginForm() {
   const { login, loginWithGoogle } = useAuth();
   const router = useRouter();
-  const next = useSearchParams().get("next") ?? "/";
+  const rawNext = useSearchParams().get("next");
+  // Only allow same-origin relative paths — an absolute or protocol-relative
+  // URL here would let ?next= redirect a logged-in user off-site (phishing).
+  const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
