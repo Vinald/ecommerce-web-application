@@ -20,7 +20,7 @@ export function Header() {
   return (
     <header className="border-b">
       <div className="mx-auto max-w-6xl px-4 py-4 flex items-center gap-6">
-        <Link href="/" className="text-lg font-semibold">
+        <Link href="/" className="text-lg font-semibold text-indigo-600">
           Shop
         </Link>
 
@@ -37,7 +37,7 @@ export function Header() {
           <Link href="/cart" className="relative">
             Cart
             {itemCount > 0 && (
-              <span className="ml-1 text-xs bg-black text-white rounded-full px-1.5">{itemCount}</span>
+              <span className="ml-1 text-xs bg-indigo-600 text-white rounded-full px-1.5">{itemCount}</span>
             )}
           </Link>
 

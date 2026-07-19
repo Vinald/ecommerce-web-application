@@ -38,7 +38,7 @@ export default async function HomePage({
         <Link
           href="/"
           className={`px-3 py-1.5 text-sm rounded-full border ${
-            !category ? "bg-black text-white border-black" : "border-gray-300"
+            !category ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
           }`}
         >
           All categories
@@ -48,7 +48,7 @@ export default async function HomePage({
             key={c.id}
             href={`/?category=${c.slug}${brand ? `&brand=${brand}` : ""}`}
             className={`px-3 py-1.5 text-sm rounded-full border ${
-              category === c.slug ? "bg-black text-white border-black" : "border-gray-300"
+              category === c.slug ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
             }`}
           >
             {c.name}
@@ -60,7 +60,7 @@ export default async function HomePage({
         <Link
           href={category ? `/?category=${category}` : "/"}
           className={`px-3 py-1.5 text-sm rounded-full border ${
-            !brand ? "bg-black text-white border-black" : "border-gray-300"
+            !brand ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
           }`}
         >
           All brands
@@ -70,7 +70,7 @@ export default async function HomePage({
             key={b.id}
             href={`/?brand=${b.slug}${category ? `&category=${category}` : ""}`}
             className={`px-3 py-1.5 text-sm rounded-full border ${
-              brand === b.slug ? "bg-black text-white border-black" : "border-gray-300"
+              brand === b.slug ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
             }`}
           >
             {b.name}

@@ -144,7 +144,7 @@ export default function CheckoutPage() {
             clear();
             router.push(`/orders/${order.id}`);
           }}
-          className="px-6 py-3 bg-black text-white rounded-lg"
+          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
         >
           View order
         </button>
@@ -275,7 +275,7 @@ export default function CheckoutPage() {
         <button
           type="submit"
           disabled={submitting || !agreed}
-          className="w-full px-6 py-3 bg-black text-white rounded-lg disabled:opacity-50"
+          className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
         >
           {submitting ? "Placing order..." : "Continue to payment"}
         </button>
@@ -321,7 +321,7 @@ function PaymentForm({ onSuccess }: { onSuccess: () => void }) {
       <button
         type="submit"
         disabled={!stripe || submitting}
-        className="w-full px-6 py-3 bg-black text-white rounded-lg disabled:opacity-50"
+        className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
       >
         {submitting ? "Processing..." : "Pay now"}
       </button>

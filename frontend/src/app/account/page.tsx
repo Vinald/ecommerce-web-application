@@ -81,7 +81,7 @@ function ProfileForm({ user }: { user: User }) {
         <button
           type="submit"
           disabled={submitting}
-          className="px-6 py-2.5 bg-black text-white rounded-lg disabled:opacity-50"
+          className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
         >
           {submitting ? "Saving..." : "Save changes"}
         </button>
@@ -272,7 +272,7 @@ function AddressForm({
         Set as default
       </label>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <button type="submit" className="px-6 py-2.5 bg-black text-white rounded-lg">
+      <button type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">
         {submitLabel}
       </button>
     </form>
