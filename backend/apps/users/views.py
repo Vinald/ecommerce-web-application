@@ -1,15 +1,36 @@
-from rest_framework import permissions, viewsets
+from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import Address
-from .serializers import AddressSerializer, UserSerializer
+from .serializers import AddressSerializer, RegisterSerializer, UserSerializer
 
 
-class MeView(viewsets.ViewSet):
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegisterSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "user": UserSerializer(user).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class MeView(generics.RetrieveUpdateAPIView):
+    serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-    def list(self, request):
-        return Response(UserSerializer(request.user).data)
+    def get_object(self):
+        return self.request.user
 
 
 class AddressViewSet(viewsets.ModelViewSet):
