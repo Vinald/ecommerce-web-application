@@ -1,0 +1,67 @@
+// Runs in the browser, so it needs a browser-reachable URL, not the
+// container-internal one Server Components use (see lib/api.ts).
+const API_URL = process.env.NEXT_PUBLIC_BROWSER_API_URL ?? "http://localhost:8000/api";
+
+const ACCESS_KEY = "ecom_access";
+const REFRESH_KEY = "ecom_refresh";
+
+export type Tokens = { access: string; refresh: string };
+
+export function getStoredTokens(): { access: string | null; refresh: string | null } {
+  if (typeof window === "undefined") return { access: null, refresh: null };
+  return {
+    access: localStorage.getItem(ACCESS_KEY),
+    refresh: localStorage.getItem(REFRESH_KEY),
+  };
+}
+
+export function storeTokens(tokens: Tokens) {
+  localStorage.setItem(ACCESS_KEY, tokens.access);
+  localStorage.setItem(REFRESH_KEY, tokens.refresh);
+}
+
+export function clearTokens() {
+  localStorage.removeItem(ACCESS_KEY);
+  localStorage.removeItem(REFRESH_KEY);
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  const { refresh } = getStoredTokens();
+  if (!refresh) return null;
+
+  const res = await fetch(`${API_URL}/auth/token/refresh/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh }),
+  });
+  if (!res.ok) {
+    clearTokens();
+    return null;
+  }
+  const data = await res.json();
+  storeTokens({ access: data.access, refresh: data.refresh ?? refresh });
+  return data.access;
+}
+
+export async function clientFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  let { access } = getStoredTokens();
+
+  const doFetch = (token: string | null) =>
+    fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.headers ?? {}),
+      },
+    });
+
+  let res = await doFetch(access);
+  if (res.status === 401) {
+    access = await refreshAccessToken();
+    res = await doFetch(access);
+  }
+  if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
+  if (res.status === 204) return undefined as T;
+  return res.json();
+}
