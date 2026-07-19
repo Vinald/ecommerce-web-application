@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { Product } from "@/lib/types";
 
+const LOW_STOCK_THRESHOLD = 5;
+
 export function AddToCart({ product }: { product: Product }) {
   const { add } = useCart();
 
@@ -88,14 +90,19 @@ export function AddToCart({ product }: { product: Product }) {
       {variant && variant.stock_quantity === 0 ? (
         <p className="text-sm text-red-600">Out of stock.</p>
       ) : (
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={!variant}
-          className="px-6 py-3 bg-black text-white rounded-lg disabled:opacity-50"
-        >
-          {added ? "Added!" : "Add to cart"}
-        </button>
+        <>
+          {variant && variant.stock_quantity <= LOW_STOCK_THRESHOLD && (
+            <p className="text-sm text-amber-600">Only {variant.stock_quantity} left.</p>
+          )}
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={!variant}
+            className="px-6 py-3 bg-black text-white rounded-lg disabled:opacity-50"
+          >
+            {added ? "Added!" : "Add to cart"}
+          </button>
+        </>
       )}
     </div>
   );
