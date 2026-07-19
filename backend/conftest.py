@@ -30,3 +30,15 @@ def other_auth_client(api_client, other_user):
     client = APIClient()
     client.force_authenticate(user=other_user)
     return client
+
+
+@pytest.fixture
+def staff_user(db):
+    return UserFactory(password="TestPass123!", is_staff=True)
+
+
+@pytest.fixture
+def staff_client(staff_user):
+    client = APIClient()
+    client.force_authenticate(user=staff_user)
+    return client

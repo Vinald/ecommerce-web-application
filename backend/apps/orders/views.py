@@ -1,14 +1,25 @@
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from .models import Order
-from .serializers import OrderSerializer
+from apps.payments.models import Payment
+
+from .models import Order, OrderItem
+from .serializers import OrderSerializer, PosSaleSerializer, SendReceiptSerializer
+from .services import price_and_reserve_items
 from .tasks import (
     send_admin_new_order_notification,
     send_order_confirmation_email,
+    send_receipt_email,
     sync_inventory_after_order,
 )
+
+User = get_user_model()
+
+WALKIN_CUSTOMER_EMAIL = "walkin@pos.local"
 
 
 class OrderViewSet(viewsets.ModelViewSet):
@@ -35,3 +46,56 @@ class OrderViewSet(viewsets.ModelViewSet):
         order.status = Order.Status.CANCELLED
         order.save(update_fields=["status"])
         return Response(self.get_serializer(order).data)
+
+    @action(detail=False, methods=["post"], permission_classes=[permissions.IsAdminUser])
+    def pos(self, request):
+        serializer = PosSaleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        customer_email = data.get("customer_email") or WALKIN_CUSTOMER_EMAIL
+        with transaction.atomic():
+            customer, created = User.objects.get_or_create(
+                email=customer_email, defaults={"username": customer_email}
+            )
+            if created:
+                customer.set_unusable_password()
+                customer.save(update_fields=["password"])
+
+            total_cents, currency, priced_items = price_and_reserve_items(data["items"])
+
+            order = Order.objects.create(
+                user=customer,
+                channel=Order.Channel.POS,
+                status=Order.Status.PAID,
+                shipping_address={"channel": "in_store"},
+                total_cents=total_cents,
+                currency=currency,
+            )
+            OrderItem.objects.bulk_create(
+                OrderItem(order=order, variant=variant, quantity=quantity, unit_price_cents=unit_price_cents)
+                for variant, quantity, unit_price_cents in priced_items
+            )
+            Payment.objects.create(
+                order=order,
+                provider=data["payment_method"],
+                provider_reference=f"pos-{order.id}",
+                status=Payment.Status.SUCCEEDED,
+                amount_cents=total_cents,
+            )
+
+        if data.get("customer_email"):
+            send_order_confirmation_email.delay(str(order.id))
+
+        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], permission_classes=[permissions.IsAdminUser])
+    def send_receipt(self, request, pk=None):
+        # Not self.get_object(): get_queryset() scopes orders to the caller,
+        # but staff need to email a receipt for any order (e.g. a POS sale
+        # billed to the walk-in account, not the staff member's own).
+        order = get_object_or_404(Order, pk=pk)
+        serializer = SendReceiptSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        send_receipt_email.delay(str(order.id), serializer.validated_data["email"])
+        return Response({"detail": "Receipt sent."})

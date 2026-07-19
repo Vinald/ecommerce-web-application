@@ -29,6 +29,31 @@ def send_order_confirmation_email(order_id: str) -> None:
 
 
 @shared_task
+def send_receipt_email(order_id: str, email: str) -> None:
+    """Emails a receipt to an address given at the till — not necessarily
+    order.user's email, since POS walk-in sales are billed to a placeholder
+    account with no real inbox."""
+    from .models import Order
+
+    order = Order.objects.prefetch_related("items").get(id=order_id)
+    item_lines = "\n".join(
+        f"  - Qty {item.quantity} x {item.unit_price_cents:,} {order.currency}"
+        for item in order.items.all()
+    )
+    send_mail(
+        subject=f"Receipt #{str(order.id)[:8]}",
+        message=(
+            f"Here's your receipt.\n\n"
+            f"Order #{str(order.id)[:8]}\n{item_lines}\n\n"
+            f"Total: {order.total_cents:,} {order.currency}\n"
+            f"Status: {order.get_status_display()}"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[email],
+    )
+
+
+@shared_task
 def sync_inventory_after_order(order_id: str) -> None:
     from apps.inventory.tasks import decrement_stock
 
