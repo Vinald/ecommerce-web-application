@@ -7,8 +7,8 @@ from .models import Address, User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "email", "first_name", "last_name", "phone_number"]
-        read_only_fields = ["id"]
+        fields = ["id", "email", "first_name", "last_name", "phone_number", "is_staff"]
+        read_only_fields = ["id", "is_staff"]
 
 
 class RegisterSerializer(serializers.ModelSerializer):
