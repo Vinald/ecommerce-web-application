@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NewsletterForm } from "@/components/NewsletterForm";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 
 export function Footer() {
   return (
@@ -7,9 +8,15 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
         <div>
           <p className="text-lg font-semibold text-indigo-600 mb-2">Shop</p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 mb-3">
             Development boards, sensors, and embedded electronics for makers and engineers in Uganda.
           </p>
+          <WhatsAppLink
+            message="Hi! I have a question about your products."
+            className="text-sm text-green-600 hover:underline"
+          >
+            Chat with us on WhatsApp
+          </WhatsAppLink>
         </div>
 
         <div>
