@@ -136,6 +136,20 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
 # Google" ID tokens. Leave blank for local dev without Google sign-in.
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 
+# ---- Email ----
+# Defaults to printing to the console (see apps/*/tasks.py) when unset, so
+# local dev works without real SMTP credentials.
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@shop.example")
+
+# Shop owner's inbox for new-order alerts — leave blank to skip that email.
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
+
 # ---- Static / media ----
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
