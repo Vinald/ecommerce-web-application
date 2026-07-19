@@ -34,6 +34,10 @@ class AddressSerializer(serializers.ModelSerializer):
         fields = ["id", "line1", "line2", "city", "region", "postal_code", "country", "is_default"]
 
 
+class GoogleAuthSerializer(serializers.Serializer):
+    id_token = serializers.CharField()
+
+
 class PasswordResetRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
 

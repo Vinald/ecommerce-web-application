@@ -10,5 +10,6 @@ redis>=5.0
 django-storages[s3]>=1.14
 Pillow>=10.2
 stripe>=8.0
+google-auth>=2.29
 gunicorn>=21.2
 python-dotenv>=1.0
