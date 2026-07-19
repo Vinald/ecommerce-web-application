@@ -1,4 +1,5 @@
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from rest_framework import permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -12,7 +13,7 @@ from .services import create_payment_intent, verify_webhook
 @api_view(["POST"])
 @permission_classes([permissions.IsAuthenticated])
 def create_intent(request):
-    order = Order.objects.get(id=request.data["order_id"], user=request.user)
+    order = get_object_or_404(Order, id=request.data.get("order_id"), user=request.user)
     intent = create_payment_intent(order.total_cents, order.currency, str(order.id))
     Payment.objects.update_or_create(
         order=order,
