@@ -19,6 +19,7 @@ type AuthContextValue = {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (idToken: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => void;
 };
@@ -53,6 +54,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await clientFetch<User>("/users/me/"));
   }
 
+  async function loginWithGoogle(idToken: string) {
+    const res = await fetch(`${API_URL}/auth/google/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id_token: idToken }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.detail ?? "Google sign-in failed.");
+    }
+    const data = await res.json();
+    storeTokens({ access: data.access, refresh: data.refresh });
+    setUser(data.user);
+  }
+
   async function register(input: RegisterInput) {
     const res = await fetch(`${API_URL}/auth/register/`, {
       method: "POST",
@@ -75,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

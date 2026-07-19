@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 function LoginForm() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const router = useRouter();
   const next = useSearchParams().get("next") ?? "/";
 
@@ -26,6 +27,16 @@ function LoginForm() {
       setError(err instanceof Error ? err.message : "Login failed.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleCredential(idToken: string) {
+    setError(null);
+    try {
+      await loginWithGoogle(idToken);
+      router.push(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed.");
     }
   }
 
@@ -67,6 +78,9 @@ function LoginForm() {
           {submitting ? "Logging in..." : "Log in"}
         </button>
       </form>
+      <div className="mt-4">
+        <GoogleSignInButton onCredential={handleGoogleCredential} />
+      </div>
       <p className="text-sm text-gray-500 mt-4">
         No account?{" "}
         <Link href="/register" className="underline">

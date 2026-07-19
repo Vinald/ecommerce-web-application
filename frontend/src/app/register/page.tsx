@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const router = useRouter();
 
   const [firstName, setFirstName] = useState("");
@@ -32,6 +33,20 @@ export default function RegisterPage() {
       setError(err instanceof Error ? err.message : "Registration failed.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleCredential(idToken: string) {
+    if (!agreed) {
+      setError("You must agree to the Terms of Service and Privacy Policy to continue.");
+      return;
+    }
+    setError(null);
+    try {
+      await loginWithGoogle(idToken);
+      router.push("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed.");
     }
   }
 
@@ -108,6 +123,9 @@ export default function RegisterPage() {
           {submitting ? "Creating account..." : "Create account"}
         </button>
       </form>
+      <div className={`mt-4 ${agreed ? "" : "opacity-50 pointer-events-none"}`}>
+        <GoogleSignInButton onCredential={handleGoogleCredential} />
+      </div>
       <p className="text-sm text-gray-500 mt-4">
         Already have an account?{" "}
         <Link href="/login" className="underline">
