@@ -128,6 +128,9 @@ SPECTACULAR_SETTINGS = {"TITLE": "Ecommerce API", "VERSION": "1.0.0"}
 
 CORS_ALLOWED_ORIGINS = [o for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",") if o]
 
+# Used to build links (e.g. password reset) that point back at the storefront.
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+
 # ---- Static / media ----
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
