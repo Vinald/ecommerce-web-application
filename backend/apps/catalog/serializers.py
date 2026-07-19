@@ -1,12 +1,18 @@
 from rest_framework import serializers
 
-from .models import Category, Product, ProductImage, ProductVariant
+from .models import Brand, Category, Product, ProductImage, ProductVariant
 
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ["id", "name", "slug", "parent"]
+
+
+class BrandSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Brand
+        fields = ["id", "name", "slug"]
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
@@ -25,10 +31,11 @@ class ProductSerializer(serializers.ModelSerializer):
     images = ProductImageSerializer(many=True, read_only=True)
     variants = ProductVariantSerializer(many=True, read_only=True)
     category = CategorySerializer(read_only=True)
+    brand = BrandSerializer(read_only=True)
 
     class Meta:
         model = Product
         fields = [
             "id", "name", "slug", "description", "price_cents", "currency",
-            "is_active", "category", "images", "variants",
+            "is_active", "is_featured", "category", "brand", "images", "variants", "created_at",
         ]
