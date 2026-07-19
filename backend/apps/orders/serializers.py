@@ -4,6 +4,7 @@ from rest_framework import serializers
 from apps.catalog.models import ProductVariant
 
 from .models import Order, OrderItem
+from .services import price_and_reserve_items
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -32,33 +33,7 @@ class OrderSerializer(serializers.ModelSerializer):
         items_data = validated_data.pop("items")
 
         with transaction.atomic():
-            total_cents = 0
-            currency = "UGX"
-            priced_items = []
-            for item in items_data:
-                # Lock the row so two concurrent orders can't both oversell the
-                # last unit of stock. This is the actual enforcement point —
-                # apps.inventory.tasks.decrement_stock currently fails (bad
-                # warehouse FK) and its transaction rolls back, so it has no
-                # effect on stock_quantity today. If that task is fixed later,
-                # this decrement will need to move there to avoid double-counting.
-                variant = ProductVariant.objects.select_for_update().get(pk=item["variant"].pk)
-                quantity = item["quantity"]
-                if not variant.product.is_active:
-                    raise serializers.ValidationError(
-                        f"{variant.product.name} is no longer available."
-                    )
-                if variant.stock_quantity < quantity:
-                    raise serializers.ValidationError(
-                        f"Only {variant.stock_quantity} left in stock for {variant.product.name}."
-                    )
-                variant.stock_quantity -= quantity
-                variant.save(update_fields=["stock_quantity"])
-
-                unit_price_cents = variant.price_override_cents or variant.product.price_cents
-                currency = variant.product.currency
-                total_cents += unit_price_cents * quantity
-                priced_items.append((variant, quantity, unit_price_cents))
+            total_cents, currency, priced_items = price_and_reserve_items(items_data)
 
             order = Order.objects.create(
                 user=validated_data["user"],
@@ -71,3 +46,18 @@ class OrderSerializer(serializers.ModelSerializer):
                 for variant, quantity, unit_price_cents in priced_items
             )
         return order
+
+
+class PosSaleSerializer(serializers.Serializer):
+    customer_email = serializers.EmailField(required=False, allow_blank=True)
+    payment_method = serializers.ChoiceField(choices=["cash", "card"])
+    items = OrderItemSerializer(many=True)
+
+    def validate_items(self, items):
+        if not items:
+            raise serializers.ValidationError("Sale must contain at least one item.")
+        return items
+
+
+class SendReceiptSerializer(serializers.Serializer):
+    email = serializers.EmailField()
