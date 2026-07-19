@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { clientFetch } from "@/lib/client-api";
+import { BUSINESS_NAME } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import type { Order, Paginated, Product, ProductVariant } from "@/lib/types";
 
@@ -34,6 +35,7 @@ function receiptText(receipt: Receipt): string {
     (item) => `${item.productName} x${item.quantity} - ${formatPrice(item.unitPriceCents * item.quantity, item.currency)}`
   );
   const parts = [
+    BUSINESS_NAME,
     `Receipt #${order.id.slice(0, 8)}`,
     ...lines,
     `Total: ${formatPrice(order.total_cents, currency)}`,
@@ -115,7 +117,7 @@ function PosSale() {
           productName: product.name,
           sku: variant.sku,
           attributes: variant.attributes,
-          unitPriceCents: variant.price_override_cents ?? product.price_cents,
+          unitPriceCents: variant.price_override_cents ?? product.price,
           currency: product.currency,
           quantity: 1,
         },
@@ -207,7 +209,7 @@ function PosSale() {
                         )}
                       </span>
                       <span className="flex items-center gap-3">
-                        <span>{formatPrice(variant.price_override_cents ?? product.price_cents, product.currency)}</span>
+                        <span>{formatPrice(variant.price_override_cents ?? product.price, product.currency)}</span>
                         <span className="text-xs text-gray-500">
                           {variant.stock_quantity === 0 ? "Out of stock" : `${variant.stock_quantity} left`}
                         </span>
@@ -350,6 +352,7 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
   return (
     <main className="mx-auto max-w-sm px-4 py-10">
       <div className="border rounded-lg p-6">
+        <p className="text-sm font-semibold text-indigo-600">{BUSINESS_NAME}</p>
         <h1 className="text-lg font-semibold mb-1">Sale complete</h1>
         <p className="text-sm text-gray-500 mb-4">Order #{order.id.slice(0, 8)}</p>
 

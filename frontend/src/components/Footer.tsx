@@ -12,7 +12,7 @@ export function Footer() {
   if (HIDDEN_ON.includes(pathname)) return null;
 
   return (
-    <footer className="border-t mt-16 bg-gray-50">
+    <footer className="print:hidden border-t mt-16 bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
         <div>
           <p className="text-lg font-semibold text-indigo-600 mb-2">Shop</p>

@@ -41,8 +41,9 @@ def send_receipt_email(order_id: str, email: str) -> None:
         for item in order.items.all()
     )
     send_mail(
-        subject=f"Receipt #{str(order.id)[:8]}",
+        subject=f"{settings.BUSINESS_NAME} — Receipt #{str(order.id)[:8]}",
         message=(
+            f"{settings.BUSINESS_NAME}\n\n"
             f"Here's your receipt.\n\n"
             f"Order #{str(order.id)[:8]}\n{item_lines}\n\n"
             f"Total: {order.total_cents:,} {order.currency}\n"
