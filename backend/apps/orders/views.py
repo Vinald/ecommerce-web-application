@@ -4,7 +4,11 @@ from rest_framework.response import Response
 
 from .models import Order
 from .serializers import OrderSerializer
-from .tasks import send_order_confirmation_email, sync_inventory_after_order
+from .tasks import (
+    send_admin_new_order_notification,
+    send_order_confirmation_email,
+    sync_inventory_after_order,
+)
 
 
 class OrderViewSet(viewsets.ModelViewSet):
@@ -18,6 +22,7 @@ class OrderViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         order = serializer.save(user=self.request.user)
         send_order_confirmation_email.delay(str(order.id))
+        send_admin_new_order_notification.delay(str(order.id))
         sync_inventory_after_order.delay(str(order.id))
 
     @action(detail=True, methods=["post"])
