@@ -18,7 +18,7 @@ export function Header() {
   }
 
   return (
-    <header className="border-b">
+    <header className="sticky top-0 z-20 bg-white border-b">
       <div className="mx-auto max-w-6xl px-4 py-4 flex items-center gap-6">
         <Link href="/" className="text-lg font-semibold text-indigo-600">
           Shop
