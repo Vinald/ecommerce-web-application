@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
@@ -42,6 +43,7 @@ export default function CheckoutPage() {
   const [newAddress, setNewAddress] = useState<ShippingAddress>(emptyAddress);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -71,6 +73,10 @@ export default function CheckoutPage() {
 
   async function handleCreateOrder(e: FormEvent) {
     e.preventDefault();
+    if (!agreed) {
+      setError("You must agree to the Terms of Service and Privacy Policy to continue.");
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
@@ -244,11 +250,31 @@ export default function CheckoutPage() {
           </div>
         )}
 
+        <label className="flex items-start gap-2 text-sm text-gray-600">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-0.5"
+          />
+          <span>
+            I agree to the{" "}
+            <Link href="/terms" target="_blank" className="underline">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" target="_blank" className="underline">
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
+
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !agreed}
           className="w-full px-6 py-3 bg-black text-white rounded-lg disabled:opacity-50"
         >
           {submitting ? "Placing order..." : "Continue to payment"}
