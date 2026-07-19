@@ -36,11 +36,29 @@ class OrderSerializer(serializers.ModelSerializer):
             currency = "UGX"
             priced_items = []
             for item in items_data:
-                variant = item["variant"]
+                # Lock the row so two concurrent orders can't both oversell the
+                # last unit of stock. This is the actual enforcement point —
+                # apps.inventory.tasks.decrement_stock currently fails (bad
+                # warehouse FK) and its transaction rolls back, so it has no
+                # effect on stock_quantity today. If that task is fixed later,
+                # this decrement will need to move there to avoid double-counting.
+                variant = ProductVariant.objects.select_for_update().get(pk=item["variant"].pk)
+                quantity = item["quantity"]
+                if not variant.product.is_active:
+                    raise serializers.ValidationError(
+                        f"{variant.product.name} is no longer available."
+                    )
+                if variant.stock_quantity < quantity:
+                    raise serializers.ValidationError(
+                        f"Only {variant.stock_quantity} left in stock for {variant.product.name}."
+                    )
+                variant.stock_quantity -= quantity
+                variant.save(update_fields=["stock_quantity"])
+
                 unit_price_cents = variant.price_override_cents or variant.product.price_cents
                 currency = variant.product.currency
-                total_cents += unit_price_cents * item["quantity"]
-                priced_items.append((variant, item["quantity"], unit_price_cents))
+                total_cents += unit_price_cents * quantity
+                priced_items.append((variant, quantity, unit_price_cents))
 
             order = Order.objects.create(
                 user=validated_data["user"],
