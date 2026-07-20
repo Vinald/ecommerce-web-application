@@ -51,87 +51,89 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold mb-6">Create an account</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
+    <main className="mx-auto max-w-sm px-4 py-16 animate-fade-in-up">
+      <div className="border rounded-xl p-8 shadow-sm">
+        <h1 className="text-2xl font-bold tracking-tight mb-6">Create an account</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium mb-1">First name</label>
+              <input
+                required
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Last name</label>
+              <input
+                required
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+          </div>
           <div>
-            <label className="block text-sm font-medium mb-1">First name</label>
+            <label className="block text-sm font-medium mb-1">Email</label>
             <input
+              type="email"
               required
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Last name</label>
+            <label className="block text-sm font-medium mb-1">Password</label>
             <input
+              type="password"
               required
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2"
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
+          <label className="flex items-start gap-2 text-sm text-gray-600">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 accent-indigo-600"
+            />
+            <span>
+              I agree to the{" "}
+              <Link href="/terms" target="_blank" className="underline hover:text-indigo-600 transition-colors">
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" target="_blank" className="underline hover:text-indigo-600 transition-colors">
+                Privacy Policy
+              </Link>
+              .
+            </span>
+          </label>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <button
+            type="submit"
+            disabled={submitting || !agreed}
+            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+          >
+            {submitting ? "Creating account..." : "Create account"}
+          </button>
+        </form>
+        <div className={`mt-4 transition-opacity ${agreed ? "" : "opacity-50 pointer-events-none"}`}>
+          <GoogleSignInButton onCredential={handleGoogleCredential} />
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Email</label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Password</label>
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2"
-          />
-        </div>
-        <label className="flex items-start gap-2 text-sm text-gray-600">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5"
-          />
-          <span>
-            I agree to the{" "}
-            <Link href="/terms" target="_blank" className="underline">
-              Terms of Service
-            </Link>{" "}
-            and{" "}
-            <Link href="/privacy" target="_blank" className="underline">
-              Privacy Policy
-            </Link>
-            .
-          </span>
-        </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting || !agreed}
-          className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
-        >
-          {submitting ? "Creating account..." : "Create account"}
-        </button>
-      </form>
-      <div className={`mt-4 ${agreed ? "" : "opacity-50 pointer-events-none"}`}>
-        <GoogleSignInButton onCredential={handleGoogleCredential} />
+        <p className="text-sm text-gray-500 mt-4">
+          Already have an account?{" "}
+          <Link href="/login" className="underline hover:text-indigo-600 transition-colors">
+            Log in
+          </Link>
+        </p>
       </div>
-      <p className="text-sm text-gray-500 mt-4">
-        Already have an account?{" "}
-        <Link href="/login" className="underline">
-          Log in
-        </Link>
-      </p>
     </main>
   );
 }

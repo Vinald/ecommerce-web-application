@@ -32,12 +32,12 @@ function ResetPasswordForm() {
 
   if (!uid || !token) {
     return (
-      <main className="mx-auto max-w-sm px-4 py-16 text-center">
-        <h1 className="text-2xl font-semibold mb-4">Invalid reset link</h1>
+      <main className="mx-auto max-w-sm px-4 py-16 text-center animate-fade-in-up">
+        <h1 className="text-2xl font-bold tracking-tight mb-4">Invalid reset link</h1>
         <p className="text-gray-500 mb-6">
           This password reset link is missing required information. Request a new one below.
         </p>
-        <Link href="/forgot-password" className="underline">
+        <Link href="/forgot-password" className="underline hover:text-indigo-600 transition-colors">
           Request a new link
         </Link>
       </main>
@@ -46,10 +46,10 @@ function ResetPasswordForm() {
 
   if (done) {
     return (
-      <main className="mx-auto max-w-sm px-4 py-16 text-center">
-        <h1 className="text-2xl font-semibold mb-4">Password reset</h1>
+      <main className="mx-auto max-w-sm px-4 py-16 text-center animate-fade-in-up">
+        <h1 className="text-2xl font-bold tracking-tight mb-4">Password reset</h1>
         <p className="text-gray-500 mb-6">You can now log in with your new password.</p>
-        <Link href="/login" className="underline">
+        <Link href="/login" className="underline hover:text-indigo-600 transition-colors">
           Log in
         </Link>
       </main>
@@ -57,29 +57,31 @@ function ResetPasswordForm() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold mb-6">Reset your password</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium mb-1">New password</label>
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2"
-          />
-        </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
-        >
-          {submitting ? "Resetting..." : "Reset password"}
-        </button>
-      </form>
+    <main className="mx-auto max-w-sm px-4 py-16 animate-fade-in-up">
+      <div className="border rounded-xl p-8 shadow-sm">
+        <h1 className="text-2xl font-bold tracking-tight mb-6">Reset your password</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-1">New password</label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+          >
+            {submitting ? "Resetting..." : "Reset password"}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }
