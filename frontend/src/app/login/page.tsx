@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { AuthLayout } from "@/components/AuthLayout";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 function LoginForm() {
@@ -44,58 +45,56 @@ function LoginForm() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-4 py-16 animate-fade-in-up">
-      <div className="border rounded-xl p-8 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight mb-6">Log in</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-sm font-medium">Password</label>
-              <Link
-                href="/forgot-password"
-                className="text-sm text-gray-500 underline hover:text-indigo-600 transition-colors"
-              >
-                Forgot password?
-              </Link>
-            </div>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
-          >
-            {submitting ? "Logging in..." : "Log in"}
-          </button>
-        </form>
-        <div className="mt-4">
-          <GoogleSignInButton onCredential={handleGoogleCredential} />
+    <AuthLayout>
+      <h1 className="text-2xl font-bold tracking-tight mb-6">Log in</h1>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium mb-1">Email</label>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
         </div>
-        <p className="text-sm text-gray-500 mt-4">
-          No account?{" "}
-          <Link href="/register" className="underline hover:text-indigo-600 transition-colors">
-            Sign up
-          </Link>
-        </p>
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-sm font-medium">Password</label>
+            <Link
+              href="/forgot-password"
+              className="text-sm text-gray-500 underline hover:text-indigo-600 transition-colors"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full px-6 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+        >
+          {submitting ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+      <div className="mt-4">
+        <GoogleSignInButton onCredential={handleGoogleCredential} />
       </div>
-    </main>
+      <p className="text-sm text-gray-500 mt-4">
+        No account?{" "}
+        <Link href="/register" className="underline hover:text-indigo-600 transition-colors">
+          Sign up
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }
 

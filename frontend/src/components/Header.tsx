@@ -80,7 +80,7 @@ export function Header() {
                 </Link>
                 <Link
                   href="/register"
-                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors"
+                  className="px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98]"
                 >
                   Sign up
                 </Link>

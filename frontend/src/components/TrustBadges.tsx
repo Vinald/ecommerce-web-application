@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-const BADGES: { label: string; icon: ReactNode }[] = [
+const BADGES: { label: string; icon: ReactNode; color: string }[] = [
   {
     label: "Fast delivery",
+    color: "text-sky-600",
     icon: (
       <>
         <path d="M3 7h10v9H3z" />
@@ -14,6 +15,7 @@ const BADGES: { label: string; icon: ReactNode }[] = [
   },
   {
     label: "Secure payment",
+    color: "text-emerald-600",
     icon: (
       <>
         <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" />
@@ -23,6 +25,7 @@ const BADGES: { label: string; icon: ReactNode }[] = [
   },
   {
     label: "7-day returns",
+    color: "text-amber-500",
     icon: (
       <>
         <path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" />
@@ -32,6 +35,7 @@ const BADGES: { label: string; icon: ReactNode }[] = [
   },
   {
     label: "Genuine parts",
+    color: "text-purple-600",
     icon: (
       <>
         <circle cx="12" cy="12" r="8" />
@@ -53,7 +57,7 @@ export function TrustBadges() {
             strokeWidth={1.5}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-6 h-6 text-indigo-600 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
+            className={`w-6 h-6 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 ${badge.color}`}
           >
             {badge.icon}
           </svg>

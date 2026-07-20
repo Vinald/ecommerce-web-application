@@ -6,7 +6,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { BUSINESS_NAME, BUSINESS_SHORT_NAME } from "@/lib/constants";
 
-const HIDDEN_ON = ["/login", "/register"];
+const HIDDEN_ON = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 export function Footer() {
   const pathname = usePathname();
