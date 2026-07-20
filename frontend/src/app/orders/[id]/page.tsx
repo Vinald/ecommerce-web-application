@@ -8,6 +8,14 @@ import { clientFetch } from "@/lib/client-api";
 import { formatPrice } from "@/lib/format";
 import type { Order } from "@/lib/types";
 
+const STATUS_STYLES: Record<string, string> = {
+  pending: "bg-amber-100 text-amber-700",
+  paid: "bg-green-100 text-green-700",
+  fulfilled: "bg-indigo-100 text-indigo-700",
+  cancelled: "bg-red-100 text-red-700",
+  refunded: "bg-gray-100 text-gray-700",
+};
+
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user, loading } = useAuth();
@@ -52,30 +60,43 @@ export default function OrderDetailPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-1">Order #{order.id.slice(0, 8)}</h1>
-      <p className="text-sm text-gray-500 mb-2 capitalize">
-        Status: {order.status} · Placed {new Date(order.created_at).toLocaleString()}
-      </p>
+    <main className="mx-auto max-w-2xl px-4 py-10 animate-fade-in-up">
+      <h1 className="text-3xl font-bold tracking-tight mb-2">Order #{order.id.slice(0, 8)}</h1>
+      <div className="flex items-center gap-2 mb-6 text-sm text-gray-500">
+        <span
+          className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full capitalize ${
+            STATUS_STYLES[order.status] ?? "bg-gray-100 text-gray-700"
+          }`}
+        >
+          {order.status}
+        </span>
+        <span>Placed {new Date(order.created_at).toLocaleString()}</span>
+      </div>
 
       {order.status === "pending" && (
         <div className="mb-6">
           {confirmingCancel ? (
-            <div className="flex items-center gap-3 text-sm">
+            <div className="flex items-center gap-3 text-sm animate-fade-in">
               <span>Cancel this order?</span>
               <button
                 onClick={handleCancel}
                 disabled={cancelling}
-                className="text-red-600 underline disabled:opacity-50"
+                className="text-red-600 underline disabled:opacity-50 hover:text-red-700 transition-colors"
               >
                 {cancelling ? "Cancelling..." : "Yes, cancel"}
               </button>
-              <button onClick={() => setConfirmingCancel(false)} className="text-gray-500 underline">
+              <button
+                onClick={() => setConfirmingCancel(false)}
+                className="text-gray-500 underline hover:text-gray-700 transition-colors"
+              >
                 No
               </button>
             </div>
           ) : (
-            <button onClick={() => setConfirmingCancel(true)} className="text-sm text-red-600 underline">
+            <button
+              onClick={() => setConfirmingCancel(true)}
+              className="text-sm text-red-600 underline hover:text-red-700 transition-colors"
+            >
               Cancel order
             </button>
           )}

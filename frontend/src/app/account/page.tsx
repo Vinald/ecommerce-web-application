@@ -7,6 +7,12 @@ import { useToast } from "@/context/ToastContext";
 import { clientFetch } from "@/lib/client-api";
 import type { Address, Paginated, User } from "@/lib/types";
 
+const inputClass =
+  "border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500";
+const buttonClass =
+  "px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98] hover:shadow-soft disabled:opacity-50";
+const linkButtonClass = "text-gray-500 underline hover:text-indigo-600 transition-colors";
+
 export default function AccountPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -18,8 +24,8 @@ export default function AccountPage() {
   if (loading || !user) return null;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 space-y-10">
-      <h1 className="text-2xl font-semibold">Your account</h1>
+    <main className="mx-auto max-w-2xl px-4 py-10 space-y-10 animate-fade-in-up">
+      <h1 className="text-3xl font-bold tracking-tight">Your account</h1>
       <ProfileForm user={user} />
       <AddressBook />
     </main>
@@ -56,36 +62,32 @@ function ProfileForm({ user }: { user: User }) {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold mb-4">Profile</h2>
+      <h2 className="text-xl font-semibold tracking-tight mb-4">Profile</h2>
       <form onSubmit={handleSubmit} className="space-y-3 max-w-sm">
         <div className="grid grid-cols-2 gap-3">
           <input
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
             placeholder="First name"
-            className="border rounded-lg px-3 py-2"
+            className={inputClass}
           />
           <input
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
             placeholder="Last name"
-            className="border rounded-lg px-3 py-2"
+            className={inputClass}
           />
         </div>
-        <input value={user.email} disabled className="w-full border rounded-lg px-3 py-2 bg-gray-50 text-gray-500" />
+        <input value={user.email} disabled className={`w-full ${inputClass} bg-gray-50 text-gray-500`} />
         <input
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="Phone number"
-          className="w-full border rounded-lg px-3 py-2"
+          className={`w-full ${inputClass}`}
         />
         {error && <p className="text-sm text-red-600">{error}</p>}
         {saved && <p className="text-sm text-green-600">Saved.</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
-        >
+        <button type="submit" disabled={submitting} className={buttonClass}>
           {submitting ? "Saving..." : "Save changes"}
         </button>
       </form>
@@ -169,33 +171,33 @@ function AddressBook() {
   return (
     <section>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Addresses</h2>
-        <button
-          onClick={() => (editingId === "new" ? setEditingId(null) : startAdd())}
-          className="text-sm underline"
-        >
+        <h2 className="text-xl font-semibold tracking-tight">Addresses</h2>
+        <button onClick={() => (editingId === "new" ? setEditingId(null) : startAdd())} className={linkButtonClass}>
           {editingId === "new" ? "Cancel" : "Add address"}
         </button>
       </div>
 
       <ul className="space-y-3 mb-4">
         {addresses.map((a) => (
-          <li key={a.id} className="border rounded-lg px-4 py-3 text-sm">
+          <li
+            key={a.id}
+            className="border rounded-lg px-4 py-3 text-sm transition-all duration-200 hover:shadow-soft"
+          >
             <div className="flex items-center justify-between">
               <span>
                 {a.line1}, {a.city}, {a.country} {a.is_default && <span className="text-gray-400">(default)</span>}
               </span>
               <div className="flex items-center gap-3">
-                <button onClick={() => (editingId === a.id ? setEditingId(null) : startEdit(a))} className="text-gray-500 underline">
+                <button onClick={() => (editingId === a.id ? setEditingId(null) : startEdit(a))} className={linkButtonClass}>
                   {editingId === a.id ? "Cancel" : "Edit"}
                 </button>
-                <button onClick={() => handleDelete(a.id)} className="text-gray-500 underline">
+                <button onClick={() => handleDelete(a.id)} className={`${linkButtonClass} hover:text-red-600`}>
                   Remove
                 </button>
               </div>
             </div>
             {editingId === a.id && (
-              <div className="mt-3">
+              <div className="mt-3 animate-fade-in-up">
                 <AddressForm form={form} setForm={setForm} error={error} onSubmit={handleSubmit} submitLabel="Save changes" />
               </div>
             )}
@@ -205,7 +207,9 @@ function AddressBook() {
       </ul>
 
       {editingId === "new" && (
-        <AddressForm form={form} setForm={setForm} error={error} onSubmit={handleSubmit} submitLabel="Save address" />
+        <div className="animate-fade-in-up">
+          <AddressForm form={form} setForm={setForm} error={error} onSubmit={handleSubmit} submitLabel="Save address" />
+        </div>
       )}
     </section>
   );
@@ -231,13 +235,13 @@ function AddressForm({
         placeholder="Address line 1"
         value={form.line1}
         onChange={(e) => setForm({ ...form, line1: e.target.value })}
-        className="w-full border rounded-lg px-3 py-2"
+        className={`w-full ${inputClass}`}
       />
       <input
         placeholder="Address line 2 (optional)"
         value={form.line2}
         onChange={(e) => setForm({ ...form, line2: e.target.value })}
-        className="w-full border rounded-lg px-3 py-2"
+        className={`w-full ${inputClass}`}
       />
       <div className="grid grid-cols-2 gap-3">
         <input
@@ -245,20 +249,20 @@ function AddressForm({
           placeholder="City"
           value={form.city}
           onChange={(e) => setForm({ ...form, city: e.target.value })}
-          className="border rounded-lg px-3 py-2"
+          className={inputClass}
         />
         <input
           placeholder="Region/State"
           value={form.region}
           onChange={(e) => setForm({ ...form, region: e.target.value })}
-          className="border rounded-lg px-3 py-2"
+          className={inputClass}
         />
         <input
           required
           placeholder="Postal code"
           value={form.postal_code}
           onChange={(e) => setForm({ ...form, postal_code: e.target.value })}
-          className="border rounded-lg px-3 py-2"
+          className={inputClass}
         />
         <input
           required
@@ -266,7 +270,7 @@ function AddressForm({
           maxLength={2}
           value={form.country}
           onChange={(e) => setForm({ ...form, country: e.target.value.toUpperCase() })}
-          className="border rounded-lg px-3 py-2"
+          className={inputClass}
         />
       </div>
       <label className="flex items-center gap-2 text-sm">
@@ -274,11 +278,12 @@ function AddressForm({
           type="checkbox"
           checked={form.is_default}
           onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
+          className="accent-indigo-600"
         />
         Set as default
       </label>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <button type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">
+      <button type="submit" className={buttonClass}>
         {submitLabel}
       </button>
     </form>
