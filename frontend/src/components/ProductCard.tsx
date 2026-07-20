@@ -9,9 +9,15 @@ export function ProductCard({ product }: { product: Product }) {
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock_quantity, 0);
 
   return (
-    <Link href={`/products/${product.slug}`} className="block">
-      <div className="relative mb-2">
-        <ProductImage categorySlug={product.category?.slug} className="aspect-square" />
+    <Link
+      href={`/products/${product.slug}`}
+      className="block group rounded-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft p-1.5 -m-1.5"
+    >
+      <div className="relative mb-2 overflow-hidden rounded-lg">
+        <ProductImage
+          categorySlug={product.category?.slug}
+          className="aspect-square transition-transform duration-300 group-hover:scale-105"
+        />
         {totalStock === 0 ? (
           <span className="absolute top-2 left-2 text-xs font-medium px-2 py-0.5 rounded-full bg-red-600 text-white">
             Out of stock
@@ -22,7 +28,7 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         ) : null}
       </div>
-      <p className="text-sm font-medium">{product.name}</p>
+      <p className="text-sm font-medium transition-colors group-hover:text-indigo-600">{product.name}</p>
       <p className="text-sm text-gray-500">{formatPrice(product.price, product.currency)}</p>
     </Link>
   );

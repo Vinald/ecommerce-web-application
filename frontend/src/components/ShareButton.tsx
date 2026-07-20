@@ -24,7 +24,7 @@ export function ShareButton() {
     <button
       type="button"
       onClick={handleShare}
-      className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700"
+      className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors"
     >
       <svg
         viewBox="0 0 24 24"

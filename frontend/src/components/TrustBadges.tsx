@@ -45,7 +45,7 @@ export function TrustBadges() {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-y">
       {BADGES.map((badge) => (
-        <div key={badge.label} className="flex items-center gap-2">
+        <div key={badge.label} className="flex items-center gap-2 group">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -53,7 +53,7 @@ export function TrustBadges() {
             strokeWidth={1.5}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-6 h-6 text-indigo-600 flex-shrink-0"
+            className="w-6 h-6 text-indigo-600 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
           >
             {badge.icon}
           </svg>

@@ -69,8 +69,10 @@ export function AddToCart({ product }: { product: Product }) {
                   key={value}
                   type="button"
                   onClick={() => selectAttribute(key, value)}
-                  className={`px-3 py-1.5 text-sm rounded-full border ${
-                    selected[key] === value ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
+                  className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 active:scale-[0.98] ${
+                    selected[key] === value
+                      ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
+                      : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
                   }`}
                 >
                   {value}
@@ -88,7 +90,7 @@ export function AddToCart({ product }: { product: Product }) {
           min={1}
           value={quantity}
           onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-          className="w-16 border rounded-lg px-2 py-1"
+          className="w-16 border rounded-lg px-2 py-1 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
 
@@ -112,7 +114,7 @@ export function AddToCart({ product }: { product: Product }) {
             type="button"
             onClick={handleAdd}
             disabled={!variant}
-            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
+            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
           >
             {added ? "Added!" : "Add to cart"}
           </button>

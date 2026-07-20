@@ -27,12 +27,12 @@ export default async function HomePage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-6">{BUSINESS_SHORT_NAME}</h1>
+      <h1 className="text-3xl font-bold tracking-tight mb-6 animate-fade-in-up">{BUSINESS_SHORT_NAME}</h1>
 
       {isUnfiltered && (
         <>
-          <section className="mb-12">
-            <h2 className="text-lg font-semibold mb-4">Shop by category</h2>
+          <section className="mb-12 animate-fade-in-up">
+            <h2 className="text-xl font-semibold tracking-tight mb-4">Shop by category</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
               {categories.map((c) => (
                 <CategoryTile key={c.id} category={c} />
@@ -40,8 +40,8 @@ export default async function HomePage({
             </div>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-lg font-semibold mb-4">Shop by brand</h2>
+          <section className="mb-12 animate-fade-in-up">
+            <h2 className="text-xl font-semibold tracking-tight mb-4">Shop by brand</h2>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
               {brands.map((b) => (
                 <BrandTile key={b.id} brand={b} />
@@ -58,8 +58,10 @@ export default async function HomePage({
       <div className="flex flex-wrap gap-2 mb-3">
         <Link
           href="/"
-          className={`px-3 py-1.5 text-sm rounded-full border ${
-            !category ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
+          className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
+            !category
+              ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
+              : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
           }`}
         >
           All categories
@@ -68,8 +70,10 @@ export default async function HomePage({
           <Link
             key={c.id}
             href={`/?category=${c.slug}${brand ? `&brand=${brand}` : ""}`}
-            className={`px-3 py-1.5 text-sm rounded-full border ${
-              category === c.slug ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
+            className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
+              category === c.slug
+                ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
+                : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
             }`}
           >
             {c.name}
@@ -80,8 +84,10 @@ export default async function HomePage({
       <div className="flex flex-wrap gap-2 mb-8">
         <Link
           href={category ? `/?category=${category}` : "/"}
-          className={`px-3 py-1.5 text-sm rounded-full border ${
-            !brand ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
+          className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
+            !brand
+              ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
+              : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
           }`}
         >
           All brands
@@ -90,8 +96,10 @@ export default async function HomePage({
           <Link
             key={b.id}
             href={`/?brand=${b.slug}${category ? `&category=${category}` : ""}`}
-            className={`px-3 py-1.5 text-sm rounded-full border ${
-              brand === b.slug ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600" : "border-gray-300"
+            className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
+              brand === b.slug
+                ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
+                : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
             }`}
           >
             {b.name}
@@ -110,7 +118,7 @@ export default async function HomePage({
             name="min_price"
             min={0}
             defaultValue={minPrice ?? ""}
-            className="w-28 border rounded-lg px-2 py-1.5 text-sm"
+            className="w-28 border rounded-lg px-2 py-1.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
         <div>
@@ -120,25 +128,32 @@ export default async function HomePage({
             name="max_price"
             min={0}
             defaultValue={maxPrice ?? ""}
-            className="w-28 border rounded-lg px-2 py-1.5 text-sm"
+            className="w-28 border rounded-lg px-2 py-1.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
         <div>
           <label className="block text-xs text-gray-500 mb-1">Sort by</label>
-          <select name="sort" defaultValue={sort ?? ""} className="border rounded-lg px-2 py-1.5 text-sm">
+          <select
+            name="sort"
+            defaultValue={sort ?? ""}
+            className="border rounded-lg px-2 py-1.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          >
             <option value="">Relevance</option>
             <option value="price">Price: low to high</option>
             <option value="-price">Price: high to low</option>
             <option value="-created_at">Newest</option>
           </select>
         </div>
-        <button type="submit" className="px-4 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">
+        <button
+          type="submit"
+          className="px-4 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors active:scale-[0.98]"
+        >
           Apply
         </button>
         {(minPrice || maxPrice || sort) && (
           <Link
             href={`/${category ? `?category=${category}` : ""}`}
-            className="text-sm text-gray-500 underline"
+            className="text-sm text-gray-500 underline hover:text-indigo-600 transition-colors"
           >
             Clear filters
           </Link>
@@ -146,9 +161,9 @@ export default async function HomePage({
       </form>
 
       {products.length === 0 ? (
-        <p className="text-gray-500">No products found.</p>
+        <p className="text-gray-500 text-center py-16">No products found.</p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 animate-fade-in-up">
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
