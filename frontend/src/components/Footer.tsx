@@ -32,32 +32,32 @@ export function Footer() {
           <p className="text-sm font-semibold text-gray-900 mb-3">Quick links</p>
           <ul className="space-y-2 text-sm text-gray-500">
             <li>
-              <Link href="/" className="hover:underline">
+              <Link href="/" className="transition-colors hover:text-indigo-600">
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/about" className="hover:underline">
+              <Link href="/about" className="transition-colors hover:text-indigo-600">
                 About Us
               </Link>
             </li>
             <li>
-              <Link href="/contact" className="hover:underline">
+              <Link href="/contact" className="transition-colors hover:text-indigo-600">
                 Contact Us
               </Link>
             </li>
             <li>
-              <Link href="/cart" className="hover:underline">
+              <Link href="/cart" className="transition-colors hover:text-indigo-600">
                 Cart
               </Link>
             </li>
             <li>
-              <Link href="/orders" className="hover:underline">
+              <Link href="/orders" className="transition-colors hover:text-indigo-600">
                 Orders
               </Link>
             </li>
             <li>
-              <Link href="/account" className="hover:underline">
+              <Link href="/account" className="transition-colors hover:text-indigo-600">
                 Account
               </Link>
             </li>
@@ -68,12 +68,12 @@ export function Footer() {
           <p className="text-sm font-semibold text-gray-900 mb-3">Legal</p>
           <ul className="space-y-2 text-sm text-gray-500">
             <li>
-              <Link href="/terms" className="hover:underline">
+              <Link href="/terms" className="transition-colors hover:text-indigo-600">
                 Terms of Service
               </Link>
             </li>
             <li>
-              <Link href="/privacy" className="hover:underline">
+              <Link href="/privacy" className="transition-colors hover:text-indigo-600">
                 Privacy Policy
               </Link>
             </li>
