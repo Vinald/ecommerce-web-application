@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductSection } from "@/components/ProductSection";
 import { CategoryTile } from "@/components/CategoryTile";
 import { BrandTile } from "@/components/BrandTile";
+import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 // Statically generated at build time, refreshed via ISR (see revalidate in lib/api.ts)
 export default async function HomePage({
@@ -26,7 +27,7 @@ export default async function HomePage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-6">Shop</h1>
+      <h1 className="text-2xl font-semibold mb-6">{BUSINESS_SHORT_NAME}</h1>
 
       {isUnfiltered && (
         <>

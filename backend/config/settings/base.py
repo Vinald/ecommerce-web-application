@@ -133,8 +133,9 @@ CORS_ALLOWED_ORIGINS = [o for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").sp
 # Used to build links (e.g. password reset) that point back at the storefront.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
 
-# Shown on customer-facing emails (receipts, order confirmations).
-BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "Shop")
+# Shown on customer-facing emails (receipts, order confirmations) and the admin site.
+BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "BEON ROBOTICS (U) LIMITED")
+BUSINESS_SHORT_NAME = os.environ.get("BUSINESS_SHORT_NAME", "BEON ROBOTICS")
 
 # OAuth 2.0 client ID from Google Cloud Console — used to verify "Sign in with
 # Google" ID tokens. Leave blank for local dev without Google sign-in.

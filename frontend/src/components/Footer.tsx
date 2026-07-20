@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { BUSINESS_NAME, BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 const HIDDEN_ON = ["/login", "/register"];
 
@@ -15,7 +16,7 @@ export function Footer() {
     <footer className="print:hidden border-t mt-16 bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
         <div>
-          <p className="text-lg font-semibold text-indigo-600 mb-2">Shop</p>
+          <p className="text-lg font-semibold text-indigo-600 mb-2">{BUSINESS_SHORT_NAME}</p>
           <p className="text-sm text-gray-500 mb-3">
             Development boards, sensors, and embedded electronics for makers and engineers in Uganda.
           </p>
@@ -78,7 +79,7 @@ export function Footer() {
 
       <div className="border-t">
         <div className="mx-auto max-w-6xl px-4 py-4 text-sm text-gray-500">
-          &copy; {new Date().getFullYear()} Shop. All rights reserved.
+          &copy; {new Date().getFullYear()} {BUSINESS_NAME}. All rights reserved.
         </div>
       </div>
     </footer>
