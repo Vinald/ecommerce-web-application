@@ -72,5 +72,5 @@ export function GoogleSignInButton({ onCredential }: { onCredential: (idToken: s
 
   if (!GOOGLE_CLIENT_ID) return null;
 
-  return <div ref={buttonRef} />;
+  return <div ref={buttonRef} className="flex justify-center" />;
 }
