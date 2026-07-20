@@ -173,8 +173,8 @@ function PosSale() {
   if (receipt) return <ReceiptView receipt={receipt} onNewSale={() => setReceipt(null)} />;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-6">Point of Sale</h1>
+    <main className="mx-auto max-w-4xl px-4 py-10 animate-fade-in-up">
+      <h1 className="text-3xl font-bold tracking-tight mb-6">Point of Sale</h1>
 
       <div className="grid md:grid-cols-2 gap-8">
         <section>
@@ -183,7 +183,7 @@ function PosSale() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Scan or type..."
-            className="w-full border rounded-lg px-3 py-2 mb-3"
+            className="w-full border rounded-lg px-3 py-2 mb-3 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             autoFocus
           />
           {searching && <p className="text-sm text-gray-500">Searching...</p>}
@@ -197,7 +197,7 @@ function PosSale() {
                       key={variant.id}
                       onClick={() => addVariant(product, variant)}
                       disabled={variant.stock_quantity === 0}
-                      className="w-full flex items-center justify-between text-sm border rounded-lg px-3 py-2 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-between text-sm border rounded-lg px-3 py-2 transition-colors hover:bg-gray-50 hover:border-indigo-300 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <span>
                         {variant.sku}
@@ -223,13 +223,16 @@ function PosSale() {
         </section>
 
         <section>
-          <h2 className="font-medium mb-2">Sale</h2>
+          <h2 className="text-xl font-semibold tracking-tight mb-2">Sale</h2>
           {saleItems.length === 0 ? (
             <p className="text-sm text-gray-500">No items yet — search and add products.</p>
           ) : (
             <ul className="divide-y border rounded-lg mb-4">
               {saleItems.map((item) => (
-                <li key={item.variantId} className="flex items-center gap-3 p-3">
+                <li
+                  key={item.variantId}
+                  className="flex items-center gap-3 p-3 transition-colors hover:bg-gray-50 animate-fade-in"
+                >
                   <div className="flex-1">
                     <p className="text-sm font-medium">{item.productName}</p>
                     <p className="text-xs text-gray-500">
@@ -241,11 +244,11 @@ function PosSale() {
                     min={1}
                     value={item.quantity}
                     onChange={(e) => updateQuantity(item.variantId, Math.max(1, Number(e.target.value)))}
-                    className="w-16 border rounded-lg px-2 py-1"
+                    className="w-16 border rounded-lg px-2 py-1 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                   <button
                     onClick={() => removeItem(item.variantId)}
-                    className="text-sm text-gray-500 underline"
+                    className="text-sm text-gray-500 underline hover:text-red-600 transition-colors"
                   >
                     Remove
                   </button>
@@ -263,7 +266,7 @@ function PosSale() {
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
               placeholder="Leave blank for a walk-in sale"
-              className="w-full border rounded-lg px-3 py-2"
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
 
@@ -274,10 +277,10 @@ function PosSale() {
                 <button
                   key={method}
                   onClick={() => setPaymentMethod(method)}
-                  className={`px-4 py-2 rounded-lg border capitalize ${
+                  className={`px-4 py-2 rounded-lg border capitalize transition-all duration-150 active:scale-[0.98] ${
                     paymentMethod === method
                       ? "bg-indigo-600 text-white border-indigo-600"
-                      : "hover:bg-gray-50"
+                      : "hover:bg-gray-50 hover:border-indigo-300"
                   }`}
                 >
                   {method}
@@ -294,7 +297,7 @@ function PosSale() {
                 min={0}
                 value={cashReceived}
                 onChange={(e) => setCashReceived(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2"
+                className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
               />
               {cashReceived && (
                 <p className={`text-sm mt-1 ${changeDueCents < 0 ? "text-red-600" : "text-gray-600"}`}>
@@ -311,7 +314,7 @@ function PosSale() {
           <button
             onClick={completeSale}
             disabled={saleItems.length === 0 || submitting || cashInsufficient}
-            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
+            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
           >
             {submitting ? "Completing sale..." : "Complete sale"}
           </button>
@@ -350,8 +353,8 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
   }
 
   return (
-    <main className="mx-auto max-w-sm px-4 py-10">
-      <div className="border rounded-lg p-6">
+    <main className="mx-auto max-w-sm px-4 py-10 animate-fade-in-up">
+      <div className="border rounded-lg p-6 shadow-soft">
         <p className="text-sm font-semibold text-indigo-600">{BUSINESS_NAME}</p>
         <h1 className="text-lg font-semibold mb-1">Sale complete</h1>
         <p className="text-sm text-gray-500 mb-4">Order #{order.id.slice(0, 8)}</p>
@@ -403,12 +406,12 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
                 setEmailStatus("idle");
               }}
               placeholder="customer@example.com"
-              className="flex-1 border rounded-lg px-3 py-2"
+              className="flex-1 border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
             <button
               onClick={sendEmailReceipt}
               disabled={!email || emailStatus === "sending"}
-              className="px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              className="px-4 py-2 border rounded-lg transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
               {emailStatus === "sending" ? "Sending..." : "Send"}
             </button>
@@ -427,12 +430,12 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Customer's WhatsApp number"
-              className="flex-1 border rounded-lg px-3 py-2"
+              className="flex-1 border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
             <button
               onClick={sendWhatsAppReceipt}
               disabled={!phone.replace(/\D/g, "")}
-              className="px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              className="px-4 py-2 border rounded-lg transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
               Send
             </button>
@@ -446,13 +449,13 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
       <div className="flex gap-2 mt-4 print:hidden">
         <button
           onClick={() => window.print()}
-          className="flex-1 px-4 py-2.5 border rounded-lg hover:bg-gray-50"
+          className="flex-1 px-4 py-2.5 border rounded-lg transition-colors hover:bg-gray-50"
         >
           Print receipt
         </button>
         <button
           onClick={onNewSale}
-          className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
+          className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
         >
           New sale
         </button>
