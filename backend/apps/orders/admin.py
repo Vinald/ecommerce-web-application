@@ -6,7 +6,7 @@ from .models import Order, OrderItem
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ["variant", "quantity", "unit_price_cents"]
+    readonly_fields = ["variant", "quantity", "unit_price"]
 
     def has_add_permission(self, request, obj=None):
         return False

@@ -64,7 +64,7 @@ export type OrderItem = {
   id: number;
   variant: string;
   quantity: number;
-  unit_price_cents: number;
+  unit_price: number;
 };
 
 export type OrderStatus = "pending" | "paid" | "fulfilled" | "cancelled" | "refunded";

@@ -9,7 +9,7 @@ def price_and_reserve_items(items_data):
     atomic transaction by the caller.
 
     Returns (total_cents, currency, priced_items) where priced_items is a
-    list of (variant, quantity, unit_price_cents) tuples.
+    list of (variant, quantity, unit_price) tuples.
     """
     total_cents = 0
     currency = "UGX"
@@ -32,9 +32,9 @@ def price_and_reserve_items(items_data):
         variant.stock_quantity -= quantity
         variant.save(update_fields=["stock_quantity"])
 
-        unit_price_cents = variant.price_override_cents or variant.product.price
+        unit_price = variant.price_override_cents or variant.product.price
         currency = variant.product.currency
-        total_cents += unit_price_cents * quantity
-        priced_items.append((variant, quantity, unit_price_cents))
+        total_cents += unit_price * quantity
+        priced_items.append((variant, quantity, unit_price))
 
     return total_cents, currency, priced_items

@@ -73,8 +73,8 @@ class OrderViewSet(viewsets.ModelViewSet):
                 currency=currency,
             )
             OrderItem.objects.bulk_create(
-                OrderItem(order=order, variant=variant, quantity=quantity, unit_price_cents=unit_price_cents)
-                for variant, quantity, unit_price_cents in priced_items
+                OrderItem(order=order, variant=variant, quantity=quantity, unit_price=unit_price)
+                for variant, quantity, unit_price in priced_items
             )
             Payment.objects.create(
                 order=order,

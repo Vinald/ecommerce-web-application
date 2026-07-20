@@ -36,17 +36,17 @@ def test_order_creation_computes_price_from_variant_ignoring_client_input(auth_c
         {
             "shipping_address": _shipping_address(),
             # A client-supplied price/total should be impossible to send via this
-            # serializer at all (total_cents/unit_price_cents are read-only), but
+            # serializer at all (total_cents/unit_price are read-only), but
             # even if extra fields are sent they must be ignored.
             "total_cents": 1,
-            "items": [{"variant": str(variant.id), "quantity": 2, "unit_price_cents": 1}],
+            "items": [{"variant": str(variant.id), "quantity": 2, "unit_price": 1}],
         },
         format="json",
     )
 
     assert res.status_code == 201
     assert res.data["total_cents"] == 100000  # 50000 * 2, not the tampered value
-    assert res.data["items"][0]["unit_price_cents"] == 50000
+    assert res.data["items"][0]["unit_price"] == 50000
 
 
 def test_order_creation_uses_variant_price_override_when_set(auth_client):

@@ -32,4 +32,4 @@ class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     variant = models.ForeignKey(ProductVariant, on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField()
-    unit_price_cents = models.PositiveIntegerField()
+    unit_price = models.PositiveIntegerField()

@@ -87,7 +87,7 @@ export default function OrderDetailPage() {
         {order.items.map((item) => (
           <div key={item.id} className="flex justify-between px-4 py-3 text-sm">
             <span>Qty {item.quantity}</span>
-            <span>{formatPrice(item.unit_price_cents * item.quantity, order.currency)}</span>
+            <span>{formatPrice(item.unit_price * item.quantity, order.currency)}</span>
           </div>
         ))}
       </div>

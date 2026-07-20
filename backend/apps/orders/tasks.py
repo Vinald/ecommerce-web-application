@@ -12,7 +12,7 @@ def send_order_confirmation_email(order_id: str) -> None:
     # Prices are stored as whole units — UGX is a zero-decimal currency
     # (matches frontend/src/lib/format.ts), so no /100 division here.
     item_lines = "\n".join(
-        f"  - Qty {item.quantity} x {item.unit_price_cents:,} {order.currency}"
+        f"  - Qty {item.quantity} x {item.unit_price:,} {order.currency}"
         for item in order.items.all()
     )
     send_mail(
@@ -37,7 +37,7 @@ def send_receipt_email(order_id: str, email: str) -> None:
 
     order = Order.objects.prefetch_related("items").get(id=order_id)
     item_lines = "\n".join(
-        f"  - Qty {item.quantity} x {item.unit_price_cents:,} {order.currency}"
+        f"  - Qty {item.quantity} x {item.unit_price:,} {order.currency}"
         for item in order.items.all()
     )
     send_mail(

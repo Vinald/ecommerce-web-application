@@ -12,8 +12,8 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = ["id", "variant", "quantity", "unit_price_cents"]
-        read_only_fields = ["id", "unit_price_cents"]
+        fields = ["id", "variant", "quantity", "unit_price"]
+        read_only_fields = ["id", "unit_price"]
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -42,8 +42,8 @@ class OrderSerializer(serializers.ModelSerializer):
                 currency=currency,
             )
             OrderItem.objects.bulk_create(
-                OrderItem(order=order, variant=variant, quantity=quantity, unit_price_cents=unit_price_cents)
-                for variant, quantity, unit_price_cents in priced_items
+                OrderItem(order=order, variant=variant, quantity=quantity, unit_price=unit_price)
+                for variant, quantity, unit_price in priced_items
             )
         return order
 

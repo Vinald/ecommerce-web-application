@@ -91,4 +91,4 @@ class OrderItemFactory(factory.django.DjangoModelFactory):
     order = factory.SubFactory(OrderFactory)
     variant = factory.SubFactory(ProductVariantFactory)
     quantity = 1
-    unit_price_cents = 10000
+    unit_price = 10000

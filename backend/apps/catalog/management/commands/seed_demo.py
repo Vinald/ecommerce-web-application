@@ -220,14 +220,14 @@ class Command(BaseCommand):
 
         for sku, quantity in DEMO_SALES:
             variant = variants_by_sku[sku]
-            unit_price_cents = variant.price_override_cents or variant.product.price
+            unit_price = variant.price_override_cents or variant.product.price
             order = Order.objects.create(
                 user=demo_user,
                 status=Order.Status.PAID,
-                total_cents=unit_price_cents * quantity,
+                total_cents=unit_price * quantity,
                 currency=variant.product.currency,
                 shipping_address=DEMO_SHIPPING_ADDRESS,
             )
             OrderItem.objects.create(
-                order=order, variant=variant, quantity=quantity, unit_price_cents=unit_price_cents
+                order=order, variant=variant, quantity=quantity, unit_price=unit_price
             )
