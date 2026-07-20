@@ -60,8 +60,8 @@ export default function CheckoutPage() {
 
   if (!authLoading && items.length === 0 && !order) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-semibold mb-4">Nothing to check out</h1>
+      <main className="mx-auto max-w-xl px-4 py-16 text-center animate-fade-in-up">
+        <h1 className="text-2xl font-bold tracking-tight mb-4">Nothing to check out</h1>
         <p className="text-gray-500">Your cart is empty.</p>
       </main>
     );
@@ -107,8 +107,8 @@ export default function CheckoutPage() {
 
   if (order && clientSecret && stripePromise) {
     return (
-      <main className="mx-auto max-w-lg px-4 py-10">
-        <h1 className="text-2xl font-semibold mb-6">Payment</h1>
+      <main className="mx-auto max-w-lg px-4 py-10 animate-fade-in-up">
+        <h1 className="text-2xl font-bold tracking-tight mb-6">Payment</h1>
         <Elements stripe={stripePromise} options={{ clientSecret }}>
           <PaymentForm
             onSuccess={() => {
@@ -124,8 +124,8 @@ export default function CheckoutPage() {
 
   if (order && !stripePromise) {
     return (
-      <main className="mx-auto max-w-lg px-4 py-10 text-center">
-        <h1 className="text-2xl font-semibold mb-4">Order placed</h1>
+      <main className="mx-auto max-w-lg px-4 py-10 text-center animate-fade-in-up">
+        <h1 className="text-2xl font-bold tracking-tight mb-4">Order placed</h1>
         <p className="text-gray-500 mb-6">
           Payments aren&apos;t configured for this environment. Your order was created as pending.
         </p>
@@ -135,7 +135,7 @@ export default function CheckoutPage() {
             showToast("Order placed!");
             router.push(`/orders/${order.id}`);
           }}
-          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
+          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
         >
           View order
         </button>
@@ -144,8 +144,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-6">Checkout</h1>
+    <main className="mx-auto max-w-lg px-4 py-10 animate-fade-in-up">
+      <h1 className="text-3xl font-bold tracking-tight mb-6">Checkout</h1>
 
       <div className="mb-6 p-4 border rounded-lg">
         <p className="font-medium mb-2">Order summary</p>
@@ -174,6 +174,7 @@ export default function CheckoutPage() {
                   type="radio"
                   checked={selectedAddressId === a.id}
                   onChange={() => setSelectedAddressId(a.id)}
+                  className="mt-0.5 accent-indigo-600"
                 />
                 <span>
                   {a.line1}, {a.city}, {a.country}
@@ -185,6 +186,7 @@ export default function CheckoutPage() {
                 type="radio"
                 checked={selectedAddressId === "new"}
                 onChange={() => setSelectedAddressId("new")}
+                className="mt-0.5 accent-indigo-600"
               />
               <span>Use a new address</span>
             </label>
@@ -198,14 +200,14 @@ export default function CheckoutPage() {
               placeholder="Delivery destination (street, landmark, or area)"
               value={newAddress.line1}
               onChange={(e) => setNewAddress({ ...newAddress, line1: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2"
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
             <input
               required
               placeholder="City/Town"
               value={newAddress.city}
               onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
-              className="w-full border rounded-lg px-3 py-2"
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
         )}
@@ -215,15 +217,15 @@ export default function CheckoutPage() {
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5"
+            className="mt-0.5 accent-indigo-600"
           />
           <span>
             I agree to the{" "}
-            <Link href="/terms" target="_blank" className="underline">
+            <Link href="/terms" target="_blank" className="underline hover:text-indigo-600 transition-colors">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/privacy" target="_blank" className="underline">
+            <Link href="/privacy" target="_blank" className="underline hover:text-indigo-600 transition-colors">
               Privacy Policy
             </Link>
             .
@@ -235,7 +237,7 @@ export default function CheckoutPage() {
         <button
           type="submit"
           disabled={submitting || !agreed}
-          className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
+          className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
         >
           {submitting ? "Placing order..." : "Continue to payment"}
         </button>
@@ -281,7 +283,7 @@ function PaymentForm({ onSuccess }: { onSuccess: () => void }) {
       <button
         type="submit"
         disabled={!stripe || submitting}
-        className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
+        className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
       >
         {submitting ? "Processing..." : "Pay now"}
       </button>

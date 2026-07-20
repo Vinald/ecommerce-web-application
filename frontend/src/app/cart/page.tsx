@@ -18,9 +18,22 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-semibold mb-4">Your cart is empty</h1>
-        <Link href="/" className="underline">
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center animate-fade-in-up">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-16 h-16 mx-auto text-gray-300 mb-4"
+        >
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="19" cy="21" r="1" />
+          <path d="M2.5 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6" />
+        </svg>
+        <h1 className="text-2xl font-bold tracking-tight mb-4">Your cart is empty</h1>
+        <Link href="/" className="text-indigo-600 hover:text-indigo-700 underline transition-colors">
           Continue shopping
         </Link>
       </main>
@@ -30,12 +43,17 @@ export default function CartPage() {
   const currency = items[0]?.currency ?? "UGX";
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-6">Your cart</h1>
+    <main className="mx-auto max-w-3xl px-4 py-10 animate-fade-in-up">
+      <h1 className="text-3xl font-bold tracking-tight mb-6">Your cart</h1>
       <ul className="divide-y">
         {items.map((item) => (
-          <li key={item.variantId} className="flex items-center gap-4 py-4">
-            <ProductImage categorySlug={item.categorySlug} className="w-16 h-16 flex-shrink-0" />
+          <li
+            key={item.variantId}
+            className="flex items-center gap-4 py-4 transition-colors hover:bg-gray-50 rounded-lg px-2 -mx-2"
+          >
+            <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden">
+              <ProductImage categorySlug={item.categorySlug} className="w-16 h-16" />
+            </div>
             <div className="flex-1">
               <p className="font-medium">{item.productName}</p>
               <p className="text-sm text-gray-500">
@@ -50,9 +68,12 @@ export default function CartPage() {
               min={1}
               value={item.quantity}
               onChange={(e) => updateQuantity(item.variantId, Math.max(1, Number(e.target.value)))}
-              className="w-16 border rounded-lg px-2 py-1"
+              className="w-16 border rounded-lg px-2 py-1 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
-            <button onClick={() => remove(item.variantId)} className="text-sm text-gray-500 underline">
+            <button
+              onClick={() => remove(item.variantId)}
+              className="text-sm text-gray-500 underline hover:text-red-600 transition-colors"
+            >
               Remove
             </button>
           </li>
@@ -63,7 +84,7 @@ export default function CartPage() {
         <button
           onClick={handleCheckout}
           disabled={loading}
-          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
+          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
         >
           Checkout
         </button>
