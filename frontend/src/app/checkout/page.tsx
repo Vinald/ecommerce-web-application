@@ -18,19 +18,13 @@ const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 
 type ShippingAddress = {
   line1: string;
-  line2: string;
   city: string;
-  region: string;
-  postal_code: string;
   country: string;
 };
 
 const emptyAddress: ShippingAddress = {
   line1: "",
-  line2: "",
   city: "",
-  region: "",
-  postal_code: "",
   country: "UG",
 };
 
@@ -87,14 +81,7 @@ export default function CheckoutPage() {
           ? newAddress
           : (() => {
               const a = addresses.find((addr) => addr.id === selectedAddressId)!;
-              return {
-                line1: a.line1,
-                line2: a.line2,
-                city: a.city,
-                region: a.region,
-                postal_code: a.postal_code,
-                country: a.country,
-              };
+              return { line1: a.line1, city: a.city, country: a.country };
             })();
 
       const created = await clientFetch<Order>("/orders/", {
@@ -208,49 +195,18 @@ export default function CheckoutPage() {
           <div className="space-y-3">
             <input
               required
-              placeholder="Address line 1"
+              placeholder="Delivery destination (street, landmark, or area)"
               value={newAddress.line1}
               onChange={(e) => setNewAddress({ ...newAddress, line1: e.target.value })}
               className="w-full border rounded-lg px-3 py-2"
             />
             <input
-              placeholder="Address line 2 (optional)"
-              value={newAddress.line2}
-              onChange={(e) => setNewAddress({ ...newAddress, line2: e.target.value })}
+              required
+              placeholder="City/Town"
+              value={newAddress.city}
+              onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
               className="w-full border rounded-lg px-3 py-2"
             />
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                required
-                placeholder="City"
-                value={newAddress.city}
-                onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                placeholder="Region/State"
-                value={newAddress.region}
-                onChange={(e) => setNewAddress({ ...newAddress, region: e.target.value })}
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                required
-                placeholder="Postal code"
-                value={newAddress.postal_code}
-                onChange={(e) => setNewAddress({ ...newAddress, postal_code: e.target.value })}
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                required
-                placeholder="Country (e.g. UG)"
-                maxLength={2}
-                value={newAddress.country}
-                onChange={(e) =>
-                  setNewAddress({ ...newAddress, country: e.target.value.toUpperCase() })
-                }
-                className="border rounded-lg px-3 py-2"
-              />
-            </div>
           </div>
         )}
 
