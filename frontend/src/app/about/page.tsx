@@ -7,13 +7,13 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-2">About {BUSINESS_SHORT_NAME}</h1>
+    <main className="mx-auto max-w-3xl px-4 py-10 animate-fade-in-up">
+      <h1 className="text-3xl font-bold tracking-tight mb-2">About {BUSINESS_SHORT_NAME}</h1>
       <p className="text-sm text-gray-500 mb-8">Based in Kampala, Uganda</p>
 
       <div className="space-y-8 text-sm leading-relaxed text-gray-700">
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Who we are</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">Who we are</h2>
           <p>
             {BUSINESS_NAME} supplies development boards, sensors, and embedded electronics to makers, students, and
             engineers building robotics and IoT projects across Uganda. We stock genuine parts from brands like
@@ -22,7 +22,7 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">What we do</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">What we do</h2>
           <p>
             From single components to full development kits, we help hobbyists and businesses source the parts they
             need without importing from overseas. Browse the catalog, place an order online, or reach out on

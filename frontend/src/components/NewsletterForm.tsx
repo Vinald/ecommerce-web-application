@@ -20,7 +20,7 @@ export function NewsletterForm() {
   }
 
   if (status === "done") {
-    return <p className="text-sm text-gray-400">Thanks for subscribing!</p>;
+    return <p className="text-sm text-gray-400 animate-fade-in-up">Thanks for subscribing!</p>;
   }
 
   return (
@@ -32,12 +32,12 @@ export function NewsletterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Your email address"
-          className="min-w-0 flex-1 border rounded-lg px-3 py-1.5 text-sm"
+          className="min-w-0 flex-1 border rounded-lg px-3 py-1.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
         />
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="px-4 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 flex-shrink-0"
+          className="px-4 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 flex-shrink-0 transition-all duration-150 active:scale-[0.98]"
         >
           Subscribe
         </button>

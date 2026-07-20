@@ -7,19 +7,19 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-2">Privacy Policy</h1>
+    <main className="mx-auto max-w-3xl px-4 py-10 animate-fade-in-up">
+      <h1 className="text-3xl font-bold tracking-tight mb-2">Privacy Policy</h1>
       <p className="text-sm text-gray-500 mb-8">Last updated: July 19, 2026</p>
 
       <div className="space-y-8 text-sm leading-relaxed text-gray-700">
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">1. Introduction</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">1. Introduction</h2>
           <p>
             This Privacy Policy explains what information {BUSINESS_SHORT_NAME} (&quot;we&quot;, &quot;us&quot;,
             &quot;our&quot;) collects when you use this site, how we use it, and the choices you have. It should
             be read together
             with our{" "}
-            <Link href="/terms" className="underline">
+            <Link href="/terms" className="underline hover:text-indigo-600 transition-colors">
               Terms of Service
             </Link>
             .
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">2. Information We Collect</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">2. Information We Collect</h2>
           <ul className="list-disc pl-5 space-y-1">
             <li>
               <span className="font-medium">Account information:</span> first and last name, email address, and
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">3. How We Use Information</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">3. How We Use Information</h2>
           <p>We use the information above to:</p>
           <ul className="list-disc pl-5 space-y-1 mt-1">
             <li>Create and manage your account</li>
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">4. Cookies &amp; Local Storage</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">4. Cookies &amp; Local Storage</h2>
           <p>
             We use browser local storage — not tracking cookies — to keep you signed in and to remember your
             cart contents. You can clear this at any time by clearing your browser&apos;s site data, though doing
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">5. Sharing of Information</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">5. Sharing of Information</h2>
           <p>
             We do not sell your personal information. We share the minimum necessary information with:
           </p>
@@ -94,7 +94,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">6. Data Retention</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">6. Data Retention</h2>
           <p>
             We retain account and order information for as long as your account is active and as needed to
             comply with legal, accounting, or reporting obligations. You may request deletion of your account as
@@ -103,7 +103,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">7. Your Rights</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">7. Your Rights</h2>
           <p>
             You can review and update your profile and saved addresses at any time from your account page. To
             request a copy of your data, a correction, or deletion of your account, contact us using the details
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">8. Data Security</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">8. Data Security</h2>
           <p>
             We use industry-standard measures, including encrypted connections and token-based authentication,
             to protect your information. No method of transmission or storage is 100% secure, and we cannot
@@ -121,12 +121,12 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">9. Children&apos;s Privacy</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">9. Children&apos;s Privacy</h2>
           <p>This site is not directed at children under 18, and we do not knowingly collect their information.</p>
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">10. Changes to this Policy</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">10. Changes to this Policy</h2>
           <p>
             We may update this Privacy Policy from time to time. Material changes will be reflected by updating
             the &quot;Last updated&quot; date above.
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">11. Contact</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">11. Contact</h2>
           <p>Questions about this Privacy Policy can be sent to support@shop.example.</p>
         </section>
       </div>
