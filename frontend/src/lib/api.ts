@@ -13,11 +13,21 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-export function getProducts(params?: { category?: string; brand?: string; q?: string }) {
+export function getProducts(params?: {
+  category?: string;
+  brand?: string;
+  q?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  sort?: string;
+}) {
   const search = new URLSearchParams();
   if (params?.category) search.set("category__slug", params.category);
   if (params?.brand) search.set("brand__slug", params.brand);
   if (params?.q) search.set("search", params.q);
+  if (params?.minPrice) search.set("min_price", params.minPrice);
+  if (params?.maxPrice) search.set("max_price", params.maxPrice);
+  if (params?.sort) search.set("ordering", params.sort);
   const qs = search.toString();
   return apiFetch<Paginated<Product>>(`/catalog/products/${qs ? `?${qs}` : ""}`);
 }

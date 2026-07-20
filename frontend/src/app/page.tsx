@@ -10,14 +10,14 @@ import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { category?: string; brand?: string; q?: string };
+  searchParams: { category?: string; brand?: string; q?: string; min_price?: string; max_price?: string; sort?: string };
 }) {
-  const { category, brand, q } = searchParams;
-  const isUnfiltered = !category && !brand && !q;
+  const { category, brand, q, min_price: minPrice, max_price: maxPrice, sort } = searchParams;
+  const isUnfiltered = !category && !brand && !q && !minPrice && !maxPrice && !sort;
 
   const [{ results: products }, { results: categories }, { results: brands }, featured, latest, bestSellers] =
     await Promise.all([
-      getProducts({ category, brand, q }),
+      getProducts({ category, brand, q, minPrice, maxPrice, sort }),
       getCategories(),
       getBrands(),
       isUnfiltered ? getFeaturedProducts().then((r) => r.results) : Promise.resolve([]),
@@ -98,6 +98,52 @@ export default async function HomePage({
           </Link>
         ))}
       </div>
+
+      <form className="flex flex-wrap items-end gap-3 mb-8 p-4 border rounded-lg bg-gray-50">
+        {category && <input type="hidden" name="category" value={category} />}
+        {brand && <input type="hidden" name="brand" value={brand} />}
+        {q && <input type="hidden" name="q" value={q} />}
+        <div>
+          <label className="block text-xs text-gray-500 mb-1">Min price (UGX)</label>
+          <input
+            type="number"
+            name="min_price"
+            min={0}
+            defaultValue={minPrice ?? ""}
+            className="w-28 border rounded-lg px-2 py-1.5 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-gray-500 mb-1">Max price (UGX)</label>
+          <input
+            type="number"
+            name="max_price"
+            min={0}
+            defaultValue={maxPrice ?? ""}
+            className="w-28 border rounded-lg px-2 py-1.5 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-gray-500 mb-1">Sort by</label>
+          <select name="sort" defaultValue={sort ?? ""} className="border rounded-lg px-2 py-1.5 text-sm">
+            <option value="">Relevance</option>
+            <option value="price">Price: low to high</option>
+            <option value="-price">Price: high to low</option>
+            <option value="-created_at">Newest</option>
+          </select>
+        </div>
+        <button type="submit" className="px-4 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">
+          Apply
+        </button>
+        {(minPrice || maxPrice || sort) && (
+          <Link
+            href={`/${category ? `?category=${category}` : ""}`}
+            className="text-sm text-gray-500 underline"
+          >
+            Clear filters
+          </Link>
+        )}
+      </form>
 
       {products.length === 0 ? (
         <p className="text-gray-500">No products found.</p>

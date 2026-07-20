@@ -65,6 +65,27 @@ def test_is_featured_filter(api_client):
     assert names == ["Featured"]
 
 
+def test_price_range_filter(api_client):
+    ProductFactory(name="Cheap", price=5000)
+    ProductFactory(name="Mid", price=25000)
+    ProductFactory(name="Expensive", price=100000)
+
+    res = api_client.get("/api/catalog/products/?min_price=10000&max_price=50000")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Mid"]
+
+
+def test_sort_by_price(api_client):
+    ProductFactory(name="Cheap", price=5000)
+    ProductFactory(name="Expensive", price=100000)
+
+    res = api_client.get("/api/catalog/products/?ordering=price")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Cheap", "Expensive"]
+
+
 def test_product_detail_by_slug(api_client):
     product = ProductFactory(slug="my-product")
 
