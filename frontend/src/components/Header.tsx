@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export function Header() {
   const { user, loading, logout } = useAuth();
-  const { itemCount } = useCart();
+  const { itemCount, clear: clearCart } = useCart();
   const router = useRouter();
   const [q, setQ] = useState("");
 
@@ -17,11 +18,16 @@ export function Header() {
     router.push(q ? `/?q=${encodeURIComponent(q)}` : "/");
   }
 
+  function handleLogout() {
+    logout();
+    clearCart();
+  }
+
   return (
     <header className="print:hidden sticky top-0 z-20 bg-white border-b">
       <div className="mx-auto max-w-6xl px-4 py-4 flex items-center gap-6">
         <Link href="/" className="text-lg font-semibold text-indigo-600">
-          Shop
+          {BUSINESS_SHORT_NAME}
         </Link>
 
         <form onSubmit={handleSearch} className="flex-1">
@@ -47,7 +53,7 @@ export function Header() {
                 <Link href="/orders">Orders</Link>
                 {user.is_staff && <Link href="/pos">POS</Link>}
                 <Link href="/account">{user.email}</Link>
-                <button onClick={logout} className="text-gray-500">
+                <button onClick={handleLogout} className="text-gray-500">
                   Log out
                 </button>
               </>
