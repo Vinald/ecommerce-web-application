@@ -8,3 +8,12 @@ class NewsletterSubscriber(TimeStampedModel):
 
     def __str__(self):
         return self.email
+
+
+class ContactMessage(TimeStampedModel):
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    message = models.TextField()
+
+    def __str__(self):
+        return f"{self.name} <{self.email}>"

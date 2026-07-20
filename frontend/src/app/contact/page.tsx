@@ -1,3 +1,4 @@
+import { ContactForm } from "@/components/ContactForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
@@ -17,6 +18,8 @@ export default function ContactPage() {
         <p>
           Have a question about a product, an order, or a custom project? Reach out and we&apos;ll get back to you.
         </p>
+
+        <ContactForm />
 
         <div className="space-y-3">
           <WhatsAppLink

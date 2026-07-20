@@ -73,6 +73,15 @@ export async function subscribeNewsletter(email: string): Promise<void> {
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
 }
 
+export async function submitContactMessage(name: string, email: string, message: string): Promise<void> {
+  const res = await fetch(`${API_URL}/newsletter/contact/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, message }),
+  });
+  if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
+}
+
 export async function clientFetch<T>(path: string, init?: RequestInit): Promise<T> {
   let { access } = getStoredTokens();
 
