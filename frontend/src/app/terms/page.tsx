@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {
-  title: "Terms of Service — Shop",
+  title: `Terms of Service — ${BUSINESS_SHORT_NAME}`,
 };
 
 export default function TermsPage() {
@@ -14,8 +15,9 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2">1. Acceptance of these Terms</h2>
           <p>
-            These Terms of Service (&quot;Terms&quot;) govern your access to and use of Shop (&quot;we&quot;,
-            &quot;us&quot;, &quot;our&quot;), an online electronics retailer operating in Uganda. By creating an
+            These Terms of Service (&quot;Terms&quot;) govern your access to and use of {BUSINESS_SHORT_NAME}{" "}
+            (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;), an online electronics retailer operating in
+            Uganda. By creating an
             account, browsing the site, or placing an order, you agree to be bound by these Terms and by our{" "}
             <Link href="/privacy" className="underline">
               Privacy Policy

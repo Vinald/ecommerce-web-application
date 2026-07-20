@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {
-  title: "Privacy Policy — Shop",
+  title: `Privacy Policy — ${BUSINESS_SHORT_NAME}`,
 };
 
 export default function PrivacyPage() {
@@ -14,8 +15,9 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2">1. Introduction</h2>
           <p>
-            This Privacy Policy explains what information Shop (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;)
-            collects when you use this site, how we use it, and the choices you have. It should be read together
+            This Privacy Policy explains what information {BUSINESS_SHORT_NAME} (&quot;we&quot;, &quot;us&quot;,
+            &quot;our&quot;) collects when you use this site, how we use it, and the choices you have. It should
+            be read together
             with our{" "}
             <Link href="/terms" className="underline">
               Terms of Service
@@ -87,7 +89,7 @@ export default function PrivacyPage() {
           </ul>
           <p className="mt-1">
             We may also disclose information where required by law or to protect the rights, property, or
-            safety of Shop, our users, or the public.
+            safety of {BUSINESS_SHORT_NAME}, our users, or the public.
           </p>
         </section>
 
