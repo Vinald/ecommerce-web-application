@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 const CATEGORY_STYLES: Record<string, { bg: string; icon: ReactNode }> = {
@@ -51,7 +52,25 @@ const CATEGORY_STYLES: Record<string, { bg: string; icon: ReactNode }> = {
 
 const FALLBACK = { bg: "bg-gray-400", icon: <rect x="5" y="5" width="14" height="14" rx="1.5" /> };
 
-export function ProductImage({ categorySlug, className }: { categorySlug?: string | null; className?: string }) {
+export function ProductImage({
+  categorySlug,
+  imageUrl,
+  alt,
+  className,
+}: {
+  categorySlug?: string | null;
+  imageUrl?: string | null;
+  alt?: string;
+  className?: string;
+}) {
+  if (imageUrl) {
+    return (
+      <div className={`relative rounded-lg overflow-hidden ${className ?? ""}`}>
+        <Image src={imageUrl} alt={alt ?? ""} fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover" />
+      </div>
+    );
+  }
+
   const style = CATEGORY_STYLES[categorySlug ?? ""] ?? FALLBACK;
 
   return (

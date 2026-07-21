@@ -16,6 +16,8 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative mb-2 overflow-hidden rounded-lg">
         <ProductImage
           categorySlug={product.category?.slug}
+          imageUrl={product.images[0]?.image}
+          alt={product.name}
           className="aspect-square transition-transform duration-300 group-hover:scale-105"
         />
         {totalStock === 0 ? (

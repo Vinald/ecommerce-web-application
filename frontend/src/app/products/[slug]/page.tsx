@@ -19,7 +19,12 @@ export default async function ProductPage({ params }: { params: { slug: string }
     <main className="mx-auto max-w-4xl px-4 py-10 animate-fade-in-up">
       <div className="grid sm:grid-cols-2 gap-8">
         <div className="rounded-lg overflow-hidden">
-          <ProductImage categorySlug={product.category?.slug} className="w-full aspect-square" />
+          <ProductImage
+            categorySlug={product.category?.slug}
+            imageUrl={product.images[0]?.image}
+            alt={product.name}
+            className="w-full aspect-square"
+          />
         </div>
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{product.name}</h1>

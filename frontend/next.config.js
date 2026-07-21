@@ -2,8 +2,14 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    // Point at your CDN/S3 domain in prod so next/image can optimize product photos
     remotePatterns: [
+      // Local dev: Django serves media over plain HTTP on port 8000. Server
+      // Components fetch via the compose service DNS name ("backend"), so
+      // absolute media URLs in their responses use that host, not localhost.
+      { protocol: "http", hostname: "localhost", port: "8000" },
+      { protocol: "http", hostname: "backend", port: "8000" },
+      // Prod: point NEXT_PUBLIC_MEDIA_HOST at your CDN/S3 domain so
+      // next/image can optimize product photos there too.
       { protocol: "https", hostname: process.env.NEXT_PUBLIC_MEDIA_HOST || "localhost" },
     ],
   },
