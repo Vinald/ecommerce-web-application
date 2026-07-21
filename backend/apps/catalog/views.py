@@ -1,4 +1,6 @@
 from django.db.models import Sum
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -10,18 +12,22 @@ from .models import Brand, Category, Product
 from .serializers import BrandSerializer, CategorySerializer, ProductSerializer
 
 
+@method_decorator(cache_page(300), name="list")
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     lookup_field = "slug"
 
 
+@method_decorator(cache_page(300), name="list")
 class BrandViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Brand.objects.all()
     serializer_class = BrandSerializer
     lookup_field = "slug"
 
 
+@method_decorator(cache_page(60), name="list")
+@method_decorator(cache_page(300), name="retrieve")
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Read path for the storefront. At real scale, swap the `list` queryset for
@@ -45,6 +51,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         # to distinct products.
         return super().filter_queryset(queryset).distinct()
 
+    @method_decorator(cache_page(60))
     @action(detail=False, methods=["get"])
     def best_sellers(self, request):
         """Top products by total units sold across all orders."""
