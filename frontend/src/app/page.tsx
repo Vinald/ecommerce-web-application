@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { getBestSellers, getBrands, getCategories, getFeaturedProducts, getLatestProducts, getProducts } from "@/lib/api";
-import { ProductCard } from "@/components/ProductCard";
-import { ProductSection } from "@/components/ProductSection";
-import { CategoryTile } from "@/components/CategoryTile";
-import { BrandTile } from "@/components/BrandTile";
+import { ProductCard } from "@/components/product/ProductCard";
+import { ProductSection } from "@/components/product/ProductSection";
+import { CategoryTile } from "@/components/product/CategoryTile";
+import { BrandTile } from "@/components/product/BrandTile";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 // Statically generated at build time, refreshed via ISR (see revalidate in lib/api.ts)

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { confirmPasswordReset } from "@/lib/client-api";
-import { AuthLayout } from "@/components/AuthLayout";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();

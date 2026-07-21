@@ -1,11 +1,11 @@
 import { getProduct, getProducts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
-import { AddToCart } from "@/components/AddToCart";
-import { ProductImage } from "@/components/ProductImage";
-import { ProductSection } from "@/components/ProductSection";
-import { ShareButton } from "@/components/ShareButton";
-import { TrustBadges } from "@/components/TrustBadges";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { AddToCart } from "@/components/product/AddToCart";
+import { ProductImage } from "@/components/product/ProductImage";
+import { ProductSection } from "@/components/product/ProductSection";
+import { ShareButton } from "@/components/product/ShareButton";
+import { TrustBadges } from "@/components/product/TrustBadges";
+import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
   const product = await getProduct(params.slug);

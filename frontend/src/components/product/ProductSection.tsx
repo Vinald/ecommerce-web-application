@@ -1,4 +1,4 @@
-import { ProductCard } from "@/components/ProductCard";
+import { ProductCard } from "@/components/product/ProductCard";
 import type { Product } from "@/lib/types";
 
 export function ProductSection({ title, products }: { title: string; products: Product[] }) {

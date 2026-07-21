@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
-import { ProductImage } from "@/components/ProductImage";
+import { ProductImage } from "@/components/product/ProductImage";
 
 export default function CartPage() {
   const { items, subtotalCents, updateQuantity, remove } = useCart();

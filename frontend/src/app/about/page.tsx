@@ -1,4 +1,4 @@
-import { TrustBadges } from "@/components/TrustBadges";
+import { TrustBadges } from "@/components/product/TrustBadges";
 import { BUSINESS_NAME, BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {

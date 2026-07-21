@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProductImage } from "@/components/ProductImage";
+import { ProductImage } from "@/components/product/ProductImage";
 import type { Category } from "@/lib/types";
 
 export function CategoryTile({ category }: { category: Category }) {

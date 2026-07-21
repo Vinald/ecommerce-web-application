@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { AuthLayout } from "@/components/AuthLayout";
-import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 export default function RegisterPage() {
   const { register, loginWithGoogle } = useAuth();

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NewsletterForm } from "@/components/NewsletterForm";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { NewsletterForm } from "@/components/marketing/NewsletterForm";
+import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { BUSINESS_NAME, BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 const HIDDEN_ON = ["/login", "/register", "/forgot-password", "/reset-password"];

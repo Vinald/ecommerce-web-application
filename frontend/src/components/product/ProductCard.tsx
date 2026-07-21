@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
-import { ProductImage } from "@/components/ProductImage";
+import { ProductImage } from "@/components/product/ProductImage";
 import type { Product } from "@/lib/types";
 
 const LOW_STOCK_THRESHOLD = 5;

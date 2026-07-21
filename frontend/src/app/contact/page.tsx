@@ -1,5 +1,5 @@
-import { ContactForm } from "@/components/ContactForm";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { ContactForm } from "@/components/marketing/ContactForm";
+import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {

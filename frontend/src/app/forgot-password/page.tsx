@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { requestPasswordReset } from "@/lib/client-api";
-import { AuthLayout } from "@/components/AuthLayout";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
