@@ -15,7 +15,7 @@ def test_product_list_excludes_inactive_products(api_client):
     ProductFactory(name="Active", is_active=True)
     ProductFactory(name="Hidden", is_active=False)
 
-    res = api_client.get("/api/catalog/products/")
+    res = api_client.get("/api/v1/catalog/products/")
 
     names = [p["name"] for p in res.data["results"]]
     assert "Active" in names
@@ -28,7 +28,7 @@ def test_filter_by_category_slug(api_client):
     ProductFactory(name="Board Product", category=boards)
     ProductFactory(name="Sensor Product", category=sensors)
 
-    res = api_client.get("/api/catalog/products/?category__slug=boards")
+    res = api_client.get("/api/v1/catalog/products/?category__slug=boards")
 
     names = [p["name"] for p in res.data["results"]]
     assert names == ["Board Product"]
@@ -39,7 +39,7 @@ def test_filter_by_brand_slug(api_client):
     ProductFactory(name="Acme Product", brand=acme)
     ProductFactory(name="Unbranded Product", brand=None)
 
-    res = api_client.get("/api/catalog/products/?brand__slug=acme")
+    res = api_client.get("/api/v1/catalog/products/?brand__slug=acme")
 
     names = [p["name"] for p in res.data["results"]]
     assert names == ["Acme Product"]
@@ -49,7 +49,7 @@ def test_search_by_name(api_client):
     ProductFactory(name="Raspberry Pi 4", description="")
     ProductFactory(name="Arduino Uno", description="")
 
-    res = api_client.get("/api/catalog/products/?search=raspberry")
+    res = api_client.get("/api/v1/catalog/products/?search=raspberry")
 
     names = [p["name"] for p in res.data["results"]]
     assert names == ["Raspberry Pi 4"]
@@ -59,7 +59,7 @@ def test_is_featured_filter(api_client):
     ProductFactory(name="Featured", is_featured=True)
     ProductFactory(name="Regular", is_featured=False)
 
-    res = api_client.get("/api/catalog/products/?is_featured=true")
+    res = api_client.get("/api/v1/catalog/products/?is_featured=true")
 
     names = [p["name"] for p in res.data["results"]]
     assert names == ["Featured"]
@@ -70,7 +70,7 @@ def test_price_range_filter(api_client):
     ProductFactory(name="Mid", price=25000)
     ProductFactory(name="Expensive", price=100000)
 
-    res = api_client.get("/api/catalog/products/?min_price=10000&max_price=50000")
+    res = api_client.get("/api/v1/catalog/products/?min_price=10000&max_price=50000")
 
     names = [p["name"] for p in res.data["results"]]
     assert names == ["Mid"]
@@ -80,7 +80,7 @@ def test_sort_by_price(api_client):
     ProductFactory(name="Cheap", price=5000)
     ProductFactory(name="Expensive", price=100000)
 
-    res = api_client.get("/api/catalog/products/?ordering=price")
+    res = api_client.get("/api/v1/catalog/products/?ordering=price")
 
     names = [p["name"] for p in res.data["results"]]
     assert names == ["Cheap", "Expensive"]
@@ -89,7 +89,7 @@ def test_sort_by_price(api_client):
 def test_product_detail_by_slug(api_client):
     product = ProductFactory(slug="my-product")
 
-    res = api_client.get(f"/api/catalog/products/{product.slug}/")
+    res = api_client.get(f"/api/v1/catalog/products/{product.slug}/")
 
     assert res.status_code == 200
     assert res.data["slug"] == "my-product"
@@ -107,7 +107,7 @@ def test_best_sellers_ranks_by_total_units_sold(api_client):
     OrderItemFactory(variant=popular_variant, quantity=10)
     OrderItemFactory(variant=unpopular_variant, quantity=1)
 
-    res = api_client.get("/api/catalog/products/best_sellers/")
+    res = api_client.get("/api/v1/catalog/products/best_sellers/")
 
     names = [p["name"] for p in res.data]
     assert names[0] == "Popular"

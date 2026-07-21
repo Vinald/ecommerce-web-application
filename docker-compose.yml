@@ -67,11 +67,11 @@ services:
     environment:
       # Server Components (see src/app) fetch from inside the container, so
       # this needs the "backend" service DNS name, not localhost.
-      NEXT_PUBLIC_API_URL: http://backend:8000/api
+      NEXT_PUBLIC_API_URL: http://backend:8000/api/v1
       # Client Components (auth, cart, checkout — see src/lib/client-api.ts)
       # fetch directly from the browser, which can't resolve "backend"; it
       # needs the host-published port instead.
-      NEXT_PUBLIC_BROWSER_API_URL: http://localhost:8000/api
+      NEXT_PUBLIC_BROWSER_API_URL: http://localhost:8000/api/v1
     depends_on: [backend]
 
   # Uncomment once search volume justifies it (see PLAN.md)

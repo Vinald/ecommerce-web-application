@@ -17,7 +17,7 @@ docker compose up --build
 ```
 
 - Frontend: http://localhost:3000
-- API: http://localhost:8000/api/
+- API: http://localhost:8000/api/v1/
 - API docs (Swagger): http://localhost:8000/api/docs/
 - Admin: http://localhost:8000/admin/
 

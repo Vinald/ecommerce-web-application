@@ -23,7 +23,7 @@ def _payload(**overrides):
 def test_google_auth_creates_new_user_with_unusable_password(mock_verify, api_client):
     mock_verify.return_value = _payload()
 
-    res = api_client.post("/api/auth/google/", {"id_token": "fake-token"}, format="json")
+    res = api_client.post("/api/v1/auth/google/", {"id_token": "fake-token"}, format="json")
 
     assert res.status_code == 200
     assert "access" in res.data
@@ -36,7 +36,7 @@ def test_google_auth_creates_new_user_with_unusable_password(mock_verify, api_cl
 def test_google_auth_logs_in_existing_user_by_email(mock_verify, api_client, user):
     mock_verify.return_value = _payload(email=user.email)
 
-    res = api_client.post("/api/auth/google/", {"id_token": "fake-token"}, format="json")
+    res = api_client.post("/api/v1/auth/google/", {"id_token": "fake-token"}, format="json")
 
     assert res.status_code == 200
     assert res.data["user"]["email"] == user.email
@@ -48,7 +48,7 @@ def test_google_auth_logs_in_existing_user_by_email(mock_verify, api_client, use
 def test_google_auth_rejects_unverified_email(mock_verify, api_client):
     mock_verify.return_value = _payload(email_verified=False)
 
-    res = api_client.post("/api/auth/google/", {"id_token": "fake-token"}, format="json")
+    res = api_client.post("/api/v1/auth/google/", {"id_token": "fake-token"}, format="json")
 
     assert res.status_code == 400
     assert not User.objects.filter(email="googleuser@example.com").exists()
@@ -56,6 +56,6 @@ def test_google_auth_rejects_unverified_email(mock_verify, api_client):
 
 @patch("apps.users.views.google_id_token.verify_oauth2_token", side_effect=ValueError("bad token"))
 def test_google_auth_rejects_invalid_token(mock_verify, api_client):
-    res = api_client.post("/api/auth/google/", {"id_token": "garbage"}, format="json")
+    res = api_client.post("/api/v1/auth/google/", {"id_token": "garbage"}, format="json")
 
     assert res.status_code == 400

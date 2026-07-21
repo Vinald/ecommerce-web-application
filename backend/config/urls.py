@@ -11,20 +11,26 @@ from apps.users.views import (
     ThrottledTokenObtainPairView,
 )
 
+# Schema/docs and /admin/ are meta endpoints, not versioned data — everything
+# under api/v1/ is the actual, versioned API surface.
+v1_patterns = [
+    path("auth/register/", RegisterView.as_view(), name="register"),
+    path("auth/google/", GoogleAuthView.as_view(), name="google_auth"),
+    path("auth/password-reset/", PasswordResetRequestView.as_view(), name="password_reset"),
+    path("auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
+    path("auth/token/", ThrottledTokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("auth/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
+    path("users/", include("apps.users.urls")),
+    path("catalog/", include("apps.catalog.urls")),
+    path("orders/", include("apps.orders.urls")),
+    path("payments/", include("apps.payments.urls")),
+    path("newsletter/", include("apps.marketing.urls")),
+]
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
-    path("api/auth/register/", RegisterView.as_view(), name="register"),
-    path("api/auth/google/", GoogleAuthView.as_view(), name="google_auth"),
-    path("api/auth/password-reset/", PasswordResetRequestView.as_view(), name="password_reset"),
-    path("api/auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
-    path("api/auth/token/", ThrottledTokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    path("api/auth/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
-    path("api/users/", include("apps.users.urls")),
-    path("api/catalog/", include("apps.catalog.urls")),
-    path("api/orders/", include("apps.orders.urls")),
-    path("api/payments/", include("apps.payments.urls")),
-    path("api/newsletter/", include("apps.marketing.urls")),
+    path("api/v1/", include(v1_patterns)),
 ]

@@ -21,7 +21,7 @@ def _shipping_address():
 
 def test_order_creation_requires_authentication(api_client):
     res = api_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {"shipping_address": _shipping_address(), "items": []},
         format="json",
     )
@@ -32,7 +32,7 @@ def test_order_creation_computes_price_from_variant_ignoring_client_input(auth_c
     variant = ProductVariantFactory(product__price=50000)
 
     res = auth_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {
             "shipping_address": _shipping_address(),
             # A client-supplied price/total should be impossible to send via this
@@ -53,7 +53,7 @@ def test_order_creation_uses_variant_price_override_when_set(auth_client):
     variant = ProductVariantFactory(product__price=50000, price_override_cents=30000)
 
     res = auth_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {"shipping_address": _shipping_address(), "items": [{"variant": str(variant.id), "quantity": 1}]},
         format="json",
     )
@@ -66,7 +66,7 @@ def test_order_creation_rejects_insufficient_stock(auth_client):
     variant = ProductVariantFactory(stock_quantity=1)
 
     res = auth_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {"shipping_address": _shipping_address(), "items": [{"variant": str(variant.id), "quantity": 2}]},
         format="json",
     )
@@ -80,7 +80,7 @@ def test_order_creation_decrements_stock(auth_client):
     variant = ProductVariantFactory(stock_quantity=10)
 
     res = auth_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {"shipping_address": _shipping_address(), "items": [{"variant": str(variant.id), "quantity": 3}]},
         format="json",
     )
@@ -94,7 +94,7 @@ def test_order_creation_rejects_inactive_product(auth_client):
     variant = ProductVariantFactory(product__is_active=False)
 
     res = auth_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {"shipping_address": _shipping_address(), "items": [{"variant": str(variant.id), "quantity": 1}]},
         format="json",
     )
@@ -104,7 +104,7 @@ def test_order_creation_rejects_inactive_product(auth_client):
 
 def test_order_creation_requires_at_least_one_item(auth_client):
     res = auth_client.post(
-        "/api/orders/", {"shipping_address": _shipping_address(), "items": []}, format="json"
+        "/api/v1/orders/", {"shipping_address": _shipping_address(), "items": []}, format="json"
     )
     assert res.status_code == 400
 
@@ -113,7 +113,7 @@ def test_order_creation_defaults_to_pending_status(auth_client):
     variant = ProductVariantFactory()
 
     res = auth_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {"shipping_address": _shipping_address(), "items": [{"variant": str(variant.id), "quantity": 1}]},
         format="json",
     )
@@ -125,7 +125,7 @@ def test_order_creation_ignores_client_supplied_status(auth_client):
     variant = ProductVariantFactory()
 
     res = auth_client.post(
-        "/api/orders/",
+        "/api/v1/orders/",
         {
             "shipping_address": _shipping_address(),
             "status": "paid",
@@ -141,7 +141,7 @@ def test_order_list_only_shows_current_users_orders(auth_client, user, other_use
     OrderFactory(user=user)
     OrderFactory(user=other_user)
 
-    res = auth_client.get("/api/orders/")
+    res = auth_client.get("/api/v1/orders/")
 
     assert res.status_code == 200
     assert res.data["count"] == 1
@@ -150,7 +150,7 @@ def test_order_list_only_shows_current_users_orders(auth_client, user, other_use
 def test_cannot_view_another_users_order(auth_client, other_user):
     other_order = OrderFactory(user=other_user)
 
-    res = auth_client.get(f"/api/orders/{other_order.id}/")
+    res = auth_client.get(f"/api/v1/orders/{other_order.id}/")
 
     assert res.status_code == 404
 
@@ -158,7 +158,7 @@ def test_cannot_view_another_users_order(auth_client, other_user):
 def test_cancel_pending_order_succeeds(auth_client, user):
     order = OrderFactory(user=user, status=Order.Status.PENDING)
 
-    res = auth_client.post(f"/api/orders/{order.id}/cancel/")
+    res = auth_client.post(f"/api/v1/orders/{order.id}/cancel/")
 
     assert res.status_code == 200
     assert res.data["status"] == "cancelled"
@@ -169,7 +169,7 @@ def test_cancel_pending_order_succeeds(auth_client, user):
 def test_cannot_cancel_non_pending_order(auth_client, user):
     order = OrderFactory(user=user, status=Order.Status.PAID)
 
-    res = auth_client.post(f"/api/orders/{order.id}/cancel/")
+    res = auth_client.post(f"/api/v1/orders/{order.id}/cancel/")
 
     assert res.status_code == 400
     order.refresh_from_db()
@@ -179,7 +179,7 @@ def test_cannot_cancel_non_pending_order(auth_client, user):
 def test_cannot_cancel_another_users_order(auth_client, other_user):
     other_order = OrderFactory(user=other_user, status=Order.Status.PENDING)
 
-    res = auth_client.post(f"/api/orders/{other_order.id}/cancel/")
+    res = auth_client.post(f"/api/v1/orders/{other_order.id}/cancel/")
 
     assert res.status_code == 404
     other_order.refresh_from_db()

@@ -8,7 +8,7 @@ pytestmark = pytest.mark.django_db
 
 def test_register_creates_user_and_returns_tokens(api_client):
     res = api_client.post(
-        "/api/auth/register/",
+        "/api/v1/auth/register/",
         {"email": "new@example.com", "password": "S3cure-Pass!23", "first_name": "New", "last_name": "User"},
         format="json",
     )
@@ -23,7 +23,7 @@ def test_register_duplicate_email_fails(api_client):
     User.objects.create_user(username="dup@example.com", email="dup@example.com", password="S3cure-Pass!23")
 
     res = api_client.post(
-        "/api/auth/register/",
+        "/api/v1/auth/register/",
         {"email": "dup@example.com", "password": "S3cure-Pass!23", "first_name": "A", "last_name": "B"},
         format="json",
     )
@@ -32,7 +32,7 @@ def test_register_duplicate_email_fails(api_client):
 
 def test_register_weak_password_rejected(api_client):
     res = api_client.post(
-        "/api/auth/register/",
+        "/api/v1/auth/register/",
         {"email": "weak@example.com", "password": "123", "first_name": "A", "last_name": "B"},
         format="json",
     )

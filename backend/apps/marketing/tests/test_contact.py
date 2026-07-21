@@ -13,7 +13,7 @@ def _no_op_contact_notification(monkeypatch):
 
 def test_contact_form_creates_message(api_client):
     res = api_client.post(
-        "/api/newsletter/contact/",
+        "/api/v1/newsletter/contact/",
         {"name": "Jane Doe", "email": "jane@example.com", "message": "Do you stock ESP32-CAM boards?"},
         format="json",
     )
@@ -26,7 +26,7 @@ def test_contact_form_creates_message(api_client):
 
 
 def test_contact_form_requires_all_fields(api_client):
-    res = api_client.post("/api/newsletter/contact/", {"name": "Jane Doe"}, format="json")
+    res = api_client.post("/api/v1/newsletter/contact/", {"name": "Jane Doe"}, format="json")
 
     assert res.status_code == 400
     assert not ContactMessage.objects.exists()
@@ -34,7 +34,7 @@ def test_contact_form_requires_all_fields(api_client):
 
 def test_contact_form_rejects_invalid_email(api_client):
     res = api_client.post(
-        "/api/newsletter/contact/",
+        "/api/v1/newsletter/contact/",
         {"name": "Jane Doe", "email": "not-an-email", "message": "Hello"},
         format="json",
     )

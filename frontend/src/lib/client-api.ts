@@ -1,6 +1,6 @@
 // Runs in the browser, so it needs a browser-reachable URL, not the
 // container-internal one Server Components use (see lib/api.ts).
-const API_URL = process.env.NEXT_PUBLIC_BROWSER_API_URL ?? "http://localhost:8000/api";
+const API_URL = process.env.NEXT_PUBLIC_BROWSER_API_URL ?? "http://localhost:8000/api/v1";
 
 const ACCESS_KEY = "ecom_access";
 const REFRESH_KEY = "ecom_refresh";

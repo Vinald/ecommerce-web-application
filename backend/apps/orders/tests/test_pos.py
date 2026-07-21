@@ -19,7 +19,7 @@ def test_pos_sale_requires_staff(auth_client):
     variant = ProductVariantFactory()
 
     res = auth_client.post(
-        "/api/orders/pos/",
+        "/api/v1/orders/pos/",
         {"payment_method": "cash", "items": [{"variant": str(variant.id), "quantity": 1}]},
         format="json",
     )
@@ -31,7 +31,7 @@ def test_pos_cash_sale_creates_paid_in_store_order(staff_client):
     variant = ProductVariantFactory(product__price=20000, stock_quantity=10)
 
     res = staff_client.post(
-        "/api/orders/pos/",
+        "/api/v1/orders/pos/",
         {"payment_method": "cash", "items": [{"variant": str(variant.id), "quantity": 3}]},
         format="json",
     )
@@ -57,7 +57,7 @@ def test_pos_sale_with_customer_email_attaches_to_that_user(staff_client):
     variant = ProductVariantFactory()
 
     res = staff_client.post(
-        "/api/orders/pos/",
+        "/api/v1/orders/pos/",
         {
             "customer_email": "repeat.customer@example.com",
             "payment_method": "card",
@@ -76,7 +76,7 @@ def test_pos_sale_reuses_existing_customer_account(staff_client, user):
     variant = ProductVariantFactory()
 
     res = staff_client.post(
-        "/api/orders/pos/",
+        "/api/v1/orders/pos/",
         {
             "customer_email": user.email,
             "payment_method": "card",
@@ -95,7 +95,7 @@ def test_pos_sale_rejects_insufficient_stock(staff_client):
     variant = ProductVariantFactory(stock_quantity=1)
 
     res = staff_client.post(
-        "/api/orders/pos/",
+        "/api/v1/orders/pos/",
         {"payment_method": "cash", "items": [{"variant": str(variant.id), "quantity": 2}]},
         format="json",
     )
@@ -106,7 +106,7 @@ def test_pos_sale_rejects_insufficient_stock(staff_client):
 
 
 def test_pos_sale_requires_at_least_one_item(staff_client):
-    res = staff_client.post("/api/orders/pos/", {"payment_method": "cash", "items": []}, format="json")
+    res = staff_client.post("/api/v1/orders/pos/", {"payment_method": "cash", "items": []}, format="json")
 
     assert res.status_code == 400
 
@@ -116,7 +116,7 @@ def test_send_receipt_requires_staff(auth_client, other_user):
 
     order = OrderFactory(user=other_user)
 
-    res = auth_client.post(f"/api/orders/{order.id}/send_receipt/", {"email": "x@example.com"}, format="json")
+    res = auth_client.post(f"/api/v1/orders/{order.id}/send_receipt/", {"email": "x@example.com"}, format="json")
 
     assert res.status_code == 403
 
@@ -131,7 +131,7 @@ def test_send_receipt_dispatches_email_for_any_order(staff_client, other_user, m
     order = OrderFactory(user=other_user)
 
     res = staff_client.post(
-        f"/api/orders/{order.id}/send_receipt/", {"email": "customer@example.com"}, format="json"
+        f"/api/v1/orders/{order.id}/send_receipt/", {"email": "customer@example.com"}, format="json"
     )
 
     assert res.status_code == 200
@@ -143,6 +143,6 @@ def test_send_receipt_rejects_invalid_email(staff_client):
 
     order = OrderFactory()
 
-    res = staff_client.post(f"/api/orders/{order.id}/send_receipt/", {"email": "not-an-email"}, format="json")
+    res = staff_client.post(f"/api/v1/orders/{order.id}/send_receipt/", {"email": "not-an-email"}, format="json")
 
     assert res.status_code == 400
