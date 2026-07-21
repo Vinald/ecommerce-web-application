@@ -1,6 +1,9 @@
 # Reference compose file for a self-managed VPS deployment (Option C in PLAN.md).
 # Uses prebuilt images from your registry + Traefik for automatic HTTPS.
 # For AWS ECS/EKS, this file is NOT used directly — see PLAN.md's task-definition notes instead.
+#
+# Resource limits below are sized for a single mid-tier VPS (~4-8GB RAM) so one
+# runaway container can't starve Postgres/Redis — tune to your actual box.
 version: "3.9"
 
 services:
@@ -19,23 +22,53 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "letsencrypt:/letsencrypt"
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 128M }
 
   db:
     image: postgres:16-alpine
     env_file: .env.prod
     volumes: ["pgdata:/var/lib/postgresql/data"]
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ecommerce}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1024M }
 
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M }
 
   backend:
     image: ${REGISTRY}/ecommerce-backend:${TAG:-latest}
     env_file: .env.prod
     command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4
-    depends_on: [db, redis]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/schema/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.api.rule=Host(`api.yourdomain.com`)"
@@ -45,14 +78,41 @@ services:
     image: ${REGISTRY}/ecommerce-backend:${TAG:-latest}
     env_file: .env.prod
     command: celery -A config worker -l info --concurrency=4
-    depends_on: [db, redis]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
 
   frontend:
     image: ${REGISTRY}/ecommerce-frontend:${TAG:-latest}
     env_file: .env.prod
     depends_on: [backend]
     restart: unless-stopped
+    healthcheck:
+      # No curl in the node:20-slim runtime image — use Node's built-in http client instead.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://localhost:3000/', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512M }
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.web.rule=Host(`yourdomain.com`)"

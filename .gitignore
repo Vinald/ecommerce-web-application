@@ -1,6 +1,7 @@
 # Environment files (contain real secrets locally; .env.example is the template)
 .env
 .env.local
+.env.prod
 frontend/.env
 frontend/.env.local
 
