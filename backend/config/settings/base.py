@@ -169,8 +169,6 @@ else:
     MEDIA_URL = "media/"
     MEDIA_ROOT = BASE_DIR / "mediastorage"
 
-# ---- Search ----
-ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "http://elasticsearch:9200")
 
 # ---- Payments ----
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
