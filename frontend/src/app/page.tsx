@@ -10,9 +10,9 @@ import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { category?: string; brand?: string; q?: string; min_price?: string; max_price?: string; sort?: string };
+  searchParams: Promise<{ category?: string; brand?: string; q?: string; min_price?: string; max_price?: string; sort?: string }>;
 }) {
-  const { category, brand, q, min_price: minPrice, max_price: maxPrice, sort } = searchParams;
+  const { category, brand, q, min_price: minPrice, max_price: maxPrice, sort } = await searchParams;
   const isUnfiltered = !category && !brand && !q && !minPrice && !maxPrice && !sort;
 
   const [{ results: products }, { results: categories }, { results: brands }, featured, latest, bestSellers] =
