@@ -18,7 +18,11 @@ else:
     raise SystemExit("database never became available")
 PYEOF
 
-python manage.py migrate --noinput
-python manage.py collectstatic --noinput --clear || true
+# Only the API container migrates; the worker shares this entrypoint and
+# would otherwise race it on a fresh database (duplicate CREATE TABLE).
+if [ "${SKIP_MIGRATIONS:-0}" != "1" ]; then
+    python manage.py migrate --noinput
+    python manage.py collectstatic --noinput --clear || true
+fi
 
 exec "$@"
