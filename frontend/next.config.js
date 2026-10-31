@@ -2,6 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
+    // Serve images straight from the media host instead of through Next's
+    // optimizer. Used by the local production stack, where the optimizer
+    // (inside the container) can't reach the public localhost media URL.
+    unoptimized: process.env.NEXT_PUBLIC_IMAGES_UNOPTIMIZED === "true",
     remotePatterns: [
       // Local dev: Django serves media over plain HTTP on port 8000. Server
       // Components fetch via the compose service DNS name ("backend"), so

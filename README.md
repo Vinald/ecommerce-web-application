@@ -48,6 +48,25 @@ docker compose exec backend python manage.py seed_demo --clear          # remove
 - Seeded before demo flags existed? Run `seed_demo --adopt-legacy` once to mark that older demo data so it can be cleared.
 - Generated products use real brands and model names with illustrative prices. Demo photos are CC-licensed; credits are in `backend/apps/catalog/demo_images/CREDITS.md` and `manifest.json`.
 
+### Production build
+
+**Try it on your machine** (gunicorn, the optimised Next.js build, nginx in front; plain HTTP, no domain needed). It runs alongside the dev stack with its own database and ports:
+
+```bash
+cp .env.prod.example .env.prod   # then set DJANGO_SECRET_KEY and POSTGRES_PASSWORD (generate with: python3 -c "import secrets; print(secrets.token_urlsafe(50))")
+docker compose -f docker-compose.local-prod.yml up --build
+```
+
+Open http://localhost:8080 (site, `/api/`, and `/admin/` all on one origin). Create an admin with `docker compose -f docker-compose.local-prod.yml exec backend python manage.py createsuperuser`; for demo data add `--force` to `seed_demo` (production settings have `DEBUG` off).
+
+**Deploy to a server** (a VPS with Docker, ports 80/443 open, and your domain's DNS pointing at it): set `DOMAIN`, `ACME_EMAIL`, `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `FRONTEND_URL`, and `MEDIA_URL` in `.env.prod`, then:
+
+```bash
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+```
+
+Traefik gets a Let's Encrypt certificate and redirects HTTP to HTTPS; nginx (`infra/nginx/default.conf`) routes `/api`, `/admin`, `/static` to Django, `/media` to uploaded files, and everything else to Next.js. `NEXT_PUBLIC_*` values are baked into the frontend image at build time, so rebuild after changing them. The backend refuses to start with the placeholder `DJANGO_SECRET_KEY`.
+
 ### Running tests
 
 ```bash
