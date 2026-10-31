@@ -11,6 +11,8 @@ import { AddToCart } from "@/components/product/AddToCart";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductSection } from "@/components/product/ProductSection";
 import { ShareButton } from "@/components/product/ShareButton";
+import { WishlistButton } from "@/components/product/WishlistButton";
+import { RecentlyViewed, RecordProductView } from "@/components/product/RecentlyViewed";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { StarRating } from "@/components/reviews/StarRating";
@@ -164,6 +166,9 @@ export default async function ProductPage({ params }: Props) {
               </Link>
             )}
             <AddToCart product={product} />
+            <div className="mt-3">
+              <WishlistButton productId={product.id} variant="button" />
+            </div>
           </Card>
 
           <Card className="p-5">
@@ -208,6 +213,9 @@ export default async function ProductPage({ params }: Props) {
           </Card>
         </aside>
       </div>
+
+      <RecordProductView product={product} />
+      <RecentlyViewed excludeId={product.id} className="mt-12" />
 
       {related.length > 0 && (
         <div className="mt-12">

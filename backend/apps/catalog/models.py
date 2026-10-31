@@ -113,3 +113,14 @@ class Review(TimeStampedModel):
 
         refresh_rating(product_id)
         return result
+
+
+class WishlistItem(TimeStampedModel):
+    """A product a customer saved for later."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="wishlist")
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="wishlisted_by")
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["user", "product"], name="unique_wishlist_item")]
