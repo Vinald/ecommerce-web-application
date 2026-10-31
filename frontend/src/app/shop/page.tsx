@@ -120,7 +120,11 @@ export default async function ShopPage({ searchParams }: Props) {
                   <X className="h-3.5 w-3.5" aria-label="Remove filter" />
                 </Link>
               ))}
-              <Link href="/shop" className="text-xs font-medium text-slate-500 underline hover:text-slate-800">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-1 rounded-full bg-slate-900 py-1 pl-2.5 pr-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-red-600"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden />
                 Clear all
               </Link>
             </div>
