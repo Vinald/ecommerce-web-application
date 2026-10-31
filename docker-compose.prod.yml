@@ -84,7 +84,7 @@ services:
   celery:
     image: ${REGISTRY:-nald}/ecommerce-backend:${TAG:-latest}
     env_file: .env.prod
-    command: celery -A config worker -l info --concurrency=4
+    command: celery -A config worker -B -l info --concurrency=4 -s /tmp/celerybeat-schedule
     environment:
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0

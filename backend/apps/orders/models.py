@@ -79,3 +79,13 @@ class OrderEvent(models.Model):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+class SavedCart(models.Model):
+    """A signed-in customer's cart, kept server-side so it follows them across
+    devices and so we can send one reminder if they leave it (see tasks.py)."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_cart")
+    items = models.JSONField(default=list)  # [{"variant": "<uuid>", "quantity": 2}, ...]
+    updated_at = models.DateTimeField(auto_now=True)
+    reminded_at = models.DateTimeField(null=True, blank=True)

@@ -43,7 +43,7 @@ services:
     build:
       context: ./backend
       args: { REQUIREMENTS_FILE: requirements/dev.txt }
-    command: celery -A config worker -l info
+    command: celery -A config worker -B -l info -s /tmp/celerybeat-schedule
     # The backend image's HEALTHCHECK probes a web server on :8000, which the worker doesn't run.
     healthcheck:
       test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME || exit 1"]
