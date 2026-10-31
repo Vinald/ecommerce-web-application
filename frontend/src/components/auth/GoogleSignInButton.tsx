@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react";
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+/** False until NEXT_PUBLIC_GOOGLE_CLIENT_ID is set (see README: Google Sign-In setup). */
+export const googleSignInConfigured = Boolean(GOOGLE_CLIENT_ID);
 const SCRIPT_ID = "google-identity-services";
 
 type GoogleCredentialResponse = { credential: string };
@@ -70,7 +73,16 @@ export function GoogleSignInButton({ onCredential }: { onCredential: (idToken: s
     document.body.appendChild(script);
   }, []);
 
-  if (!GOOGLE_CLIENT_ID) return null;
+  if (!GOOGLE_CLIENT_ID) {
+    // Dev-only hint so a missing button doesn't look like a bug; production stays clean.
+    if (process.env.NODE_ENV !== "development") return null;
+    return (
+      <p className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-center text-xs text-slate-500">
+        Google sign-in is off. Set <code>NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_ID</code> to enable it
+        (see README).
+      </p>
+    );
+  }
 
   return <div ref={buttonRef} className="flex justify-center" />;
 }

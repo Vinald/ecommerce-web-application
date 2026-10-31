@@ -10,7 +10,16 @@ import type { Product } from "@/lib/types";
  * Listing card modelled on classifieds-style marketplaces (Jiji): a large
  * photo first, then price, title, a short description, and status chips.
  */
-export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
+export function ProductCard({
+  product,
+  priority,
+  unoptimizedImage,
+}: {
+  product: Product;
+  priority?: boolean;
+  /** For products fetched in the browser (see ProductImage's `unoptimized`). */
+  unoptimizedImage?: boolean;
+}) {
   const stock = totalStock(product);
   const { min, max } = priceRange(product);
   const discount = discountPercent(product);
@@ -30,6 +39,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           alt={product.name}
           priority={priority}
           fit="cover"
+          unoptimized={unoptimizedImage}
           sizes="(min-width: 1280px) 25vw, (min-width: 640px) 33vw, 50vw"
           className="aspect-[4/5] transition-transform duration-500 group-hover:scale-105"
         />
@@ -74,7 +84,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           <span className="truncate">Kampala · Delivery across Uganda</span>
         </p>
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div className="mt-auto space-y-2.5 pt-3">
           <div className="flex flex-wrap gap-1">
             {stock === 0 ? (
               <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Out of stock</span>

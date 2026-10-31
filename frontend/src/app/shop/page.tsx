@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SearchX, X } from "lucide-react";
-import { getBrands, getCategories, getProducts } from "@/lib/api";
+import { getBrands, getCategories, getProducts, productQuery, type ProductFilters } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { SHOP_PAGE_SIZE, shopHref, type ShopParams } from "@/lib/shop";
 import { parentOf } from "@/lib/categories";
-import { ProductCard } from "@/components/product/ProductCard";
+import { ProductGrid } from "@/components/shop/ProductGrid";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { MobileFilters } from "@/components/shop/MobileFilters";
 import { SortSelect } from "@/components/shop/SortSelect";
@@ -23,20 +23,21 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function ShopPage({ searchParams }: Props) {
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
+  const productFilters: ProductFilters = {
+    q: params.q,
+    category: params.category,
+    brand: params.brand,
+    minPrice: params.min_price,
+    maxPrice: params.max_price,
+    sort: params.sort,
+    featured: !!params.featured,
+    inStock: !!params.in_stock,
+    onSale: !!params.on_sale,
+  };
+  const query = productQuery(productFilters);
 
   const [{ results: products, count }, { results: categories }, { results: brands }] = await Promise.all([
-    getProducts({
-      q: params.q,
-      category: params.category,
-      brand: params.brand,
-      minPrice: params.min_price,
-      maxPrice: params.max_price,
-      sort: params.sort,
-      featured: !!params.featured,
-      inStock: !!params.in_stock,
-      onSale: !!params.on_sale,
-      page,
-    }),
+    getProducts({ ...productFilters, page }),
     getCategories(),
     getBrands(),
   ]);
@@ -143,14 +144,21 @@ export default async function ShopPage({ searchParams }: Props) {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-              {products.map((p, i) => (
-                <ProductCard key={p.id} product={p} priority={i < 4} />
-              ))}
-            </div>
+            // Keyed by the filters so changing them starts a fresh list.
+            <ProductGrid
+              key={`${query}|${page}`}
+              initialProducts={products}
+              total={count}
+              query={query}
+              startPage={page}
+              pageSize={SHOP_PAGE_SIZE}
+            />
           )}
 
-          <Pagination params={params} page={page} totalPages={totalPages} />
+          {/* Plain page links for crawlers and screen readers; shoppers get infinite scroll. */}
+          <div className="sr-only">
+            <Pagination params={params} page={page} totalPages={totalPages} />
+          </div>
         </div>
       </div>
     </main>
