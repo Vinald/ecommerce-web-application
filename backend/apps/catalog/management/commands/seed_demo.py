@@ -58,6 +58,6 @@ class Command(BaseCommand):
         if result.skipped:
             self.stdout.write(self.style.WARNING(f"Skipped {result.skipped} curated product(s) whose slug or SKU is used by a real product."))
         self.stdout.write(self.style.SUCCESS(
-            f"Seeded {result.products} demo products ({result.variants} variants, {result.images} photos) "
-            f"and {result.orders} demo orders."
+            f"Seeded {result.products} demo products ({result.variants} variants, {result.images} photos)"
+            f", {result.orders} demo orders, and {result.reviews} demo reviews."
         ))

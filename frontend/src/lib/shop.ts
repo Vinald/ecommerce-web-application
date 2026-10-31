@@ -18,6 +18,7 @@ export const SHOP_PAGE_SIZE = 24; // matches DRF PAGE_SIZE
 export const SORT_OPTIONS = [
   { value: "", label: "Relevance" },
   { value: "-created_at", label: "Newest" },
+  { value: "-rating_score", label: "Top rated" },
   { value: "price", label: "Price: low to high" },
   { value: "-price", label: "Price: high to low" },
 ];

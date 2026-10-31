@@ -12,6 +12,8 @@ import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductSection } from "@/components/product/ProductSection";
 import { ShareButton } from "@/components/product/ShareButton";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { StarRating } from "@/components/reviews/StarRating";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
@@ -91,6 +93,16 @@ export default async function ProductPage({ params }: Props) {
             <ProductGallery product={product} />
             <div className="p-5 sm:p-6">
               <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{product.name}</h1>
+              <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-sm text-slate-600 hover:text-brand-600">
+                <StarRating value={Number(product.rating_avg)} size="sm" />
+                {product.rating_count > 0 ? (
+                  <span>
+                    {Number(product.rating_avg).toFixed(1)} · {product.rating_count} review{product.rating_count === 1 ? "" : "s"}
+                  </span>
+                ) : (
+                  <span>No reviews yet</span>
+                )}
+              </a>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                 {product.is_featured && (
                   <span className="rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 font-medium text-brand-700">
@@ -128,6 +140,8 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="mb-3 text-lg font-bold text-slate-900">Description</h2>
             <p className="whitespace-pre-line leading-relaxed text-slate-600">{product.description}</p>
           </Card>
+
+          <ReviewsSection slug={product.slug} />
 
           <Card className="p-5 sm:p-6">
             <h2 className="mb-3 text-lg font-bold text-slate-900">Delivery &amp; returns</h2>

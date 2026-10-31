@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Brand, Category, Product, ProductImage, ProductVariant
+from .models import Brand, Category, Product, ProductImage, ProductVariant, Review
 
 
 class ProductImageInline(admin.TabularInline):
@@ -38,3 +38,15 @@ class BrandAdmin(admin.ModelAdmin):
     list_display = ["name", "slug"]
     search_fields = ["name"]
     prepopulated_fields = {"slug": ("name",)}
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ["product", "user", "rating", "title", "verified_purchase", "status", "created_at"]
+    list_editable = ["status"]
+    list_filter = ["status", "rating", "verified_purchase"]
+    search_fields = ["product__name", "user__email", "title", "body"]
+    readonly_fields = ["product", "user", "rating", "title", "body", "verified_purchase", "created_at"]
+
+    def has_add_permission(self, request):
+        return False
