@@ -49,7 +49,31 @@ export type Product = {
   brand: Brand | null;
   images: ProductImage[];
   variants: ProductVariant[];
+  /** Decimal from the API, e.g. "4.25"; "0.00" when there are no reviews. */
+  rating_avg: string;
+  rating_count: number;
   created_at: string;
+};
+
+export type Review = {
+  id: string;
+  rating: number;
+  title: string;
+  body: string;
+  verified_purchase: boolean;
+  author: string;
+  is_mine: boolean;
+  created_at: string;
+};
+
+export type ReviewPage = Paginated<Review> & {
+  summary: {
+    average: number;
+    count: number;
+    breakdown: Record<"5" | "4" | "3" | "2" | "1", number>;
+    can_review: boolean;
+    my_review: Review | null;
+  };
 };
 
 export type Address = {

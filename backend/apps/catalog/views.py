@@ -1,15 +1,25 @@
-from django.db.models import Sum
+from django.db.models import Count, Sum
+from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import viewsets
+from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
 from .filters import ProductFilter
-from .models import Brand, Category, Product
-from .serializers import BrandSerializer, CategorySerializer, ProductSerializer
+from apps.core.throttling import FormRateThrottle
+
+from .models import Brand, Category, Product, Review
+from .reviews import has_received
+from .serializers import BrandSerializer, CategorySerializer, ProductSerializer, ReviewSerializer
+
+
+class ReviewPagination(PageNumberPagination):
+    page_size = 10
 
 
 @method_decorator(cache_page(300), name="list")
@@ -43,7 +53,13 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_class = ProductFilter
     search_fields = ["name", "description", "variants__sku"]
-    ordering_fields = ["created_at", "price"]
+    ordering_fields = ["created_at", "price", "rating_avg", "rating_score"]
+
+    def get_throttles(self):
+        # Only writing a review is rate limited; reading reviews never is.
+        if self.action == "reviews" and self.request.method == "POST":
+            return [FormRateThrottle()]
+        return super().get_throttles()
 
     def filter_queryset(self, queryset):
         # Searching across variants__sku joins to a to-many relation, which
@@ -63,3 +79,55 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         )
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+
+    @action(
+        detail=True,
+        methods=["get", "post"],
+        permission_classes=[permissions.IsAuthenticatedOrReadOnly],
+    )
+    def reviews(self, request, slug=None):
+        """
+        GET: published reviews (paginated) plus a rating summary and whether the
+        caller may review. POST: verified buyers (a delivered order containing
+        the product) add their review.
+        """
+        product = get_object_or_404(Product, slug=slug, is_active=True)
+        if request.method == "POST":
+            if not has_received(request.user, product):
+                raise PermissionDenied("Only customers who have received this product can review it.")
+            if Review.objects.filter(product=product, user=request.user).exists():
+                return Response({"detail": "You've already reviewed this product."}, status=status.HTTP_400_BAD_REQUEST)
+            serializer = ReviewSerializer(data=request.data, context={"request": request})
+            serializer.is_valid(raise_exception=True)
+            serializer.save(product=product, user=request.user, verified_purchase=True)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        published = product.reviews.filter(status=Review.Status.PUBLISHED).select_related("user")
+        breakdown = dict(published.values_list("rating").annotate(n=Count("id")).values_list("rating", "n"))
+        mine = None
+        if request.user.is_authenticated:
+            own = product.reviews.filter(user=request.user).first()
+            mine = ReviewSerializer(own, context={"request": request}).data if own else None
+        paginator = ReviewPagination()
+        page = paginator.paginate_queryset(published, request, view=self)
+        response = paginator.get_paginated_response(ReviewSerializer(page, many=True, context={"request": request}).data)
+        response.data["summary"] = {
+            "average": float(product.rating_avg),
+            "count": product.rating_count,
+            "breakdown": {str(star): breakdown.get(star, 0) for star in range(5, 0, -1)},
+            "can_review": mine is None and has_received(request.user, product),
+            "my_review": mine,
+        }
+        return response
+
+
+class ReviewViewSet(mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    """Customers edit or delete their own review."""
+
+    serializer_class = ReviewSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ["patch", "delete"]
+
+    def get_queryset(self):
+        return Review.objects.filter(user=self.request.user)

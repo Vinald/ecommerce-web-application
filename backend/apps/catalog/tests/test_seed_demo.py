@@ -2,7 +2,9 @@ import pytest
 from django.core.management import CommandError, call_command
 
 from apps.catalog.demo.curated import CURATED_PRODUCTS
-from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant
+from django.contrib.auth import get_user_model
+
+from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant, Review
 from apps.core.factories import BrandFactory, CategoryFactory, OrderItemFactory, ProductFactory
 from apps.orders.models import Order
 
@@ -50,8 +52,12 @@ def test_clear_removes_only_demo_data():
     real_product = ProductFactory(slug="my-real-product", category=real_category, brand=real_brand)
     seed("--products", "10")
 
+    assert Review.objects.exists()
+
     seed("--clear")
 
+    assert not Review.objects.exists()
+    assert not get_user_model().objects.filter(email__startswith="demo.reviewer").exists()
     assert list(Product.objects.all()) == [real_product]
     assert list(Category.objects.all()) == [real_category]
     assert list(Brand.objects.all()) == [real_brand]

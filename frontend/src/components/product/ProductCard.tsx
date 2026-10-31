@@ -4,6 +4,7 @@ import { formatPrice } from "@/lib/format";
 import { LOW_STOCK_THRESHOLD, discountPercent, priceRange, totalStock } from "@/lib/product";
 import { ProductImage } from "@/components/product/ProductImage";
 import { QuickAddButton } from "@/components/product/QuickAddButton";
+import { StarRating } from "@/components/reviews/StarRating";
 import type { Product } from "@/lib/types";
 
 /**
@@ -76,6 +77,12 @@ export function ProductCard({
         >
           {product.name}
         </Link>
+        {product.rating_count > 0 && (
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+            <StarRating value={Number(product.rating_avg)} size="xs" />
+            <span>({product.rating_count})</span>
+          </p>
+        )}
         {product.description && (
           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">{product.description}</p>
         )}

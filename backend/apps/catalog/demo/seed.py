@@ -12,7 +12,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from django.utils.text import slugify
 
-from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant
+from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant, Review
 from apps.delivery.models import DeliveryZone, PickupStation
 from apps.orders.models import Order, OrderItem
 
@@ -38,6 +38,26 @@ CURATED_BRAND_NAMES = {
     "philips": "Philips",
 }
 MAX_GENERATED_ORDERS = 300
+DEMO_REVIEWER_EMAIL = "demo.reviewer{}@example.com"
+DEMO_REVIEWERS = [
+    ("Sarah", "Nakato"), ("Brian", "Okello"), ("Grace", "Namubiru"), ("Joseph", "Mugisha"), ("Esther", "Achieng"),
+    ("David", "Ssemakula"), ("Ruth", "Nansubuga"), ("Isaac", "Opio"), ("Mercy", "Atim"), ("Daniel", "Kato"),
+    ("Agnes", "Nalwoga"), ("Patrick", "Tumusiime"), ("Faith", "Akello"), ("Moses", "Wasswa"), ("Juliet", "Babirye"),
+    ("Samuel", "Byaruhanga"), ("Doreen", "Auma"), ("Kenneth", "Lubega"), ("Prossy", "Nambi"), ("Henry", "Ochieng"),
+]
+REVIEW_TEXT = {
+    5: [("Excellent!", "Exactly as described and works perfectly. Delivery was quick too."),
+        ("Very happy", "Great quality for the price. Would buy again."),
+        ("Highly recommend", "Genuine product, well packed, arrived on time."),
+        ("Worth it", "Better than I expected. Thank you!")],
+    4: [("Good value", "Works well. Packaging could be better but no complaints."),
+        ("Pleased", "Good product, took a day longer than expected to arrive."),
+        ("Nice", "Does the job. Happy with it so far.")],
+    3: [("It's okay", "Average quality, but fine for the price."),
+        ("Decent", "Works, though not quite what I expected.")],
+    2: [("Not great", "Quality is lower than I hoped.")],
+    1: [("Disappointed", "Stopped working after a few days. Had to return it.")],
+}
 DEMO_PICKUP_STATIONS = [
     ("Kampala Road Pickup Point", "Plot 10 Kampala Road, Kampala", "Mon-Sat 8am-7pm"),
     ("Ntinda Pickup Point", "Ntinda Shopping Centre, Ntinda", "Mon-Sat 9am-6pm"),
@@ -62,6 +82,7 @@ class SeedResult:
     variants: int = 0
     images: int = 0
     orders: int = 0
+    reviews: int = 0
 
 
 def _delete_legacy_file(field_file):
@@ -118,6 +139,7 @@ def clear():
     empty_brands.delete()
 
     demo_users.filter(orders__isnull=True).delete()
+    get_user_model().objects.filter(email__startswith="demo.reviewer", email__endswith="@example.com").delete()
     PickupStation.objects.filter(is_demo=True, orders__isnull=True).delete()
     result.files = delete_stored_demo_media()
     return result
@@ -218,6 +240,7 @@ def seed(extra_products=0, images=True):
     Product.objects.bulk_update(backdated, ["created_at"], batch_size=500)
 
     result.products, result.variants, result.images = len(products), len(variants), len(product_images)
+    result.reviews = _seed_reviews([p for p, _ in products])
     result.orders = _seed_orders({v.sku: v for v in variants}, generated_variants=[v for v in variants if v.sku.startswith("DMO-")])
     return result
 
@@ -294,3 +317,41 @@ def _seed_orders(variants_by_sku, generated_variants):
         order.created_at = now - timedelta(days=rng.uniform(0, 120))
     Order.objects.bulk_update(orders, ["created_at"], batch_size=500)
     return len(orders)
+
+
+def _seed_reviews(products) -> int:
+    """Demo reviews (mostly 4-5 stars) from demo reviewer accounts, then product rating totals in one pass."""
+    user_model = get_user_model()
+    reviewers = []
+    for i, (first, last) in enumerate(DEMO_REVIEWERS):
+        user, created = user_model.objects.get_or_create(
+            email=DEMO_REVIEWER_EMAIL.format(i), defaults={"username": DEMO_REVIEWER_EMAIL.format(i), "first_name": first, "last_name": last}
+        )
+        if created:
+            user.set_unusable_password()
+            user.save(update_fields=["password"])
+        reviewers.append(user)
+
+    rng = random.Random(11)
+    reviews = []
+    for product in products:
+        if rng.random() < 0.4:
+            continue  # plenty of products have no reviews yet, like a real store
+        for reviewer in rng.sample(reviewers, k=rng.randint(1, 12)):
+            rating = rng.choices([5, 4, 3, 2, 1], weights=[50, 30, 11, 5, 4])[0]
+            title, body = rng.choice(REVIEW_TEXT[rating])
+            reviews.append(Review(product=product, user=reviewer, rating=rating, title=title, body=body, verified_purchase=True))
+    Review.objects.bulk_create(reviews, batch_size=1000)  # bulk: skips per-review save(), so totals are set below
+
+    from django.db.models import Avg, Count
+
+    from apps.catalog.reviews import rating_score
+
+    totals = Review.objects.filter(product__in=products).values("product").annotate(avg=Avg("rating"), n=Count("id"))
+    by_id = {t["product"]: t for t in totals}
+    for product in products:
+        t = by_id.get(product.pk)
+        product.rating_avg, product.rating_count = (round(t["avg"], 2), t["n"]) if t else (0, 0)
+        product.rating_score = rating_score(product.rating_avg, product.rating_count)
+    Product.objects.bulk_update(products, ["rating_avg", "rating_count", "rating_score"], batch_size=500)
+    return len(reviews)
