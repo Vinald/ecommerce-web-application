@@ -1,2 +1,2 @@
-export const BUSINESS_NAME = "BEON ROBOTICS (U) LIMITED";
-export const BUSINESS_SHORT_NAME = "BEON ROBOTICS";
+export const BUSINESS_NAME = "Vinald Electronics";
+export const BUSINESS_SHORT_NAME = "Vinald Electronics";
