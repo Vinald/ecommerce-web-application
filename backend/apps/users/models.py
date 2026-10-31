@@ -18,6 +18,13 @@ class Address(models.Model):
     line2 = models.CharField(max_length=255, blank=True)
     city = models.CharField(max_length=120)
     region = models.CharField(max_length=120, blank=True)
-    postal_code = models.CharField(max_length=20)
+    postal_code = models.CharField(max_length=20, blank=True)  # many Ugandan addresses have none
     country = models.CharField(max_length=2)  # ISO 3166-1 alpha-2
     is_default = models.BooleanField(default=False)
+
+    def save(self, *args, **kwargs):
+        # A user has at most one default address: making this one the
+        # default demotes the others.
+        super().save(*args, **kwargs)
+        if self.is_default:
+            Address.objects.filter(user=self.user, is_default=True).exclude(pk=self.pk).update(is_default=False)
