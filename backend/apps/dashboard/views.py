@@ -15,6 +15,7 @@ from apps.catalog.models import ProductVariant
 from apps.orders.models import Order, OrderItem
 from apps.orders.serializers import OrderSerializer
 from apps.orders.services import TRANSITIONS, mark_paid
+from apps.returns.models import ReturnRequest
 
 # Orders that still need someone to act on them, in the order staff work through them.
 QUEUE_STATUSES = [
@@ -73,6 +74,9 @@ def summary(request):
         "queue": {status: queue.get(status, 0) for status in QUEUE_STATUSES},
         "awaiting_payment": orders.filter(
             payment_status=Order.PaymentStatus.UNPAID, status__in=QUEUE_STATUSES
+        ).count(),
+        "open_returns": ReturnRequest.objects.filter(
+            status__in=[ReturnRequest.Status.REQUESTED, ReturnRequest.Status.APPROVED, ReturnRequest.Status.RECEIVED]
         ).count(),
         "last_14_days": series,
         "low_stock": [

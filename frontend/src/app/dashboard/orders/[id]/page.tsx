@@ -19,7 +19,7 @@ import { PAYMENT_LABELS, STATUS_LABELS, STATUS_STYLES } from "@/lib/orders";
 import { apiErrorMessage } from "@/lib/client-api";
 import type { OrderStatus } from "@/lib/types";
 
-const EVENT_LABELS: Record<string, string> = { placed: "Order placed", paid: "Payment received", ...STATUS_LABELS };
+const EVENT_LABELS: Record<string, string> = { placed: "Order placed", paid: "Payment received", refunded: "Refunded", ...STATUS_LABELS };
 
 export default function StaffOrderPage() {
   const { id } = useParams<{ id: string }>();

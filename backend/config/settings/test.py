@@ -12,3 +12,7 @@ CACHES = {
 
 # No collectstatic in tests, so skip the hashed-manifest storage (it errors on missing entries when DEBUG is off).
 STORAGES = {**STORAGES, "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}  # noqa: F405
+
+# Run Celery tasks inline: never queue test work onto the dev Redis broker (a running worker would pick it up).
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True

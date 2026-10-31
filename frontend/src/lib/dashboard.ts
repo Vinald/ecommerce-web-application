@@ -1,10 +1,11 @@
 import { clientFetch } from "./client-api";
-import type { DeliveryMethod, Order, OrderStatus, Paginated, PaymentMethod, PaymentStatus } from "./types";
+import type { DeliveryMethod, Order, OrderStatus, Paginated, PaymentMethod, PaymentStatus, ReturnRequest, ReturnStatus } from "./types";
 
 export type DashboardSummary = {
   today: { orders: number; revenue: number };
   queue: Record<"pending" | "confirmed" | "packed" | "out_for_delivery" | "ready_for_pickup", number>;
   awaiting_payment: number;
+  open_returns: number;
   last_14_days: { date: string; orders: number; revenue: number }[];
   low_stock: { sku: string; product: string; slug: string; attributes: Record<string, string>; stock: number }[];
   best_sellers: { product: string; slug: string; units: number }[];
@@ -69,3 +70,19 @@ export const ACTION_LABELS: Record<OrderStatus, string> = {
 };
 
 export const shortId = (id: string) => `#${id.slice(0, 8)}`;
+
+export type StaffReturn = ReturnRequest & { customer: Customer; items_value: number; next_statuses: ReturnStatus[] };
+
+export const fetchStaffReturns = (status: string) =>
+  clientFetch<Paginated<StaffReturn>>(`/dashboard/returns/${status ? `?status=${status}` : ""}`);
+
+export const moveReturn = (id: string, body: { status: ReturnStatus; note?: string; refund_amount?: number }) =>
+  clientFetch<StaffReturn>(`/dashboard/returns/${id}/status/`, { method: "POST", body: JSON.stringify(body) });
+
+export const RETURN_ACTION_LABELS: Record<ReturnStatus, string> = {
+  requested: "Requested",
+  approved: "Approve",
+  rejected: "Reject",
+  received: "Items received (restock)",
+  refunded: "Record refund",
+};

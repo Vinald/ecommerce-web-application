@@ -31,6 +31,7 @@ v1_patterns = [
     path("promotions/", include("apps.promotions.urls")),
     path("newsletter/", include("apps.marketing.urls")),
     path("dashboard/", include("apps.dashboard.urls")),
+    path("returns/", include("apps.returns.urls")),
 ]
 
 urlpatterns = [

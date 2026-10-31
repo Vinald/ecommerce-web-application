@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, Banknote, Loader2, Package, TrendingUp } from "lucide-react";
+import { AlertTriangle, Banknote, Loader2, Package, RotateCcw, TrendingUp } from "lucide-react";
 import { fetchSummary, type DashboardSummary } from "@/lib/dashboard";
 import { formatPrice } from "@/lib/format";
 import { STATUS_LABELS } from "@/lib/orders";
@@ -66,6 +66,11 @@ export default function DashboardPage() {
         <Stat label="Open orders" value={String(open)} hint="Waiting on the shop" Icon={Package} />
         <Stat label="Awaiting payment" value={String(data.awaiting_payment)} hint="Cash, pickup and bank transfer" Icon={Banknote} />
       </div>
+      {data.open_returns > 0 && (
+        <Link href="/dashboard/returns" className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 hover:bg-amber-100">
+          <RotateCcw className="h-4 w-4" aria-hidden /> {data.open_returns} return request(s) need attention
+        </Link>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className="rounded-2xl border border-slate-200 bg-white p-5">

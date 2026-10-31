@@ -158,6 +158,8 @@ export type Order = {
   total_cents: number;
   currency: string;
   voucher?: { code: string; amount: number } | null;
+  /** End of the 7-day return window; null when the order can't be returned. */
+  returnable_until?: string | null;
   items: OrderItem[];
   events: OrderEvent[];
   payment: OrderPayment | null;
@@ -181,3 +183,22 @@ export interface FlashSale {
   quantity: number;
   sold: number;
 }
+
+export type ReturnStatus = "requested" | "approved" | "rejected" | "received" | "refunded";
+export type ReturnReason = "damaged" | "wrong_item" | "not_as_described" | "changed_mind" | "other";
+
+export type ReturnRequest = {
+  id: string;
+  order: string;
+  reason: ReturnReason;
+  reason_label: string;
+  details: string;
+  status: ReturnStatus;
+  status_label: string;
+  staff_note: string;
+  refund_amount: number | null;
+  items: { order_item: number; product: string; quantity: number; unit_price: number }[];
+  photos: string[];
+  created_at: string;
+  updated_at: string;
+};

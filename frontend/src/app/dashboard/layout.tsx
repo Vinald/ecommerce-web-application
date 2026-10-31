@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { LayoutDashboard, Package, ShoppingBasket, Store } from "lucide-react";
+import { LayoutDashboard, Package, RotateCcw, ShoppingBasket, Store } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const NAV = [
   { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
   { href: "/dashboard/orders", label: "Orders", Icon: Package },
+  { href: "/dashboard/returns", label: "Returns", Icon: RotateCcw },
   { href: "/pos", label: "Point of sale", Icon: ShoppingBasket },
   { href: "/", label: "View store", Icon: Store },
 ];
