@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { BadgeCheck, Heart, LogOut, Menu, MessageCircle, Package, RotateCcw, ShoppingCart, Store, Truck, User, X, Zap } from "lucide-react";
+import { BadgeCheck, Heart, LayoutDashboard, LogOut, Menu, MessageCircle, Package, RotateCcw, ShoppingCart, Truck, User, X, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -98,10 +98,10 @@ export function Header({ categories }: { categories: Category[] }) {
         <nav className="ml-auto flex items-center gap-1 text-sm sm:ml-0 sm:gap-2">
           {!loading && user?.is_staff && (
             <Link
-              href="/pos"
+              href="/dashboard"
               className="hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100 md:flex"
             >
-              <Store className="h-5 w-5" aria-hidden /> POS
+              <LayoutDashboard className="h-5 w-5" aria-hidden /> Dashboard
             </Link>
           )}
           {!loading && user && (
@@ -250,9 +250,14 @@ export function Header({ categories }: { categories: Category[] }) {
                     Orders
                   </Link>
                   {user.is_staff && (
-                    <Link href="/pos" className="block rounded-lg px-3 py-2.5 hover:bg-slate-50">
-                      POS
-                    </Link>
+                    <>
+                      <Link href="/dashboard" className="block rounded-lg px-3 py-2.5 hover:bg-slate-50">
+                        Dashboard
+                      </Link>
+                      <Link href="/pos" className="block rounded-lg px-3 py-2.5 hover:bg-slate-50">
+                        POS
+                      </Link>
+                    </>
                   )}
                   <button
                     type="button"

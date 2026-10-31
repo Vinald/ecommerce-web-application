@@ -7,6 +7,8 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "insecure-dev-key-change-me")
@@ -39,6 +41,7 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.inventory",
     "apps.marketing",
+    "apps.dashboard",
 ]
 
 MIDDLEWARE = [
@@ -119,6 +122,7 @@ CELERY_TASK_TIME_LIMIT = 5 * 60
 # for a single worker; move to a separate `celery beat` service if you scale out.
 CELERY_BEAT_SCHEDULE = {
     "abandoned-cart-reminders": {"task": "apps.orders.tasks.send_abandoned_cart_reminders", "schedule": 60 * 60},
+    "low-stock-alert": {"task": "apps.inventory.tasks.send_low_stock_alert", "schedule": crontab(hour=7, minute=0)},
 }
 
 # ---- DRF ----
@@ -173,6 +177,8 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@shop.example"
 
 # Shop owner's inbox for new-order alerts; leave blank to skip that email.
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
+# Variants at or below this many units show on the dashboard and in the daily low-stock email.
+LOW_STOCK_THRESHOLD = int(os.environ.get("LOW_STOCK_THRESHOLD", "5"))
 
 # ---- Static / media ----
 STATIC_URL = "static/"
@@ -234,6 +240,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
+# The store's local time: "today" on the dashboard, daily reports, and when beat jobs run.
+# Datetimes are still stored in UTC (USE_TZ).
+TIME_ZONE = os.environ.get("TIME_ZONE", "Africa/Kampala")
+CELERY_TIMEZONE = TIME_ZONE
 USE_I18N = True
 USE_TZ = True

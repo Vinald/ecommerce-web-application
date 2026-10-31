@@ -94,7 +94,7 @@ export type OrderItem = {
   variant: string;
   quantity: number;
   unit_price: number;
-  product: { name: string; slug: string; image: string | null; attributes: Record<string, string> };
+  product: { name: string; slug: string; image: string | null; attributes: Record<string, string>; sku: string };
 };
 
 export type OrderStatus =
