@@ -15,4 +15,4 @@ class NewsletterSubscriberSerializer(serializers.ModelSerializer):
 class ContactMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContactMessage
-        fields = ["name", "email", "message"]
+        fields = ["topic", "name", "email", "phone", "order_reference", "message"]

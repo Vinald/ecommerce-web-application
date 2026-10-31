@@ -1,45 +1,116 @@
+import Link from "next/link";
+import { ChevronDown, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
-import { BUSINESS_SHORT_NAME } from "@/lib/constants";
+import { BUSINESS_HOURS, BUSINESS_SHORT_NAME, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/constants";
 
 export const metadata = {
   title: `Contact Us | ${BUSINESS_SHORT_NAME}`,
+  description: `Questions about an order, delivery, or a product? Get in touch with ${BUSINESS_SHORT_NAME}.`,
 };
 
-const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+const FAQS = [
+  {
+    q: "How do I track my order?",
+    a: (
+      <>
+        Sign in and open <Link href="/orders" className="font-medium text-brand-600 hover:underline">My orders</Link>. Each order shows
+        a timeline from placed to delivered.
+      </>
+    ),
+  },
+  {
+    q: "How much is delivery and how long does it take?",
+    a: "We deliver across Uganda. The fee and estimated delivery time for your area are shown at checkout before you pay. You can also collect from a pickup point.",
+  },
+  {
+    q: "How can I pay?",
+    a: "The payment options available for your order are shown at checkout, and may include mobile money, cash on delivery or pickup, card, and bank transfer.",
+  },
+  {
+    q: "Can I return an item?",
+    a: "Unused items in their original packaging can be returned within 7 days of delivery. Send us a message with your order number to start a return.",
+  },
+  {
+    q: "Can I cancel my order?",
+    a: "Yes, until it's packed, as long as it hasn't been paid. Open the order in My orders and choose Cancel order. For paid orders, contact us and we'll help.",
+  },
+];
 
 export default function ContactPage() {
+  const channels = [
+    CONTACT_PHONE && { Icon: Phone, title: "Call us", detail: CONTACT_PHONE, href: `tel:${CONTACT_PHONE.replace(/\s/g, "")}` },
+    CONTACT_EMAIL && { Icon: Mail, title: "Email", detail: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+    { Icon: MapPin, title: "Based in", detail: "Kampala, Uganda" },
+    BUSINESS_HOURS && { Icon: Clock, title: "Opening hours", detail: BUSINESS_HOURS },
+  ].filter(Boolean) as { Icon: typeof Phone; title: string; detail: string; href?: string }[];
+
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 animate-fade-in-up">
-      <h1 className="text-3xl font-bold tracking-tight mb-2">Contact Us</h1>
-      <p className="text-sm text-gray-500 mb-8">Kampala, Uganda</p>
-
-      <div className="space-y-6 text-sm leading-relaxed text-gray-700">
-        <p>
-          Have a question about a product, an order, or a custom project? Reach out and we&apos;ll get back to you.
-        </p>
-
-        <ContactForm />
-
-        <div className="space-y-3">
+    <main className="animate-fade-in-up">
+      <section className="bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 text-white">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+          <p className="text-sm font-semibold uppercase tracking-wide text-accent-300">Contact us</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">How can we help?</h1>
+          <p className="mt-3 max-w-xl text-brand-100">
+            Questions about an order, delivery, a product, or a return? Send us a message and we&apos;ll get back to you.
+          </p>
           <WhatsAppLink
             message="Hi! I have a question."
-            className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-medium transition-colors"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-green-500 px-5 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-green-600"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-              <path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8 1-.2.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.1 0-.3 0-.4 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2 1 2.4c.1.1 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z" />
-            </svg>
-            Chat with us on WhatsApp
+            <MessageCircle className="h-5 w-5" aria-hidden /> Chat with us on WhatsApp
           </WhatsAppLink>
-
-          {CONTACT_EMAIL && (
-            <div>
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-600 hover:underline font-medium transition-colors">
-                {CONTACT_EMAIL}
-              </a>
-            </div>
-          )}
         </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+            <h2 className="mb-6 text-xl font-bold text-slate-900">Send us a message</h2>
+            <ContactForm />
+          </section>
+
+          <aside className="space-y-3">
+            {channels.map(({ Icon, title, detail, href }) => {
+              const body = (
+                <>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold uppercase tracking-wide text-slate-400">{title}</span>
+                    <span className="block truncate font-semibold text-slate-900">{detail}</span>
+                  </span>
+                </>
+              );
+              const card = "flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4";
+              return href ? (
+                <a key={title} href={href} className={`${card} transition-shadow hover:shadow-soft`}>
+                  {body}
+                </a>
+              ) : (
+                <div key={title} className={card}>
+                  {body}
+                </div>
+              );
+            })}
+          </aside>
+        </div>
+
+        <section className="mt-12">
+          <h2 className="mb-5 text-2xl font-bold tracking-tight text-slate-900">Frequently asked questions</h2>
+          <div className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            {FAQS.map(({ q, a }) => (
+              <details key={q} className="group px-5 py-4 sm:px-6 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
+                  {q}
+                  <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </div>
     </main>
   );

@@ -23,6 +23,7 @@ x-backend: &backend
     MEDIA_URL: http://localhost:8080/media/
     POSTGRES_HOST: db
     REDIS_URL: redis://redis:6379/0
+    DRF_NUM_PROXIES: "1" # nginx
   volumes:
     - media:/app/mediastorage
   depends_on:
@@ -79,6 +80,8 @@ services:
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
         NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
         NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
+        NEXT_PUBLIC_BUSINESS_HOURS: ${NEXT_PUBLIC_BUSINESS_HOURS:-}
     image: nald-frontend:local-prod
     environment:
       HOSTNAME: 0.0.0.0

@@ -2,6 +2,8 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.throttling import FormRateThrottle
+
 from .models import NewsletterSubscriber
 from .serializers import ContactMessageSerializer, NewsletterSubscriberSerializer
 from .tasks import send_contact_notification
@@ -9,6 +11,7 @@ from .tasks import send_contact_notification
 
 class NewsletterSubscribeView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [FormRateThrottle]  # public form: stop bots flooding it
 
     def post(self, request):
         serializer = NewsletterSubscriberSerializer(data=request.data)
@@ -19,6 +22,7 @@ class NewsletterSubscribeView(APIView):
 
 class ContactMessageCreateView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [FormRateThrottle]  # public form: stop bots flooding the owner's inbox
 
     def post(self, request):
         serializer = ContactMessageSerializer(data=request.data)

@@ -71,3 +71,18 @@ def test_password_reset_confirm_with_invalid_token_fails(api_client, user):
 
     user.refresh_from_db()
     assert user.check_password("TestPass123!")
+
+
+def test_login_is_rate_limited_per_ip(api_client, user):
+    import secrets
+
+    def attempt(**headers):
+        guess = secrets.token_hex(8)  # generated, never a literal
+        return api_client.post("/api/v1/auth/token/", {"email": user.email, "password": guess}, format="json", **headers)
+
+    statuses = [attempt().status_code for _ in range(20)]
+    assert 429 not in statuses
+
+    assert attempt().status_code == 429
+    # Faking X-Forwarded-For doesn't get a fresh allowance (no trusted proxies in dev).
+    assert attempt(HTTP_X_FORWARDED_FOR="203.0.113.7").status_code == 429

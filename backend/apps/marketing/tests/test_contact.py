@@ -40,3 +40,31 @@ def test_contact_form_rejects_invalid_email(api_client):
     )
 
     assert res.status_code == 400
+
+
+def test_contact_form_accepts_topic_phone_and_order_reference(api_client):
+    res = api_client.post(
+        "/api/v1/newsletter/contact/",
+        {
+            "topic": "order",
+            "name": "Jane Doe",
+            "email": "jane@example.com",
+            "phone": "0772123456",
+            "order_reference": "1a2b3c4d",
+            "message": "Where is my order?",
+        },
+        format="json",
+    )
+
+    assert res.status_code == 201
+    contact = ContactMessage.objects.get()
+    assert contact.topic == ContactMessage.Topic.ORDER
+    assert contact.order_reference == "1a2b3c4d"
+
+
+def test_contact_form_is_rate_limited(api_client, settings):
+    body = {"name": "Bot", "email": "bot@example.com", "message": "spam"}
+    statuses = [api_client.post("/api/v1/newsletter/contact/", body, format="json").status_code for _ in range(12)]
+
+    assert statuses[:10] == [201] * 10
+    assert statuses[10:] == [429, 429]

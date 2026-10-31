@@ -42,3 +42,11 @@ def staff_client(staff_user):
     client = APIClient()
     client.force_authenticate(user=staff_user)
     return client
+
+
+@pytest.fixture(autouse=True)
+def _clear_cache():
+    """Throttle counters and cached views live in the cache; start every test clean."""
+    from django.core.cache import cache
+
+    cache.clear()
