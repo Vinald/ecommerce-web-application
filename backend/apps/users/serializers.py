@@ -5,18 +5,63 @@ from .models import Address, User
 
 
 class UserSerializer(serializers.ModelSerializer):
+    has_password = serializers.SerializerMethodField()
+    google_connected = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "email", "first_name", "last_name", "phone_number", "is_staff"]
-        read_only_fields = ["id", "is_staff"]
+        fields = ["id", "email", "first_name", "last_name", "phone_number", "is_staff", "has_password", "google_connected"]
+        # Email is the sign-in identity: changing it needs a verified flow, not a PATCH.
+        read_only_fields = ["id", "email", "is_staff"]
+
+    def get_has_password(self, user):
+        return user.has_usable_password()
+
+    def get_google_connected(self, user):
+        return bool(user.google_sub)
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    new_password = serializers.CharField(write_only=True, validators=[validate_password])
+    new_password_confirm = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+        # Google-only accounts have no password yet; they can set one without a current password.
+        if user.has_usable_password() and not user.check_password(attrs.get("current_password", "")):
+            raise serializers.ValidationError({"current_password": "Current password is incorrect."})
+        if attrs["new_password"] != attrs["new_password_confirm"]:
+            raise serializers.ValidationError({"new_password_confirm": "Passwords don't match."})
+        return attrs
+
+
+class DeleteAccountSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    confirm = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+        if user.has_usable_password():
+            if not user.check_password(attrs.get("password", "")):
+                raise serializers.ValidationError({"password": "Password is incorrect."})
+        elif attrs.get("confirm") != "DELETE":
+            raise serializers.ValidationError({"confirm": 'Type "DELETE" to confirm.'})
+        return attrs
 
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
+    password_confirm = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
-        fields = ["email", "password", "first_name", "last_name"]
+        fields = ["email", "password", "password_confirm", "first_name", "last_name"]
+
+    def validate(self, attrs):
+        if attrs["password"] != attrs.pop("password_confirm"):
+            raise serializers.ValidationError({"password_confirm": "Passwords don't match."})
+        return attrs
 
     def create(self, validated_data):
         return User.objects.create_user(

@@ -13,7 +13,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-export function getProducts(params?: {
+export type ProductFilters = {
   category?: string;
   brand?: string;
   q?: string;
@@ -23,8 +23,13 @@ export function getProducts(params?: {
   featured?: boolean;
   inStock?: boolean;
   onSale?: boolean;
-  page?: number;
-}) {
+};
+
+/**
+ * API query string for product filters (no page). Shared with the browser's
+ * infinite-scroll loader so both ask the API for exactly the same list.
+ */
+export function productQuery(params?: ProductFilters) {
   const search = new URLSearchParams();
   // `category` matches a department and all of its sub-categories
   if (params?.category) search.set("category", params.category);
@@ -36,6 +41,11 @@ export function getProducts(params?: {
   if (params?.featured) search.set("is_featured", "true");
   if (params?.inStock) search.set("in_stock", "true");
   if (params?.onSale) search.set("on_sale", "true");
+  return search.toString();
+}
+
+export function getProducts(params?: ProductFilters & { page?: number }) {
+  const search = new URLSearchParams(productQuery(params));
   if (params?.page && params.page > 1) search.set("page", String(params.page));
   const qs = search.toString();
   return apiFetch<Paginated<Product>>(`/catalog/products/${qs ? `?${qs}` : ""}`);
