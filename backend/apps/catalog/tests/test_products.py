@@ -34,6 +34,31 @@ def test_filter_by_category_slug(api_client):
     assert names == ["Board Product"]
 
 
+def test_department_filter_includes_subcategories(api_client):
+    electronics = CategoryFactory(slug="electronics")
+    boards = CategoryFactory(slug="boards", parent=electronics)
+    fashion = CategoryFactory(slug="fashion")
+    ProductFactory(name="TV", category=electronics)
+    ProductFactory(name="Board", category=boards)
+    ProductFactory(name="Shirt", category=fashion)
+
+    res = api_client.get("/api/v1/catalog/products/?category=electronics")
+
+    names = sorted(p["name"] for p in res.data["results"])
+    assert names == ["Board", "TV"]
+
+
+def test_on_sale_filter(api_client):
+    ProductFactory(name="Deal", price=8000, compare_at_price=10000)
+    ProductFactory(name="Full Price", price=8000, compare_at_price=None)
+    ProductFactory(name="Bad Compare", price=8000, compare_at_price=8000)
+
+    res = api_client.get("/api/v1/catalog/products/?on_sale=true")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Deal"]
+
+
 def test_filter_by_brand_slug(api_client):
     acme = BrandFactory(slug="acme")
     ProductFactory(name="Acme Product", brand=acme)
