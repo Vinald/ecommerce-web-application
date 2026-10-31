@@ -3,20 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import {
-  BadgeCheck,
-  Heart,
-  LogOut,
-  Menu,
-  MessageCircle,
-  Package,
-  RotateCcw,
-  ShoppingCart,
-  Store,
-  Truck,
-  User,
-  X,
-} from "lucide-react";
+import { BadgeCheck, Heart, LogOut, Menu, MessageCircle, Package, RotateCcw, ShoppingCart, Store, Truck, User, X, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -200,8 +187,14 @@ export function Header({ categories }: { categories: Category[] }) {
             </Link>
           ))}
           <Link
+            href="/flash-sales"
+            className="ml-auto inline-flex shrink-0 items-center gap-1 py-2.5 pl-3 font-semibold text-accent-600 hover:text-accent-700"
+          >
+            <Zap className="h-3.5 w-3.5 fill-current" aria-hidden /> Flash sales
+          </Link>
+          <Link
             href="/shop?on_sale=true"
-            className="ml-auto shrink-0 py-2.5 pl-3 font-semibold text-accent-600 hover:text-accent-700"
+            className="shrink-0 py-2.5 pl-3 font-semibold text-accent-600 hover:text-accent-700"
           >
             Top deals
           </Link>
@@ -228,6 +221,9 @@ export function Header({ categories }: { categories: Category[] }) {
               <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Shop</p>
               <Link href="/shop" className="block rounded-lg px-3 py-2.5 font-medium hover:bg-slate-50">
                 All products
+              </Link>
+              <Link href="/flash-sales" className="block rounded-lg px-3 py-2.5 font-medium text-accent-600 hover:bg-slate-50">
+                Flash sales
               </Link>
               <Link
                 href="/shop?on_sale=true"

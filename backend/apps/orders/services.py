@@ -1,10 +1,11 @@
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from rest_framework import serializers
 
 from apps.catalog.models import ProductVariant
 
-from .models import Order, OrderEvent
+from .models import Order, OrderEvent, OrderItem
 
 
 def price_and_reserve_items(items_data):
@@ -13,9 +14,11 @@ def price_and_reserve_items(items_data):
     enforce the same stock/availability rules. Must be called inside an
     atomic transaction by the caller.
 
-    Returns (total_cents, currency, priced_items) where priced_items is a
-    list of (variant, quantity, unit_price) tuples.
+    Returns (total_cents, currency, priced_items) where priced_items are
+    unsaved OrderItems; the caller sets `order` and saves them.
     """
+    from apps.promotions.models import FlashSale
+
     total_cents = 0
     currency = "UGX"
     priced_items = []
@@ -35,11 +38,30 @@ def price_and_reserve_items(items_data):
         variant.save(update_fields=["stock_quantity"])
 
         unit_price = variant.price_override_cents or variant.product.price
+        # A live flash sale wins. Locked so the last sale units can't be sold twice.
+        sale = FlashSale.objects.select_for_update().live().filter(product_id=variant.product_id).first()
+        if sale:
+            if sale.remaining < quantity:
+                raise serializers.ValidationError(
+                    f"Only {sale.remaining} left at the flash sale price for {variant.product.name}."
+                )
+            FlashSale.objects.filter(pk=sale.pk).update(sold=F("sold") + quantity)
+            unit_price = min(unit_price, sale.sale_price)
         currency = variant.product.currency
         total_cents += unit_price * quantity
-        priced_items.append((variant, quantity, unit_price))
+        priced_items.append(
+            OrderItem(variant=variant, quantity=quantity, unit_price=unit_price, flash_sale=sale)
+        )
 
     return total_cents, currency, priced_items
+
+
+def release_flash_sale_units(order):
+    """Cancelled order: put its flash sale units back on sale."""
+    from apps.promotions.models import FlashSale
+
+    for item in order.items.filter(flash_sale__isnull=False):
+        FlashSale.objects.filter(pk=item.flash_sale_id, sold__gte=item.quantity).update(sold=F("sold") - item.quantity)
 
 
 # Allowed fulfilment moves. Payment is separate (see mark_paid).
@@ -92,6 +114,7 @@ def transition_order(order, new_status, *, by=None, note=""):
             from apps.promotions.services import release
 
             release(order)  # give any voucher use back
+            release_flash_sale_units(order)
             for item in order.items.select_related("variant"):
                 variant = ProductVariant.objects.select_for_update().get(pk=item.variant_id)
                 variant.stock_quantity += item.quantity

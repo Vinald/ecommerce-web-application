@@ -32,14 +32,38 @@ class ProductSerializer(serializers.ModelSerializer):
     variants = ProductVariantSerializer(many=True, read_only=True)
     category = CategorySerializer(read_only=True)
     brand = BrandSerializer(read_only=True)
+    flash_sale = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = [
             "id", "name", "slug", "description", "price", "compare_at_price", "currency",
             "is_active", "is_featured", "category", "brand", "images", "variants", "rating_avg", "rating_count",
-            "created_at",
+            "flash_sale", "created_at",
         ]
+
+    def _live_sale(self, product):
+        # Prefetched by ProductViewSet (to_attr="live_flash_sales"); other callers fall back to a query.
+        sales = getattr(product, "live_flash_sales", None)
+        if sales is None:
+            from apps.promotions.models import FlashSale
+
+            sales = list(FlashSale.objects.live().filter(product=product)[:1])
+        return sales[0] if sales else None
+
+    def get_flash_sale(self, product):
+        sale = self._live_sale(product)
+        if not sale:
+            return None
+        return {"price": sale.sale_price, "ends_at": sale.ends_at, "quantity": sale.quantity, "sold": sale.sold}
+
+    def to_representation(self, product):
+        data = super().to_representation(product)
+        # During a flash sale, the sale price is the price, and the normal price shows struck through.
+        if data["flash_sale"]:
+            data["compare_at_price"] = max(product.price, product.compare_at_price or 0)
+            data["price"] = data["flash_sale"]["price"]
+        return data
 
 
 class ReviewSerializer(serializers.ModelSerializer):

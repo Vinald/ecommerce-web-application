@@ -6,7 +6,7 @@ import { Check, ShoppingCart, Zap } from "lucide-react";
 import { QuantityStepper } from "@/components/cart/QuantityStepper";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
-import { LOW_STOCK_THRESHOLD } from "@/lib/product";
+import { LOW_STOCK_THRESHOLD, variantPrice } from "@/lib/product";
 import type { Product } from "@/lib/types";
 
 export function AddToCart({ product }: { product: Product }) {
@@ -29,7 +29,7 @@ export function AddToCart({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
 
   const variant = product.variants.find((v) => attributeKeys.every((key) => v.attributes[key] === selected[key]));
-  const unitPrice = variant?.price_override_cents ?? product.price;
+  const unitPrice = variantPrice(product, variant);
   const stock = variant?.stock_quantity ?? 0;
   // The "was" price is set against the base price, so only show it when the
   // selected variant actually sells at a discount from it.

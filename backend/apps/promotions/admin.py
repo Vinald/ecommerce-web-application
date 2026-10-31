@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Voucher, VoucherRedemption
+from .models import FlashSale, Voucher, VoucherRedemption
 
 
 class VoucherRedemptionInline(admin.TabularInline):
@@ -20,3 +20,12 @@ class VoucherAdmin(admin.ModelAdmin):
     search_fields = ["code", "description"]
     readonly_fields = ["times_used"]
     inlines = [VoucherRedemptionInline]
+
+
+@admin.register(FlashSale)
+class FlashSaleAdmin(admin.ModelAdmin):
+    list_display = ["product", "sale_price", "starts_at", "ends_at", "sold", "quantity", "is_active"]
+    list_filter = ["is_active"]
+    search_fields = ["product__name"]
+    autocomplete_fields = ["product"]
+    readonly_fields = ["sold"]

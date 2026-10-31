@@ -95,10 +95,9 @@ class OrderViewSet(viewsets.ModelViewSet):
                 total_cents=total_cents,
                 currency=currency,
             )
-            OrderItem.objects.bulk_create(
-                OrderItem(order=order, variant=variant, quantity=quantity, unit_price=unit_price)
-                for variant, quantity, unit_price in priced_items
-            )
+            for item in priced_items:
+                item.order = order
+            OrderItem.objects.bulk_create(priced_items)
             Payment.objects.create(
                 order=order,
                 method=Payment.Method.CASH if data["payment_method"] == "cash" else Payment.Method.CARD,

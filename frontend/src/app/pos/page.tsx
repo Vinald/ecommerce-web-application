@@ -7,6 +7,7 @@ import { clientFetch } from "@/lib/client-api";
 import { BUSINESS_NAME } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import type { Order, Paginated, Product, ProductVariant } from "@/lib/types";
+import { variantPrice } from "@/lib/product";
 
 type SaleItem = {
   variantId: string;
@@ -117,7 +118,7 @@ function PosSale() {
           productName: product.name,
           sku: variant.sku,
           attributes: variant.attributes,
-          unitPriceCents: variant.price_override_cents ?? product.price,
+          unitPriceCents: variantPrice(product, variant),
           currency: product.currency,
           quantity: 1,
         },
@@ -209,7 +210,7 @@ function PosSale() {
                         )}
                       </span>
                       <span className="flex items-center gap-3">
-                        <span>{formatPrice(variant.price_override_cents ?? product.price, product.currency)}</span>
+                        <span>{formatPrice(variantPrice(product, variant), product.currency)}</span>
                         <span className="text-xs text-gray-500">
                           {variant.stock_quantity === 0 ? "Out of stock" : `${variant.stock_quantity} left`}
                         </span>

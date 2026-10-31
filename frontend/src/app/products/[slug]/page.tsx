@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, CheckCircle2, Mail, MapPin, MessageCircle, Store } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Mail, MapPin, MessageCircle, Store, Zap } from "lucide-react";
 import { getCategories, getProduct, getProducts } from "@/lib/api";
 import { parentOf } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
@@ -14,6 +14,8 @@ import { ShareButton } from "@/components/product/ShareButton";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { RecentlyViewed, RecordProductView } from "@/components/product/RecentlyViewed";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
+import { Countdown } from "@/components/promotions/Countdown";
+import { SoldBar } from "@/components/promotions/SoldBar";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { StarRating } from "@/components/reviews/StarRating";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -201,6 +203,19 @@ export default async function ProductPage({ params }: Props) {
               >
                 {product.brand.name}
               </Link>
+            )}
+            {product.flash_sale && (
+              <div className="mb-4 rounded-xl bg-gradient-to-r from-accent-500 to-accent-600 p-3 text-white">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 font-extrabold">
+                    <Zap className="h-4 w-4 fill-white" aria-hidden /> Flash sale
+                  </p>
+                  <span className="flex items-center gap-1.5 text-xs font-medium">
+                    Ends in <Countdown endsAt={product.flash_sale.ends_at} />
+                  </span>
+                </div>
+                <SoldBar sale={product.flash_sale} className="mt-2 rounded-lg bg-white/95 p-2" />
+              </div>
             )}
             <AddToCart product={product} />
             <div className="mt-3">
