@@ -16,3 +16,25 @@ def send_password_reset_email(user_id: str, uid: str, token: str) -> None:
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[user.email],
     )
+
+
+@shared_task
+def send_verification_email(user_id: str) -> None:
+    from .models import User
+    from .verification import make_token
+
+    user = User.objects.get(pk=user_id)
+    if user.email_verified:
+        return
+    url = f"{settings.FRONTEND_URL}/verify-email?token={make_token(user)}"
+    send_mail(
+        subject=f"Confirm your email for {settings.BUSINESS_NAME}",
+        message=(
+            f"Hi {user.first_name or 'there'},\n\n"
+            f"Confirm this is your email so we can send you order updates and receipts:\n\n{url}\n\n"
+            "The link works for 3 days. If you didn't create an account, ignore this email.\n\n"
+            f"{settings.BUSINESS_NAME}"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+    )

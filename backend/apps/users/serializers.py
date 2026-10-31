@@ -10,9 +10,12 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "first_name", "last_name", "phone_number", "is_staff", "has_password", "google_connected"]
+        fields = [
+            "id", "email", "email_verified", "first_name", "last_name", "phone_number", "is_staff", "has_password",
+            "google_connected",
+        ]
         # Email is the sign-in identity: changing it needs a verified flow, not a PATCH.
-        read_only_fields = ["id", "email", "is_staff"]
+        read_only_fields = ["id", "email", "email_verified", "is_staff"]
 
     def get_has_password(self, user):
         return user.has_usable_password()
