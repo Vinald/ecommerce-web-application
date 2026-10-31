@@ -9,7 +9,7 @@ from apps.payments.models import Payment
 
 from .models import Order, OrderItem
 from .serializers import OrderSerializer, OrderStatusUpdateSerializer, PosSaleSerializer, SendReceiptSerializer
-from .services import EVENT_PAID, EVENT_PLACED, price_and_reserve_items, record_event, transition_order
+from .services import EVENT_PAID, EVENT_PLACED, notify_customer, price_and_reserve_items, record_event, transition_order
 from .tasks import (
     send_admin_new_order_notification,
     send_order_confirmation_email,
@@ -39,6 +39,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         send_order_confirmation_email.delay(str(order.id))
         send_admin_new_order_notification.delay(str(order.id))
         sync_inventory_after_order.delay(str(order.id))
+        notify_customer(order, EVENT_PLACED)
 
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):

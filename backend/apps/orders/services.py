@@ -96,7 +96,16 @@ def transition_order(order, new_status, *, by=None, note=""):
         order.status = new_status
         order.save(update_fields=["status", "updated_at"])
         record_event(order, new_status, by=by, note=note)
+        notify_customer(order, new_status)
     return order
+
+
+def notify_customer(order, event):
+    """Queue the customer's SMS for this event once the transaction commits (nothing is sent if it rolls back)."""
+    from .tasks import send_order_sms
+
+    order_id = str(order.id)
+    transaction.on_commit(lambda: send_order_sms.delay(order_id, str(event)))
 
 
 def mark_paid(order, *, by=None, note=""):

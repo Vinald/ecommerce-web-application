@@ -200,6 +200,12 @@ FLUTTERWAVE_SECRET_KEY = os.environ.get("FLUTTERWAVE_SECRET_KEY", "")
 FLUTTERWAVE_WEBHOOK_HASH = os.environ.get("FLUTTERWAVE_WEBHOOK_HASH", "")
 FLUTTERWAVE_BASE_URL = os.environ.get("FLUTTERWAVE_BASE_URL", "https://api.flutterwave.com/v3")
 
+# SMS order updates via Africa's Talking. Blank = messages are only logged.
+# Use username "sandbox" with a sandbox key to test in their simulator.
+AFRICASTALKING_USERNAME = os.environ.get("AFRICASTALKING_USERNAME", "")
+AFRICASTALKING_API_KEY = os.environ.get("AFRICASTALKING_API_KEY", "")
+AFRICASTALKING_SENDER_ID = os.environ.get("AFRICASTALKING_SENDER_ID", "")  # approved alphanumeric sender name, optional
+
 # Offline payment methods. Cash on delivery / pay at pickup are on by default;
 # bank transfer appears once account details are set.
 PAYMENT_CASH_ON_DELIVERY = os.environ.get("PAYMENT_CASH_ON_DELIVERY", "true").lower() == "true"
