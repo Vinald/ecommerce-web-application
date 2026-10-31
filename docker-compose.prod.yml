@@ -112,6 +112,7 @@ services:
       target: runner
       args:
         NEXT_PUBLIC_API_URL: http://backend:8000/api/v1
+        NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
         NEXT_PUBLIC_BROWSER_API_URL: https://${DOMAIN}/api/v1
         NEXT_PUBLIC_MEDIA_HOST: ${DOMAIN}
         NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}

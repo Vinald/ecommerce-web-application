@@ -150,3 +150,59 @@ def test_best_sellers_ranks_by_total_units_sold(api_client):
     names = [p["name"] for p in res.data]
     assert names[0] == "Popular"
     assert "Never Sold" not in names
+
+
+def test_search_tolerates_typos(api_client):
+    ProductFactory(name="Samsung Galaxy A15", description="")
+    ProductFactory(name="Wooden Spoon", description="")
+
+    names = [p["name"] for p in api_client.get("/api/v1/catalog/products/?search=samsng").data["results"]]
+
+    assert names == ["Samsung Galaxy A15"]
+
+
+def test_search_matches_brand_and_category_names(api_client):
+    brand = BrandFactory(name="Hisense")
+    category = CategoryFactory(name="Televisions")
+    ProductFactory(name="43 inch Smart TV", brand=brand, description="")
+    ProductFactory(name="Kitchen Knife", category=category, description="")
+    ProductFactory(name="Unrelated", description="")
+
+    by_brand = [p["name"] for p in api_client.get("/api/v1/catalog/products/?search=hisense").data["results"]]
+    by_category = [p["name"] for p in api_client.get("/api/v1/catalog/products/?search=televisions").data["results"]]
+
+    assert by_brand == ["43 inch Smart TV"]
+    assert by_category == ["Kitchen Knife"]
+
+
+def test_search_ranks_closest_match_first(api_client):
+    ProductFactory(name="Kettle Descaler Tablets", description="")
+    ProductFactory(name="Kettle", description="")
+
+    names = [p["name"] for p in api_client.get("/api/v1/catalog/products/?search=kettle").data["results"]]
+
+    assert names[0] == "Kettle"
+
+
+def test_explicit_ordering_overrides_relevance(api_client):
+    ProductFactory(name="Kettle Pro", price=90000, description="")
+    ProductFactory(name="Kettle", price=50000, description="")
+
+    names = [p["name"] for p in api_client.get("/api/v1/catalog/products/?search=kettle&ordering=-price").data["results"]]
+
+    assert names == ["Kettle Pro", "Kettle"]
+
+
+def test_search_suggestions_return_matching_categories_and_brands(api_client):
+    CategoryFactory(name="Phones & Tablets", slug="phones-tablets")
+    BrandFactory(name="Samsung", slug="samsung")
+    BrandFactory(name="Samsonite", slug="samsonite")
+    BrandFactory(name="Nike", slug="nike")
+
+    data = api_client.get("/api/v1/catalog/suggest/?q=samsng").data
+    assert [b["slug"] for b in data["brands"]][0] == "samsung"
+    assert "nike" not in [b["slug"] for b in data["brands"]]
+
+    data = api_client.get("/api/v1/catalog/suggest/?q=phone").data
+    assert [c["slug"] for c in data["categories"]] == ["phones-tablets"]
+    assert api_client.get("/api/v1/catalog/suggest/?q=a").data == {"categories": [], "brands": []}

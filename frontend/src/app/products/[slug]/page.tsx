@@ -17,7 +17,7 @@ import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { StarRating } from "@/components/reviews/StarRating";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { BUSINESS_SHORT_NAME } from "@/lib/constants";
+import { BUSINESS_NAME, BUSINESS_SHORT_NAME, SITE_URL } from "@/lib/constants";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,7 +34,18 @@ async function loadProduct(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await loadProduct(slug);
-  return { title: `${product.name} | ${BUSINESS_SHORT_NAME}`, description: product.description };
+  const image = product.images[0]?.image;
+  return {
+    title: `${product.name} | ${BUSINESS_SHORT_NAME}`,
+    description: product.description,
+    alternates: { canonical: `/products/${product.slug}` },
+    openGraph: {
+      title: product.name,
+      description: product.description,
+      url: `/products/${product.slug}`,
+      images: image ? [{ url: image, alt: product.name }] : undefined,
+    },
+  };
 }
 
 const BUYER_TIPS = [
@@ -59,6 +70,32 @@ export default async function ProductPage({ params }: Props) {
     : [];
 
   const stock = totalStock(product);
+  // schema.org Product data so search engines can show price, availability, and stars.
+  const { min: lowPrice, max: highPrice } = priceRange(product);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    image: product.images.map((i) => i.image),
+    sku: product.variants[0]?.sku,
+    brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
+    category: product.category?.name,
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: product.currency,
+      lowPrice,
+      highPrice,
+      offerCount: product.variants.length,
+      availability: stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: `${SITE_URL}/products/${product.slug}`,
+      seller: { "@type": "Organization", name: BUSINESS_NAME },
+    },
+    aggregateRating:
+      product.rating_count > 0
+        ? { "@type": "AggregateRating", ratingValue: Number(product.rating_avg), reviewCount: product.rating_count }
+        : undefined,
+  };
   // Attribute grid (value over label), like classifieds detail pages.
   const optionKeys = Array.from(new Set(product.variants.flatMap((v) => Object.keys(v.attributes))));
   const details: { label: string; value: string; href?: string }[] = [
@@ -214,6 +251,11 @@ export default async function ProductPage({ params }: Props) {
         </aside>
       </div>
 
+      <script
+        type="application/ld+json"
+        // Escape "<" so product text can never close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <RecordProductView product={product} />
       <RecentlyViewed excludeId={product.id} className="mt-12" />
 

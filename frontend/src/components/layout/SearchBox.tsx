@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Loader2, Search, X } from "lucide-react";
-import { searchProducts } from "@/lib/client-api";
+import { fetchSuggestions, searchProducts, type SearchSuggestions } from "@/lib/client-api";
 import { formatPrice } from "@/lib/format";
 import { priceRange } from "@/lib/product";
 import { shopHref, type ShopParams } from "@/lib/shop";
@@ -44,6 +44,7 @@ export function SearchBox() {
 
   const [q, setQ] = useState(urlQuery);
   const [results, setResults] = useState<Product[]>([]);
+  const [suggestions, setSuggestions] = useState<SearchSuggestions>({ categories: [], brands: [] });
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -63,6 +64,7 @@ export function SearchBox() {
     const term = q.trim();
     if (onShop || term.length < MIN_CHARS) {
       setResults([]);
+      setSuggestions({ categories: [], brands: [] });
       setTotal(0);
       setLoading(false);
       return;
@@ -70,6 +72,7 @@ export function SearchBox() {
     const ctrl = new AbortController();
     setLoading(true);
     const timer = setTimeout(() => {
+      fetchSuggestions(term, ctrl.signal).then(setSuggestions).catch(() => {});
       searchProducts(term, ctrl.signal)
         .then((page) => {
           setResults(page.results.slice(0, MAX_SUGGESTIONS));
@@ -186,6 +189,28 @@ export function SearchBox() {
 
       {showDropdown && (
         <div className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl animate-fade-in">
+          {(suggestions.categories.length > 0 || suggestions.brands.length > 0) && (
+            <div className="flex flex-wrap gap-1.5 border-b border-slate-100 px-3 py-2.5">
+              {suggestions.categories.map((c) => (
+                <Link
+                  key={`c-${c.slug}`}
+                  href={`/shop?category=${c.slug}`}
+                  className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100"
+                >
+                  {c.name}
+                </Link>
+              ))}
+              {suggestions.brands.map((b) => (
+                <Link
+                  key={`b-${b.slug}`}
+                  href={`/shop?brand=${b.slug}`}
+                  className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {b.name}
+                </Link>
+              ))}
+            </div>
+          )}
           {loading && results.length === 0 ? (
             <p className="flex items-center gap-2 px-4 py-3 text-sm text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Searching…

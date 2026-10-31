@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",  # trigram similarity for typo-tolerant search
     # third party
     "rest_framework",
     "rest_framework_simplejwt",
