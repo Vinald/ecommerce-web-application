@@ -13,3 +13,4 @@ stripe>=8.0
 google-auth>=2.29
 gunicorn>=21.2
 python-dotenv>=1.0
+whitenoise>=6.7

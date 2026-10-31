@@ -4,12 +4,24 @@ from .base import *  # noqa
 
 DEBUG = False
 
-SECURE_SSL_REDIRECT = True
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
+if SECRET_KEY in ("insecure-dev-key-change-me", "change-me", ""):  # noqa: F405
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in .env.prod to a long random value (see .env.prod.example).")
+
+# Behind Traefik/nginx, TLS ends at the proxy; trust its X-Forwarded-Proto so
+# Django knows the original request was HTTPS (otherwise SSL redirect loops).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# DJANGO_HTTPS=false only for running the production build over plain HTTP
+# locally (docker-compose.local-prod.yml). Never turn it off on a real server.
+HTTPS = os.environ.get("DJANGO_HTTPS", "true").lower() == "true"
+SECURE_SSL_REDIRECT = HTTPS
+SESSION_COOKIE_SECURE = HTTPS
+CSRF_COOKIE_SECURE = HTTPS
+SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30 if HTTPS else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = HTTPS
+SECURE_HSTS_PRELOAD = HTTPS
 
 # Enable read-replica routing automatically when POSTGRES_REPLICA_HOST is set (see base.py)
 

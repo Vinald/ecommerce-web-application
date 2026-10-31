@@ -21,11 +21,8 @@ def price_and_reserve_items(items_data):
     priced_items = []
     for item in items_data:
         # Lock the row so two concurrent orders can't both oversell the
-        # last unit of stock. This is the actual enforcement point:
-        # apps.inventory.tasks.decrement_stock currently fails (bad
-        # warehouse FK) and its transaction rolls back, so it has no
-        # effect on stock_quantity today. If that task is fixed later,
-        # this decrement will need to move there to avoid double-counting.
+        # last unit of stock. This is the one place stock is deducted;
+        # apps.inventory.tasks.decrement_stock only records the audit trail.
         variant = ProductVariant.objects.select_for_update().get(pk=item["variant"].pk)
         quantity = item["quantity"]
         if not variant.product.is_active:
