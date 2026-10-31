@@ -1,3 +1,5 @@
+import type { Paginated, Product } from "./types";
+
 // Runs in the browser, so it needs a browser-reachable URL, not the
 // container-internal one Server Components use (see lib/api.ts).
 const API_URL = process.env.NEXT_PUBLIC_BROWSER_API_URL ?? "http://localhost:8000/api/v1";
@@ -102,5 +104,12 @@ export async function clientFetch<T>(path: string, init?: RequestInit): Promise<
   }
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
   if (res.status === 204) return undefined as T;
+  return res.json();
+}
+
+/** Live search for the header search box; `signal` lets typing cancel stale requests. */
+export async function searchProducts(query: string, signal?: AbortSignal): Promise<Paginated<Product>> {
+  const res = await fetch(`${API_URL}/catalog/products/?search=${encodeURIComponent(query)}`, { signal });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();
 }

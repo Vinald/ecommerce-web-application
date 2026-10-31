@@ -57,6 +57,7 @@ export function ProductImage({
   sizes = "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw",
   priority,
   fit = "contain",
+  unoptimized,
 }: {
   categorySlug?: string | null;
   imageUrl?: string | null;
@@ -66,11 +67,17 @@ export function ProductImage({
   priority?: boolean;
   /** "cover" fills the frame (listing cards); "contain" shows the whole product. */
   fit?: "cover" | "contain";
+  /**
+   * Load straight from the media host, skipping Next's optimizer. Needed for
+   * URLs fetched in the browser (browser-facing host), which the optimizer
+   * running server-side may not be able to reach, e.g. inside Docker.
+   */
+  unoptimized?: boolean;
 }) {
   if (imageUrl) {
     return (
       <div className={`relative overflow-hidden bg-white ${className ?? ""}`}>
-        <Image src={imageUrl} alt={alt ?? ""} fill sizes={sizes} priority={priority} className={fit === "cover" ? "object-cover" : "object-contain p-3"} />
+        <Image src={imageUrl} alt={alt ?? ""} fill sizes={sizes} priority={priority} unoptimized={unoptimized} className={fit === "cover" ? "object-cover" : "object-contain p-3"} />
       </div>
     );
   }
