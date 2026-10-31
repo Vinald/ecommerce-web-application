@@ -14,54 +14,47 @@ Branching: trunk-based is simplest here: `main` always deployable, short-lived f
 
 ---
 
-## 2. What's in this scaffold
+## 2. What's in the codebase
 
 ```
-ecommerce-platform/
-├── backend/
-│   ├── config/
-│   │   ├── settings/base.py    # shared settings, env-var driven
-│   │   ├── settings/dev.py     # DEBUG=True, permissive CORS
-│   │   ├── settings/prod.py    # HSTS, secure cookies, SSL redirect
-│   │   ├── celery.py           # Celery app bound to Django settings
-│   │   ├── urls.py             # root URL router
-│   │   └── wsgi.py / asgi.py
-│   ├── apps/
-│   │   ├── core/        # shared abstract models (TimeStampedModel)
-│   │   ├── users/       # custom User, addresses, JWT auth endpoints
-│   │   ├── catalog/     # Category, Product, ProductVariant, images
-│   │   ├── orders/      # Order, OrderItem, async confirmation email task
-│   │   ├── payments/    # Stripe PaymentIntent + webhook handling
-│   │   └── inventory/   # StockMovement audit trail, async stock decrement
-│   ├── requirements/{base,dev,prod}.txt
-│   ├── Dockerfile
-│   └── entrypoint.sh    # waits for db, runs migrate + collectstatic, then execs CMD
-├── frontend/
-│   ├── src/app/         # Next.js App Router (SSR/ISR pages)
-│   ├── src/lib/api.ts   # typed fetch wrapper, ISR revalidate built in
-│   └── Dockerfile       # multi-stage, outputs Next's "standalone" build
-├── infra/
-│   └── nginx/           # only needed if you're self-hosting the reverse proxy
-├── .github/workflows/   # CI: lint + test on PR, build+push image on main
-├── docker-compose.yml       # local dev
-├── docker-compose.prod.yml  # reference for the self-managed VPS path (Option C)
-└── .env.example
+backend/
+├── config/            settings/{base,dev,prod,test}.py, urls.py, celery.py (beat schedule in base.py)
+├── apps/
+│   ├── core/          TimeStampedModel, rate limits, SMS (Africa's Talking), admin helpers
+│   ├── users/         email-login User, addresses, JWT + Google sign-in, email verification
+│   ├── catalog/       categories, brands, products, variants, images, reviews, wishlist, search, demo data
+│   ├── orders/        orders, items, timeline events, saved carts, POS, SMS and email tasks
+│   ├── delivery/      delivery zones and pickup stations
+│   ├── payments/      provider registry: Flutterwave (mobile money), Stripe (card), offline methods
+│   ├── promotions/    vouchers and flash sales
+│   ├── returns/       return requests, items, photos, refund flow
+│   ├── dashboard/     staff API: summary, order queue, reports, CSV
+│   ├── inventory/     stock movement audit trail, low-stock email
+│   └── marketing/     newsletter and contact form
+├── templates/admin/   branded Django admin
+└── entrypoint.sh      waits for the db, migrates, collects static, then runs the command
+frontend/src/
+├── app/               App Router pages (shop, product, checkout, orders, account, dashboard, pos, ...)
+├── components/        UI by area (product, shop, checkout, orders, returns, promotions, dashboard, layout)
+├── context/           auth, cart (synced to the server when signed in), wishlist, toasts
+└── lib/               API clients, types, formatting
+infra/nginx/           single-origin routing for the production-like and server stacks
+docker-compose.yml             dev stack with hot reload
+docker-compose.local-prod.yml  production-like stack on :8080 (make up)
+docker-compose.prod.yml        server deploy behind Traefik with Let's Encrypt
 ```
 
-Why apps are split this way: `catalog`, `orders`, `payments`, `inventory` are separate Django apps with their own models/serializers/views/urls, each importable independently. This is the "modular monolith" from the architecture discussion: one deployable unit today, but each app's boundary is already where you'd cut a microservice out later (e.g. `payments` is the most likely first candidate if you ever need PCI-scope isolation).
+Why apps are split this way: each feature area is its own Django app with its own models, serializers, views and URLs. This is a modular monolith: one deployable unit today, but each app's boundary is where you'd cut a service out later (`payments` is the most likely first candidate if you ever need PCI-scope isolation).
 
-Note: migrations aren't pre-generated; run `makemigrations` after your first model tweak, since the exact fields will evolve with your product.
+Feature history is in [CHANGELOG.md](CHANGELOG.md); day-to-day use is in the [owner's guide](docs/owner-guide.md).
 
 ---
 
 ## 3. Local development
 
-```bash
-cp .env.example .env
-docker compose up --build
-```
+The everyday local setup is the production-like stack: `make up`, then http://localhost:8080 (see the README). For working on the code with hot reload, `docker compose up --build` starts Postgres, Redis, the Django API, a Celery worker (with beat) and Next.js on ports 8000 and 3000.
 
-This starts Postgres, Redis, the Django API (auto-reload), a Celery worker, and Next.js (auto-reload), all wired together, matching prod topology minus the load balancer/CDN.
+Run backend tests with `pytest` inside the backend container (`pytest.ini` forces the test settings) and frontend checks with `npx tsc --noEmit && npx eslint src`. CI runs both on every pull request.
 
 ---
 
