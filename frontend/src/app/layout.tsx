@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { BUSINESS_NAME } from "@/lib/constants";
+import { BUSINESS_NAME, SITE_URL } from "@/lib/constants";
 import { getCategories } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { Providers } from "./providers";
@@ -13,7 +13,9 @@ import { Providers } from "./providers";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: BUSINESS_NAME,
+  openGraph: { siteName: BUSINESS_NAME, type: "website", locale: "en_UG" },
   description: "Shop phones, electronics, fashion, home essentials and more online, delivered across Uganda",
 };
 

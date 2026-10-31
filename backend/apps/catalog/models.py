@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -54,7 +55,12 @@ class Product(TimeStampedModel):
     is_demo = models.BooleanField(default=False, db_index=True, editable=False)
 
     class Meta:
-        indexes = [models.Index(fields=["slug"]), models.Index(fields=["is_active"])]
+        indexes = [
+            models.Index(fields=["slug"]),
+            models.Index(fields=["is_active"]),
+            # Trigram index for typo-tolerant name search (see filters.ProductSearchFilter).
+            GinIndex(fields=["name"], name="product_name_trgm", opclasses=["gin_trgm_ops"]),
+        ]
 
     def __str__(self):
         return self.name

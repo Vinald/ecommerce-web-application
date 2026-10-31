@@ -1,4 +1,5 @@
-from django.db.models import Count, Sum
+from django.contrib.postgres.search import TrigramSimilarity, TrigramWordSimilarity
+from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
@@ -7,10 +8,11 @@ from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .filters import ProductFilter
+from .filters import ProductFilter, ProductSearchFilter
 from apps.core.throttling import FormRateThrottle
 
 from .models import Brand, Category, Product, Review, WishlistItem
@@ -50,9 +52,8 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     )
     serializer_class = ProductSerializer
     lookup_field = "slug"
-    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filter_backends = [DjangoFilterBackend, ProductSearchFilter, OrderingFilter]
     filterset_class = ProductFilter
-    search_fields = ["name", "description", "variants__sku"]
     ordering_fields = ["created_at", "price", "rating_avg", "rating_score"]
 
     def get_throttles(self):
@@ -162,3 +163,33 @@ class WishlistViewSet(viewsets.ViewSet):
     def destroy(self, request, pk=None):
         WishlistItem.objects.filter(user=request.user, product_id=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SearchSuggestionsView(APIView):
+    """GET catalog/suggest/?q= : a few matching categories and brands for the search box (typo tolerant)."""
+
+    permission_classes = [permissions.AllowAny]
+    limit = 4
+
+    def get(self, request):
+        term = request.query_params.get("q", "").strip()[:100]
+        if len(term) < 2:
+            return Response({"categories": [], "brands": []})
+
+        def best(model):
+            # Filter with word similarity (forgiving), rank by whole-name similarity
+            # (so "samsng" puts Samsung ahead of Samsonite).
+            return (
+                model.objects.annotate(
+                    word=TrigramWordSimilarity(term, "name"), relevance=TrigramSimilarity("name", term)
+                )
+                .filter(Q(name__icontains=term) | Q(word__gte=0.35))
+                .order_by("-relevance", "name")[: self.limit]
+            )
+
+        return Response(
+            {
+                "categories": [{"name": c.name, "slug": c.slug} for c in best(Category)],
+                "brands": [{"name": b.name, "slug": b.slug} for b in best(Brand)],
+            }
+        )

@@ -177,3 +177,14 @@ export function fetchPaymentStatus(orderId: string) {
     `/payments/orders/${orderId}/status/`
   );
 }
+
+export type SearchSuggestions = {
+  categories: { name: string; slug: string }[];
+  brands: { name: string; slug: string }[];
+};
+
+export async function fetchSuggestions(query: string, signal?: AbortSignal): Promise<SearchSuggestions> {
+  const res = await fetch(`${API_URL}/catalog/suggest/?q=${encodeURIComponent(query)}`, { signal });
+  if (!res.ok) return { categories: [], brands: [] };
+  return res.json();
+}
