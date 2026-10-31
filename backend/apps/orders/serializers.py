@@ -6,6 +6,8 @@ from apps.delivery.models import DeliveryZone, PickupStation
 from apps.delivery.serializers import DeliveryZoneSerializer, PickupStationSerializer
 
 from .models import Order, OrderEvent, OrderItem
+from apps.promotions.services import check_voucher, redeem
+
 from .services import EVENT_PLACED, delivery_fee_for, price_and_reserve_items, record_event
 
 
@@ -48,23 +50,30 @@ class OrderSerializer(serializers.ModelSerializer):
     pickup_station_detail = PickupStationSerializer(source="pickup_station", read_only=True)
     shipping_address = serializers.JSONField(required=False)
     payment = serializers.SerializerMethodField()
+    voucher_code = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=32)
+    voucher = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = [
             "id", "status", "payment_status", "delivery_method", "delivery_zone", "pickup_station",
             "delivery_zone_detail", "pickup_station_detail", "contact_phone", "shipping_address",
-            "subtotal_cents", "delivery_fee_cents", "total_cents", "currency", "items", "events", "payment", "created_at",
+            "subtotal_cents", "delivery_fee_cents", "discount_cents", "total_cents", "currency", "items", "events",
+            "payment", "voucher_code", "voucher", "created_at",
         ]
         read_only_fields = [
-            "id", "status", "payment_status", "subtotal_cents", "delivery_fee_cents", "total_cents", "currency",
-            "created_at",
+            "id", "status", "payment_status", "subtotal_cents", "delivery_fee_cents", "discount_cents", "total_cents",
+            "currency", "created_at",
         ]
 
     def validate_items(self, items):
         if not items:
             raise serializers.ValidationError("Order must contain at least one item.")
         return items
+
+    def get_voucher(self, order):
+        redemption = getattr(order, "voucher_redemption", None)
+        return {"code": redemption.voucher.code, "amount": redemption.amount} if redemption else None
 
     def get_payment(self, order):
         from apps.payments.models import Payment
@@ -108,11 +117,17 @@ class OrderSerializer(serializers.ModelSerializer):
         items_data = validated_data.pop("items")
         method = validated_data.get("delivery_method", Order.DeliveryMethod.DELIVERY)
 
+        code = validated_data.pop("voucher_code", "").strip()
+
         with transaction.atomic():
             subtotal, currency, priced_items = price_and_reserve_items(items_data)
             fee = delivery_fee_for(
                 subtotal, method, validated_data.get("delivery_zone"), validated_data.get("pickup_station")
             )
+            voucher, discount = (None, 0)
+            if code:
+                # Locked so two orders can't both take a voucher's last use.
+                voucher, discount = check_voucher(code, validated_data["user"], subtotal, lock=True)
             order = Order.objects.create(
                 user=validated_data["user"],
                 delivery_method=method,
@@ -122,13 +137,16 @@ class OrderSerializer(serializers.ModelSerializer):
                 shipping_address=validated_data.get("shipping_address", {}),
                 subtotal_cents=subtotal,
                 delivery_fee_cents=fee,
-                total_cents=subtotal + fee,
+                discount_cents=discount,
+                total_cents=subtotal + fee - discount,
                 currency=currency,
             )
             OrderItem.objects.bulk_create(
                 OrderItem(order=order, variant=variant, quantity=quantity, unit_price=unit_price)
                 for variant, quantity, unit_price in priced_items
             )
+            if voucher:
+                redeem(voucher, order, discount)
             record_event(order, EVENT_PLACED, by=validated_data["user"])
         return order
 

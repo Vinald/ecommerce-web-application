@@ -89,6 +89,9 @@ def transition_order(order, new_status, *, by=None, note=""):
 
     with transaction.atomic():
         if new_status == Order.Status.CANCELLED:
+            from apps.promotions.services import release
+
+            release(order)  # give any voucher use back
             for item in order.items.select_related("variant"):
                 variant = ProductVariant.objects.select_for_update().get(pk=item.variant_id)
                 variant.stock_quantity += item.quantity
