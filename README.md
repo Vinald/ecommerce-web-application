@@ -8,30 +8,39 @@ See `PLAN.md` for the full architecture, scaling, and hosting plan.
 - Docker and Docker Compose
 - Node.js 20+ and Python 3.12 are only needed if you want to run frontend/backend tooling (lint, tests) outside containers
 
-### Quick start
+### Quick start (one command, production-like)
+
+The everyday local setup is the production-like stack: gunicorn, the built Next.js app and nginx, all on **http://localhost:8080**.
+
+```bash
+cp .env.prod.example .env.prod   # set DJANGO_SECRET_KEY and POSTGRES_PASSWORD (python3 -c "import secrets; print(secrets.token_urlsafe(50))")
+make up      # build and start (rerun after pulling new code)
+make admin   # create your admin login (asks for email and password)
+make seed    # optional: ~1,000 demo products, orders, reviews and flash sales
+```
+
+- Store: http://localhost:8080
+- Admin: http://localhost:8080/admin/ (sign in with your **email**)
+- Store dashboard: sign in on the store, then click **Dashboard** in the header
+
+`make help` lists everything else (`down`, `logs`, `password EMAIL=...`, `seed-clear`, `shell`). Settings live in `.env.prod`. Code changes need `make up` again, since the images are built from the source.
+
+### Developing with hot reload (optional)
+
+For working on the code, the dev stack reloads on every save. It has its own database, so create an admin there too. Stop one stack before starting the other to save memory.
 
 ```bash
 cp .env.example .env
 cp frontend/.env.example frontend/.env
 docker compose up --build
-```
-
-- Frontend: http://localhost:3000
-- API: http://localhost:8000/api/v1/
-- API docs (Swagger): http://localhost:8000/api/docs/
-- Admin: http://localhost:8000/admin/
-
-Create an admin login once the containers are up (prompts for email/username/password interactively):
-
-```bash
 docker compose exec backend python manage.py createsuperuser
 ```
 
-The Django admin login form asks for **email**, not username, since the custom `User` model uses email as the login field.
+Frontend http://localhost:3000, API http://localhost:8000/api/v1/ (docs at `/api/docs/`), admin http://localhost:8000/admin/.
 
 ### Demo data (optional)
 
-A fresh install starts with an **empty store**: add departments, brands, and products in the admin. To fill it with demo data instead:
+A fresh install starts with an **empty store**: add departments, brands, and products in the admin. On the production-like stack, `make seed` loads the demo data and `make seed-clear` removes it. The commands below are the dev-stack equivalents:
 
 ```bash
 # Optional: download ~60 extra demo photos (Wikimedia Commons, see manifest.json) for more variety
@@ -50,14 +59,7 @@ docker compose exec backend python manage.py seed_demo --clear          # remove
 
 ### Production build
 
-**Try it on your machine** (gunicorn, the optimised Next.js build, nginx in front; plain HTTP, no domain needed). It runs alongside the dev stack with its own database and ports:
-
-```bash
-cp .env.prod.example .env.prod   # then set DJANGO_SECRET_KEY and POSTGRES_PASSWORD (generate with: python3 -c "import secrets; print(secrets.token_urlsafe(50))")
-docker compose -f docker-compose.local-prod.yml up --build
-```
-
-Open http://localhost:8080 (site, `/api/`, and `/admin/` all on one origin). Create an admin with `docker compose -f docker-compose.local-prod.yml exec backend python manage.py createsuperuser`; for demo data add `--force` to `seed_demo` (production settings have `DEBUG` off).
+**On your machine:** see Quick start above (`make up`). It is the same build a server runs, with plain HTTP and no domain.
 
 **Deploy to a server** (a VPS with Docker, ports 80/443 open, and your domain's DNS pointing at it): set `DOMAIN`, `ACME_EMAIL`, `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `FRONTEND_URL`, and `MEDIA_URL` in `.env.prod`, then:
 
