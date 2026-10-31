@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {
-  title: `Privacy Policy — ${BUSINESS_SHORT_NAME}`,
+  title: `Privacy Policy | ${BUSINESS_SHORT_NAME}`,
 };
 
 export default function PrivacyPage() {
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">4. Cookies &amp; Local Storage</h2>
           <p>
-            We use browser local storage — not tracking cookies — to keep you signed in and to remember your
+            We use browser local storage (not tracking cookies) to keep you signed in and to remember your
             cart contents. You can clear this at any time by clearing your browser&apos;s site data, though doing
             so will sign you out and empty your cart.
           </p>

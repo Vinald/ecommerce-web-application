@@ -1,9 +1,9 @@
 # Reference compose file for a self-managed VPS deployment (Option C in PLAN.md).
 # Uses prebuilt images from your registry + Traefik for automatic HTTPS.
-# For AWS ECS/EKS, this file is NOT used directly — see PLAN.md's task-definition notes instead.
+# For AWS ECS/EKS, this file is NOT used directly; see PLAN.md's task-definition notes instead.
 #
 # Resource limits below are sized for a single mid-tier VPS (~4-8GB RAM) so one
-# runaway container can't starve Postgres/Redis — tune to your actual box.
+# runaway container can't starve Postgres/Redis. Tune to your actual box.
 version: "3.9"
 
 services:
@@ -100,7 +100,7 @@ services:
     depends_on: [backend]
     restart: unless-stopped
     healthcheck:
-      # No curl in the node:20-slim runtime image — use Node's built-in http client instead.
+      # No curl in the node:20-slim runtime image, so use Node's built-in http client instead.
       test:
         [
           "CMD",

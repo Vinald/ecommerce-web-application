@@ -3,7 +3,7 @@ import { TrustBadges } from "@/components/product/TrustBadges";
 import { BUSINESS_NAME, BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {
-  title: `About Us — ${BUSINESS_SHORT_NAME}`,
+  title: `About Us | ${BUSINESS_SHORT_NAME}`,
 };
 
 export default function AboutPage() {

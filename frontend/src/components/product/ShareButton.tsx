@@ -16,7 +16,7 @@ export function ShareButton() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // user dismissed the share sheet, or clipboard access was denied — no-op
+      // user dismissed the share sheet, or clipboard access was denied: no-op
     }
   }
 

@@ -40,7 +40,7 @@ LOGGING = {
     },
 }
 
-# Error tracking — no-op unless SENTRY_DSN is set, matching the pattern used
+# Error tracking: no-op unless SENTRY_DSN is set, matching the pattern used
 # elsewhere in this codebase for optional integrations (Stripe, Google, WhatsApp).
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
 if SENTRY_DSN:

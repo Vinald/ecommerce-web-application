@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
       await requestPasswordReset(email);
     } finally {
       // Always show the same confirmation, whether or not the email matched
-      // an account — the backend responds identically either way.
+      // an account; the backend responds identically either way.
       setSubmitted(true);
       setSubmitting(false);
     }

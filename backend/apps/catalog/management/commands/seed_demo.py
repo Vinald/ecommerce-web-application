@@ -80,7 +80,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         with transaction.atomic():
-            # Demo data only — clear anything from a previous seed/testing pass
+            # Demo data only: clear anything from a previous seed/testing pass
             # so reruns don't leave stale products/categories behind.
             Order.objects.all().delete()
             # Remove image files too, or every rerun leaves orphans in MEDIA_ROOT.

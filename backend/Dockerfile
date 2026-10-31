@@ -1,4 +1,4 @@
-# Build tools (gcc, libpq-dev) only exist in this stage — psycopg2-binary
+# Build tools (gcc, libpq-dev) only exist in this stage; psycopg2-binary
 # ships precompiled wheels, but a couple of transitive deps still need a
 # compiler available at install time. None of that ships in the final image.
 FROM python:3.12-slim AS builder

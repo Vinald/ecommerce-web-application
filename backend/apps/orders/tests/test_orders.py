@@ -9,7 +9,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def _no_op_order_side_effects(monkeypatch):
-    """Order creation fires Celery tasks (email, inventory sync) — keep tests hermetic."""
+    """Order creation fires Celery tasks (email, inventory sync); keep tests hermetic."""
     monkeypatch.setattr(orders_views.send_order_confirmation_email, "delay", lambda *a, **k: None)
     monkeypatch.setattr(orders_views.send_admin_new_order_notification, "delay", lambda *a, **k: None)
     monkeypatch.setattr(orders_views.sync_inventory_after_order, "delay", lambda *a, **k: None)

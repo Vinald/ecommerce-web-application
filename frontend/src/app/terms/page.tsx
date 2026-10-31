@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {
-  title: `Terms of Service — ${BUSINESS_SHORT_NAME}`,
+  title: `Terms of Service | ${BUSINESS_SHORT_NAME}`,
 };
 
 export default function TermsPage() {
@@ -51,7 +51,7 @@ export default function TermsPage() {
             All prices are listed in Ugandan Shillings (UGX) and are subject to change without notice. We make
             reasonable efforts to describe products accurately, but specifications are often supplied by
             manufacturers and may change. You are responsible for confirming that a product suits your intended
-            use — for example its size, compatibility with other devices, or ingredients — before purchase; we are
+            use (for example its size, compatibility with other devices, or ingredients) before purchase; we are
             not liable for incompatibility between products.
           </p>
         </section>
@@ -78,8 +78,8 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">7. Returns &amp; Warranty</h2>
           <p>
-            Unopened, unused items may be returned within 7 days of delivery. Because some products — such as
-            electronics, cosmetics, and food items — can be damaged by improper use or are hygiene-sensitive, opened or used items are only eligible
+            Unopened, unused items may be returned within 7 days of delivery. Because some products, such as
+            electronics, cosmetics, and food items, can be damaged by improper use or are hygiene-sensitive, opened or used items are only eligible
             for return or replacement if they are dead-on-arrival or defective, and are reported within 7 days of
             delivery. Where a product carries a manufacturer warranty, we will assist in facilitating that
             warranty claim.
@@ -97,7 +97,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">9. Intellectual Property</h2>
           <p>
-            All content on this site — including text, graphics, logos, and product descriptions — is owned by
+            All content on this site, including text, graphics, logos, and product descriptions, is owned by
             or licensed to us and may not be reproduced without permission.
           </p>
         </section>

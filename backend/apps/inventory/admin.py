@@ -11,7 +11,7 @@ class WarehouseAdmin(admin.ModelAdmin):
 
 @admin.register(StockMovement)
 class StockMovementAdmin(admin.ModelAdmin):
-    """Read-only audit trail — stock changes should go through ProductVariant.stock_quantity,
+    """Read-only audit trail: stock changes should go through ProductVariant.stock_quantity,
     not be entered here directly."""
 
     list_display = ["variant", "warehouse", "quantity_delta", "reason", "reference", "created_at"]

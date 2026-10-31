@@ -9,7 +9,7 @@ def send_order_confirmation_email(order_id: str) -> None:
     from .models import Order
 
     order = Order.objects.select_related("user").prefetch_related("items").get(id=order_id)
-    # Prices are stored as whole units — UGX is a zero-decimal currency
+    # Prices are stored as whole units: UGX is a zero-decimal currency
     # (matches frontend/src/lib/format.ts), so no /100 division here.
     item_lines = "\n".join(
         f"  - Qty {item.quantity} x {item.unit_price:,} {order.currency}"
@@ -30,7 +30,7 @@ def send_order_confirmation_email(order_id: str) -> None:
 
 @shared_task
 def send_receipt_email(order_id: str, email: str) -> None:
-    """Emails a receipt to an address given at the till — not necessarily
+    """Emails a receipt to an address given at the till, not necessarily
     order.user's email, since POS walk-in sales are billed to a placeholder
     account with no real inbox."""
     from .models import Order
@@ -41,7 +41,7 @@ def send_receipt_email(order_id: str, email: str) -> None:
         for item in order.items.all()
     )
     send_mail(
-        subject=f"{settings.BUSINESS_NAME} — Receipt #{str(order.id)[:8]}",
+        subject=f"{settings.BUSINESS_NAME} | Receipt #{str(order.id)[:8]}",
         message=(
             f"{settings.BUSINESS_NAME}\n\n"
             f"Here's your receipt.\n\n"

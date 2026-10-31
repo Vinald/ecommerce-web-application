@@ -55,7 +55,7 @@ class ProductImage(TimeStampedModel):
 
 
 class ProductVariant(TimeStampedModel):
-    """Size/color/etc. combination — this is what actually gets added to a cart."""
+    """Size/color/etc. combination. This is what actually gets added to a cart."""
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
     sku = models.CharField(max_length=64, unique=True)
