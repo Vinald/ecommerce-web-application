@@ -23,6 +23,7 @@ x-backend: &backend
     MEDIA_URL: http://localhost:8080/media/
     POSTGRES_HOST: db
     REDIS_URL: redis://redis:6379/0
+    DRF_NUM_PROXIES: "1" # nginx
   volumes:
     - media:/app/mediastorage
   depends_on:

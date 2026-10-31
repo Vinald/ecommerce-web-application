@@ -124,7 +124,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 24,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "forms": "10/hour"},
+    # How many reverse proxies sit in front of Django; throttles only trust that
+    # many X-Forwarded-For hops, so clients can't fake their IP to dodge limits.
+    # 0 = dev (direct), 1 = nginx (local-prod), 2 = Traefik + nginx (prod).
+    "NUM_PROXIES": int(os.environ.get("DRF_NUM_PROXIES", "0")),
 }
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
