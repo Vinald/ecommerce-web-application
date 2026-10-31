@@ -141,10 +141,9 @@ class OrderSerializer(serializers.ModelSerializer):
                 total_cents=subtotal + fee - discount,
                 currency=currency,
             )
-            OrderItem.objects.bulk_create(
-                OrderItem(order=order, variant=variant, quantity=quantity, unit_price=unit_price)
-                for variant, quantity, unit_price in priced_items
-            )
+            for item in priced_items:
+                item.order = order
+            OrderItem.objects.bulk_create(priced_items)
             if voucher:
                 redeem(voucher, order, discount)
             record_event(order, EVENT_PLACED, by=validated_data["user"])

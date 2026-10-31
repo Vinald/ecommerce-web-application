@@ -15,6 +15,7 @@ from django.utils.text import slugify
 from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant, Review
 from apps.delivery.models import DeliveryZone, PickupStation
 from apps.orders.models import Order, OrderItem
+from apps.promotions.models import FlashSale
 
 from . import generator
 from .curated import CURATED_PRODUCTS, DEMO_SALES, DEPARTMENTS, SUBCATEGORIES
@@ -83,6 +84,7 @@ class SeedResult:
     images: int = 0
     orders: int = 0
     reviews: int = 0
+    flash_sales: int = 0
 
 
 def _delete_legacy_file(field_file):
@@ -242,7 +244,34 @@ def seed(extra_products=0, images=True):
     result.products, result.variants, result.images = len(products), len(variants), len(product_images)
     result.reviews = _seed_reviews([p for p, _ in products])
     result.orders = _seed_orders({v.sku: v for v in variants}, generated_variants=[v for v in variants if v.sku.startswith("DMO-")])
+    result.flash_sales = _seed_flash_sales([p for p, _ in products])
     return result
+
+
+def _seed_flash_sales(products) -> int:
+    """A handful of live flash sales for the homepage rail, ending over the next week.
+
+    They're deleted with their demo products by `clear`. Re-seed (or add some in
+    the admin) once they've ended.
+    """
+    rng = random.Random(13)
+    candidates = [p for p in products if p.price >= 20000]
+    now = timezone.now()
+    sales = []
+    for i, product in enumerate(rng.sample(candidates, min(10, len(candidates)))):
+        quantity = rng.choice([20, 30, 50, 80, 100])
+        sales.append(
+            FlashSale(
+                product=product,
+                sale_price=int(round(product.price * rng.uniform(0.6, 0.85), -2)),
+                starts_at=now - timedelta(hours=1),
+                ends_at=now + timedelta(hours=[6, 12, 24, 48, 72, 120, 168][i % 7]),
+                quantity=quantity,
+                sold=int(quantity * rng.uniform(0.1, 0.85)),
+            )
+        )
+    FlashSale.objects.bulk_create(sales)
+    return len(sales)
 
 
 def _seed_orders(variants_by_sku, generated_variants):

@@ -4,6 +4,7 @@ import { formatPrice } from "@/lib/format";
 import { LOW_STOCK_THRESHOLD, discountPercent, priceRange, totalStock } from "@/lib/product";
 import { ProductImage } from "@/components/product/ProductImage";
 import { QuickAddButton } from "@/components/product/QuickAddButton";
+import { SoldBar } from "@/components/promotions/SoldBar";
 import { StarRating } from "@/components/reviews/StarRating";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import type { Product } from "@/lib/types";
@@ -95,6 +96,7 @@ export function ProductCard({
         </p>
 
         <div className="mt-auto space-y-2.5 pt-3">
+          {product.flash_sale && <SoldBar sale={product.flash_sale} />}
           <div className="flex flex-wrap gap-1">
             {stock === 0 ? (
               <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Out of stock</span>

@@ -43,6 +43,8 @@ export type Product = {
   price: number;
   compare_at_price: number | null;
   currency: string;
+  /** Live flash sale; `price` above is already the sale price while it runs. */
+  flash_sale: FlashSale | null;
   is_active: boolean;
   is_featured: boolean;
   category: Category;
@@ -172,3 +174,10 @@ export type User = {
   has_password: boolean;
   google_connected: boolean;
 };
+
+export interface FlashSale {
+  price: number;
+  ends_at: string;
+  quantity: number;
+  sold: number;
+}

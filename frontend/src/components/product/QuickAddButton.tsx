@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShoppingCart, SlidersHorizontal } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import type { Product } from "@/lib/types";
+import { variantPrice } from "@/lib/product";
 
 const base =
   "flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.98]";
@@ -46,7 +47,7 @@ export function QuickAddButton({ product, inStock }: { product: Product; inStock
       productName: product.name,
       image: product.images[0]?.image,
       categorySlug: product.category?.slug,
-      unitPriceCents: variant.price_override_cents ?? product.price,
+      unitPriceCents: variantPrice(product, variant),
       currency: product.currency,
       attributes: variant.attributes,
     });

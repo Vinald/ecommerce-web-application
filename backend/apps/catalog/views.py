@@ -17,6 +17,8 @@ from apps.core.throttling import FormRateThrottle
 
 from .models import Brand, Category, Product, Review, WishlistItem
 from .reviews import has_received
+from apps.promotions.selectors import live_flash_sales_prefetch
+
 from .serializers import BrandSerializer, CategorySerializer, ProductSerializer, ReviewSerializer
 
 
@@ -48,7 +50,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     queryset = Product.objects.filter(is_active=True).select_related("category", "brand").prefetch_related(
-        "images", "variants"
+        "images", "variants", live_flash_sales_prefetch()
     )
     serializer_class = ProductSerializer
     lookup_field = "slug"

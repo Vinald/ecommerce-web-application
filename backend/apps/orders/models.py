@@ -62,6 +62,10 @@ class OrderItem(models.Model):
     variant = models.ForeignKey(ProductVariant, on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField()
     unit_price = models.PositiveIntegerField()
+    # Set when the line was priced by a flash sale, so cancelling can give the units back.
+    flash_sale = models.ForeignKey(
+        "promotions.FlashSale", null=True, blank=True, on_delete=models.SET_NULL, related_name="order_items"
+    )
 
 
 class OrderEvent(models.Model):

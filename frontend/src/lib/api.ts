@@ -71,6 +71,10 @@ export function getLatestProducts() {
   return apiFetch<Paginated<Product>>("/catalog/products/?ordering=-created_at");
 }
 
+export function getFlashSales() {
+  return apiFetch<Paginated<Product>>("/promotions/flash-sales/");
+}
+
 export function getBestSellers() {
   return apiFetch<Product[]>("/catalog/products/best_sellers/");
 }

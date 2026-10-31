@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MessageCircle } from "lucide-react";
-import { getBestSellers, getBrands, getCategories, getLatestProducts, getProducts } from "@/lib/api";
+import { getBestSellers, getBrands, getCategories, getFlashSales, getLatestProducts, getProducts } from "@/lib/api";
 import { departments } from "@/lib/categories";
 import { discountPercent, priceRange } from "@/lib/product";
 import { ProductSection } from "@/components/product/ProductSection";
@@ -12,6 +12,7 @@ import { HeroBanner } from "@/components/marketing/HeroBanner";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
+import { FlashSaleSection } from "@/components/promotions/FlashSaleSection";
 import type { Product } from "@/lib/types";
 
 const RAIL_SIZE = 4;
@@ -26,12 +27,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ).toString();
   if (query) redirect(`/shop?${query}`);
 
-  const [{ results: categories }, { results: brands }, deals, latest, bestSellers] = await Promise.all([
+  const [{ results: categories }, { results: brands }, deals, latest, bestSellers, flashSales] = await Promise.all([
     getCategories(),
     getBrands(),
     getProducts({ onSale: true }).then((r) => r.results),
     getLatestProducts().then((r) => r.results.slice(0, RAIL_SIZE)),
     getBestSellers().then((r) => r.slice(0, RAIL_SIZE)),
+    getFlashSales().then((r) => r.results).catch(() => [] as Product[]),
   ]);
 
   const depts = departments(categories);
@@ -84,6 +86,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </section>
       )}
+
+      <FlashSaleSection products={flashSales} />
 
       <ProductSection
         title="Top deals"

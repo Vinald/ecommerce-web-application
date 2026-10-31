@@ -17,7 +17,7 @@ async function allProducts() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: MetadataRoute.Sitemap = ["", "/shop", "/about", "/contact", "/terms", "/privacy"].map((path) => ({
+  const pages: MetadataRoute.Sitemap = ["", "/shop", "/flash-sales", "/about", "/contact", "/terms", "/privacy"].map((path) => ({
     url: `${SITE_URL}${path}`,
     changeFrequency: path === "" || path === "/shop" ? "daily" : "monthly",
     priority: path === "" ? 1 : 0.5,
