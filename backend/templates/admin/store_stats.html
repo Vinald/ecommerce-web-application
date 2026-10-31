@@ -1,0 +1,24 @@
+<style>
+  .store-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 0 0 24px; }
+  .store-stat { display: block; padding: 14px 16px; border: 1px solid var(--hairline-color); border-radius: 10px;
+                background: var(--body-bg); text-decoration: none !important; transition: border-color .15s, box-shadow .15s; }
+  .store-stat:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(33, 71, 238, .12); }
+  .store-stat .label { color: var(--body-quiet-color); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .store-stat .value { color: var(--body-fg); font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .store-stat .hint { color: var(--body-quiet-color); font-size: 12px; margin-top: 2px; }
+  .store-stats-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .store-stats-head h2 { margin: 0; font-size: 16px; }
+</style>
+<div class="store-stats-head">
+  <h2>Today at a glance</h2>
+  <a href="{{ dashboard_url }}">Open the store dashboard &rarr;</a>
+</div>
+<div class="store-stats">
+  {% for s in stats %}
+    <a class="store-stat" href="{{ s.url }}">
+      <div class="label">{{ s.label }}</div>
+      <div class="value">{{ s.value }}</div>
+      {% if s.hint %}<div class="hint">{{ s.hint }}</div>{% endif %}
+    </a>
+  {% endfor %}
+</div>
