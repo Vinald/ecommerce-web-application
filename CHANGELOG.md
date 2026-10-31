@@ -2,8 +2,9 @@
 
 Versions follow the project convention: a new phase or major feature bumps the middle number (v0.5.0 to v0.6.0), smaller fixes bump the last one (v0.2.0 to v0.2.1). Each release is a tag on `main`.
 
-## Unreleased
+## v0.6.1: Email verification, one local setup, documentation
 
+- **Documentation** (#38): owner's guide, configuration reference, API overview and this changelog.
 - **Email verification** (#36): new accounts get a confirmation link (valid 3 days); Google sign-ins count as verified; signed-in customers with an unconfirmed email see a banner with a resend link. Checkout isn't blocked.
 - **One local setup** (#37): the production-like stack on http://localhost:8080 is the default, run with `make up` / `make admin` / `make seed`. Fixes `NEXT_PUBLIC_*` values (Google sign-in, contact details) not reaching the local build, and nginx returning 502 after a rebuild.
 
