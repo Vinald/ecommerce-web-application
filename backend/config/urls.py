@@ -30,6 +30,7 @@ v1_patterns = [
     path("delivery/", include("apps.delivery.urls")),
     path("promotions/", include("apps.promotions.urls")),
     path("newsletter/", include("apps.marketing.urls")),
+    path("dashboard/", include("apps.dashboard.urls")),
 ]
 
 urlpatterns = [

@@ -28,7 +28,10 @@ class OrderItemSerializer(serializers.ModelSerializer):
         image = images[0].image.url if images else None
         if image and request:
             image = request.build_absolute_uri(image)
-        return {"name": product.name, "slug": product.slug, "image": image, "attributes": item.variant.attributes}
+        return {
+            "name": product.name, "slug": product.slug, "image": image, "attributes": item.variant.attributes,
+            "sku": item.variant.sku,
+        }
 
 
 class OrderEventSerializer(serializers.ModelSerializer):
