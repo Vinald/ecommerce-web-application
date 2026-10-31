@@ -183,7 +183,7 @@ function PosSale() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Scan or type..."
-            className="w-full border rounded-lg px-3 py-2 mb-3 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full border rounded-lg px-3 py-2 mb-3 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             autoFocus
           />
           {searching && <p className="text-sm text-gray-500">Searching...</p>}
@@ -197,7 +197,7 @@ function PosSale() {
                       key={variant.id}
                       onClick={() => addVariant(product, variant)}
                       disabled={variant.stock_quantity === 0}
-                      className="w-full flex items-center justify-between text-sm border rounded-lg px-3 py-2 transition-colors hover:bg-gray-50 hover:border-indigo-300 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-between text-sm border rounded-lg px-3 py-2 transition-colors hover:bg-gray-50 hover:border-brand-300 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <span>
                         {variant.sku}
@@ -244,7 +244,7 @@ function PosSale() {
                     min={1}
                     value={item.quantity}
                     onChange={(e) => updateQuantity(item.variantId, Math.max(1, Number(e.target.value)))}
-                    className="w-16 border rounded-lg px-2 py-1 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-16 border rounded-lg px-2 py-1 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                   />
                   <button
                     onClick={() => removeItem(item.variantId)}
@@ -266,7 +266,7 @@ function PosSale() {
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
               placeholder="Leave blank for a walk-in sale"
-              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
 
@@ -279,8 +279,8 @@ function PosSale() {
                   onClick={() => setPaymentMethod(method)}
                   className={`px-4 py-2 rounded-lg border capitalize transition-all duration-150 active:scale-[0.98] ${
                     paymentMethod === method
-                      ? "bg-indigo-600 text-white border-indigo-600"
-                      : "hover:bg-gray-50 hover:border-indigo-300"
+                      ? "bg-brand-600 text-white border-brand-600"
+                      : "hover:bg-gray-50 hover:border-brand-300"
                   }`}
                 >
                   {method}
@@ -297,7 +297,7 @@ function PosSale() {
                 min={0}
                 value={cashReceived}
                 onChange={(e) => setCashReceived(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
               />
               {cashReceived && (
                 <p className={`text-sm mt-1 ${changeDueCents < 0 ? "text-red-600" : "text-gray-600"}`}>
@@ -314,7 +314,7 @@ function PosSale() {
           <button
             onClick={completeSale}
             disabled={saleItems.length === 0 || submitting || cashInsufficient}
-            className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+            className="w-full px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
           >
             {submitting ? "Completing sale..." : "Complete sale"}
           </button>
@@ -355,7 +355,7 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
   return (
     <main className="mx-auto max-w-sm px-4 py-10 animate-fade-in-up">
       <div className="border rounded-lg p-6 shadow-soft">
-        <p className="text-sm font-semibold text-indigo-600">{BUSINESS_NAME}</p>
+        <p className="text-sm font-semibold text-brand-600">{BUSINESS_NAME}</p>
         <h1 className="text-lg font-semibold mb-1">Sale complete</h1>
         <p className="text-sm text-gray-500 mb-4">Order #{order.id.slice(0, 8)}</p>
 
@@ -406,7 +406,7 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
                 setEmailStatus("idle");
               }}
               placeholder="customer@example.com"
-              className="flex-1 border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="flex-1 border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
             <button
               onClick={sendEmailReceipt}
@@ -430,7 +430,7 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Customer's WhatsApp number"
-              className="flex-1 border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="flex-1 border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
             <button
               onClick={sendWhatsAppReceipt}
@@ -455,7 +455,7 @@ function ReceiptView({ receipt, onNewSale }: { receipt: Receipt; onNewSale: () =
         </button>
         <button
           onClick={onNewSale}
-          className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+          className="flex-1 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
         >
           New sale
         </button>

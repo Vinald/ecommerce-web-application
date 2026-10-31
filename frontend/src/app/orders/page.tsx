@@ -11,7 +11,7 @@ import type { Order, Paginated } from "@/lib/types";
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-amber-100 text-amber-700",
   paid: "bg-green-100 text-green-700",
-  fulfilled: "bg-indigo-100 text-indigo-700",
+  fulfilled: "bg-brand-100 text-brand-700",
   cancelled: "bg-red-100 text-red-700",
   refunded: "bg-gray-100 text-gray-700",
 };
@@ -36,7 +36,7 @@ export default function OrdersPage() {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center animate-fade-in-up">
         <h1 className="text-2xl font-bold tracking-tight mb-4">No orders yet</h1>
-        <Link href="/" className="text-indigo-600 hover:text-indigo-700 underline transition-colors">
+        <Link href="/" className="text-brand-600 hover:text-brand-700 underline transition-colors">
           Start shopping
         </Link>
       </main>

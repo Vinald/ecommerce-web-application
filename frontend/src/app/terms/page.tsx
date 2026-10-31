@@ -19,7 +19,7 @@ export default function TermsPage() {
             (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;), an online electronics retailer operating in
             Uganda. By creating an
             account, browsing the site, or placing an order, you agree to be bound by these Terms and by our{" "}
-            <Link href="/privacy" className="underline hover:text-indigo-600 transition-colors">
+            <Link href="/privacy" className="underline hover:text-brand-600 transition-colors">
               Privacy Policy
             </Link>
             . If you do not agree, please do not use the site.

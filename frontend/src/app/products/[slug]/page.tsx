@@ -1,57 +1,99 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { MessageCircle } from "lucide-react";
 import { getProduct, getProducts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
+import { priceRange } from "@/lib/product";
 import { AddToCart } from "@/components/product/AddToCart";
-import { ProductImage } from "@/components/product/ProductImage";
+import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductSection } from "@/components/product/ProductSection";
+import { ProductTabs } from "@/components/product/ProductTabs";
 import { ShareButton } from "@/components/product/ShareButton";
 import { TrustBadges } from "@/components/product/TrustBadges";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+type Props = { params: Promise<{ slug: string }> };
+
+// Unknown slugs get a real 404 instead of the generic error screen.
+async function loadProduct(slug: string) {
+  try {
+    return await getProduct(slug);
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith("API error 404")) notFound();
+    throw err;
+  }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const product = await loadProduct(slug);
+  return { title: `${product.name} | ${BUSINESS_SHORT_NAME}`, description: product.description };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const { slug } = await params;
+  const product = await loadProduct(slug);
   const related = product.category
-    ? (await getProducts({ category: product.category.slug })).results
-        .filter((p) => p.slug !== product.slug)
-        .slice(0, 4)
+    ? (await getProducts({ category: product.category.slug })).results.filter((p) => p.slug !== product.slug).slice(0, 5)
     : [];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 animate-fade-in-up">
-      <div className="grid sm:grid-cols-2 gap-8">
-        <div className="rounded-lg overflow-hidden">
-          <ProductImage
-            categorySlug={product.category?.slug}
-            imageUrl={product.images[0]?.image}
-            alt={product.name}
-            className="w-full aspect-square"
-          />
-        </div>
+    <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 animate-fade-in-up sm:pb-10 sm:pt-8">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/shop" },
+          ...(product.category
+            ? [{ label: product.category.name, href: `/shop?category=${product.category.slug}` }]
+            : []),
+          { label: product.name },
+        ]}
+      />
+
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <ProductGallery product={product} />
+
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{product.name}</h1>
-          <p className="text-gray-600 mt-2 leading-relaxed">{product.description}</p>
-          <p className="text-2xl font-bold mt-4">{formatPrice(product.price, product.currency)}</p>
-          <AddToCart product={product} />
-          <div className="mt-4 flex items-center gap-4">
-            <ShareButton />
-            <WhatsAppLink
-              message={`Hi, I'd like to order: ${product.name} (${formatPrice(product.price, product.currency)})`}
-              className="inline-flex items-center gap-1.5 text-sm text-green-600 hover:text-green-700 transition-colors"
+          {product.brand && (
+            <Link
+              href={`/shop?brand=${product.brand.slug}`}
+              className="text-xs font-semibold uppercase tracking-wide text-brand-600 hover:text-brand-800"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                <path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8 1-.2.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.1 0-.3 0-.4 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2 1 2.4c.1.1 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z" />
-              </svg>
+              {product.brand.name}
+            </Link>
+          )}
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{product.name}</h1>
+          <p className="mt-3 leading-relaxed text-slate-600">{product.description}</p>
+
+          <AddToCart product={product} />
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-200 pt-5">
+            <WhatsAppLink
+              message={`Hi, I'd like to order: ${product.name} (from ${formatPrice(priceRange(product).min, product.currency)})`}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-green-600 transition-colors hover:text-green-700"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden />
               Order via WhatsApp
             </WhatsAppLink>
+            <ShareButton />
           </div>
+
+          <TrustBadges className="mt-6 !grid-cols-2" />
         </div>
       </div>
 
-      <TrustBadges />
+      <ProductTabs product={product} />
 
       {related.length > 0 && (
-        <div className="mt-10">
-          <ProductSection title="You may also like" products={related} />
+        <div className="mt-14">
+          <ProductSection
+            title="You may also like"
+            products={related}
+            viewAllHref={product.category ? `/shop?category=${product.category.slug}` : undefined}
+          />
         </div>
       )}
     </main>

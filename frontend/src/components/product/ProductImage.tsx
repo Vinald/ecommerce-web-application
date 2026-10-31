@@ -1,91 +1,45 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { Cable, CircuitBoard, Cpu, Package, Radar, type LucideIcon } from "lucide-react";
 
-const CATEGORY_STYLES: Record<string, { bg: string; icon: ReactNode }> = {
-  "development-boards": {
-    bg: "bg-indigo-500",
-    icon: (
-      <>
-        <rect x="6" y="6" width="12" height="12" rx="1.5" />
-        <circle cx="12" cy="12" r="2.5" />
-        <line x1="9" y1="2" x2="9" y2="6" />
-        <line x1="15" y1="2" x2="15" y2="6" />
-        <line x1="9" y1="18" x2="9" y2="22" />
-        <line x1="15" y1="18" x2="15" y2="22" />
-        <line x1="2" y1="9" x2="6" y2="9" />
-        <line x1="2" y1="15" x2="6" y2="15" />
-        <line x1="18" y1="9" x2="22" y2="9" />
-        <line x1="18" y1="15" x2="22" y2="15" />
-      </>
-    ),
-  },
-  "sensors-modules": {
-    bg: "bg-emerald-500",
-    icon: (
-      <>
-        <circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none" />
-        <path d="M8.5 12.5a5 5 0 0 1 7 0" />
-        <path d="M5.5 9.5a9 9 0 0 1 13 0" />
-      </>
-    ),
-  },
-  "communication-modules": {
-    bg: "bg-sky-500",
-    icon: (
-      <>
-        <rect x="4" y="14" width="3" height="6" rx="0.5" fill="currentColor" stroke="none" />
-        <rect x="10.5" y="10" width="3" height="10" rx="0.5" fill="currentColor" stroke="none" />
-        <rect x="17" y="5" width="3" height="15" rx="0.5" fill="currentColor" stroke="none" />
-      </>
-    ),
-  },
-  "components-tools": {
-    bg: "bg-orange-500",
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
-      </>
-    ),
-  },
+// Placeholder for products without an uploaded photo: a soft tinted panel
+// rather than a saturated block, so it sits quietly next to real photos.
+const CATEGORY_STYLES: Record<string, { bg: string; fg: string; Icon: LucideIcon }> = {
+  "development-boards": { bg: "from-brand-50 to-brand-100", fg: "text-brand-400", Icon: Cpu },
+  "sensors-modules": { bg: "from-emerald-50 to-emerald-100", fg: "text-emerald-400", Icon: Radar },
+  "communication-modules": { bg: "from-sky-50 to-sky-100", fg: "text-sky-400", Icon: CircuitBoard },
+  "components-tools": { bg: "from-amber-50 to-amber-100", fg: "text-amber-400", Icon: Cable },
 };
 
-const FALLBACK = { bg: "bg-gray-400", icon: <rect x="5" y="5" width="14" height="14" rx="1.5" /> };
+const FALLBACK = { bg: "from-slate-50 to-slate-100", fg: "text-slate-300", Icon: Package };
 
 export function ProductImage({
   categorySlug,
   imageUrl,
   alt,
   className,
+  sizes = "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw",
+  priority,
 }: {
   categorySlug?: string | null;
   imageUrl?: string | null;
   alt?: string;
   className?: string;
+  sizes?: string;
+  priority?: boolean;
 }) {
   if (imageUrl) {
     return (
-      <div className={`relative rounded-lg overflow-hidden ${className ?? ""}`}>
-        <Image src={imageUrl} alt={alt ?? ""} fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover" />
+      <div className={`relative overflow-hidden bg-white ${className ?? ""}`}>
+        <Image src={imageUrl} alt={alt ?? ""} fill sizes={sizes} priority={priority} className="object-contain p-3" />
       </div>
     );
   }
 
-  const style = CATEGORY_STYLES[categorySlug ?? ""] ?? FALLBACK;
+  const { bg, fg, Icon } = CATEGORY_STYLES[categorySlug ?? ""] ?? FALLBACK;
 
   return (
-    <div className={`flex items-center justify-center rounded-lg ${style.bg} ${className ?? ""}`}>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-1/2 h-1/2 text-white"
-      >
-        {style.icon}
-      </svg>
+    <div className={`flex items-center justify-center bg-gradient-to-br ${bg} ${className ?? ""}`}>
+      <Icon strokeWidth={1.25} className={`w-2/5 h-2/5 ${fg}`} aria-hidden />
     </div>
   );
 }

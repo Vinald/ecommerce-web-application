@@ -34,7 +34,7 @@ export function ContactForm() {
         placeholder="Your name"
         value={name}
         onChange={(e) => setName(e.target.value)}
-        className="w-full border rounded-lg px-3 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        className="w-full border rounded-lg px-3 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
       />
       <input
         type="email"
@@ -42,7 +42,7 @@ export function ContactForm() {
         placeholder="Your email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="w-full border rounded-lg px-3 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        className="w-full border rounded-lg px-3 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
       />
       <textarea
         required
@@ -50,12 +50,12 @@ export function ContactForm() {
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         rows={4}
-        className="w-full border rounded-lg px-3 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        className="w-full border rounded-lg px-3 py-2 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
       />
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+        className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
       >
         {status === "submitting" ? "Sending..." : "Send message"}
       </button>

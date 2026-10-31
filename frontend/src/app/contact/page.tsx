@@ -34,7 +34,7 @@ export default function ContactPage() {
 
           {CONTACT_EMAIL && (
             <div>
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-indigo-600 hover:underline font-medium transition-colors">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-600 hover:underline font-medium transition-colors">
                 {CONTACT_EMAIL}
               </a>
             </div>

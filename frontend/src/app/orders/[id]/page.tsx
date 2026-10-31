@@ -11,7 +11,7 @@ import type { Order } from "@/lib/types";
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-amber-100 text-amber-700",
   paid: "bg-green-100 text-green-700",
-  fulfilled: "bg-indigo-100 text-indigo-700",
+  fulfilled: "bg-brand-100 text-brand-700",
   cancelled: "bg-red-100 text-red-700",
   refunded: "bg-gray-100 text-gray-700",
 };

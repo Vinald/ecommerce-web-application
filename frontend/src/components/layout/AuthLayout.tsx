@@ -4,7 +4,7 @@ import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="min-h-screen flex">
-      <div className="hidden md:flex md:w-5/12 relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-500 items-center justify-center p-12">
+      <div className="hidden md:flex md:w-5/12 relative overflow-hidden bg-gradient-to-br from-brand-600 via-brand-600 to-sky-500 items-center justify-center p-12">
         <div className="absolute -top-16 -right-16 w-72 h-72 bg-white/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-24 -left-12 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
         <div className="relative z-10 text-white max-w-sm animate-fade-in-up">
@@ -29,7 +29,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <line x1="18" y1="15" x2="22" y2="15" />
           </svg>
           <p className="text-3xl font-bold tracking-tight mb-4">{BUSINESS_SHORT_NAME}</p>
-          <p className="text-indigo-100 leading-relaxed">
+          <p className="text-brand-100 leading-relaxed">
             Development boards, sensors, and embedded electronics — delivered anywhere in Uganda.
           </p>
         </div>
