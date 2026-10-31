@@ -89,4 +89,6 @@ export type User = {
   last_name: string;
   phone_number: string;
   is_staff: boolean;
+  has_password: boolean;
+  google_connected: boolean;
 };
