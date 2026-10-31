@@ -92,7 +92,11 @@ export default async function ShopPage({ searchParams }: Props) {
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block">
-          <div className="sticky top-36 rounded-xl border border-slate-200 bg-white p-4">{filters}</div>
+          {/* Stays in view while scrolling; if the filters are taller than the screen they scroll on their own,
+              so every option (price Apply, availability) is reachable without scrolling the whole page. */}
+          <div className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-4 [scrollbar-width:thin]">
+            {filters}
+          </div>
         </aside>
 
         <div className="min-w-0">
