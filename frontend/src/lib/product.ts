@@ -12,3 +12,10 @@ export function priceRange(product: Product) {
   if (prices.length === 0) return { min: product.price, max: product.price };
   return { min: Math.min(...prices), max: Math.max(...prices) };
 }
+
+/** Percentage off the base price, or null when the product isn't marked down. */
+export function discountPercent(product: Product) {
+  const compare = product.compare_at_price;
+  if (!compare || compare <= product.price) return null;
+  return Math.round(((compare - product.price) / compare) * 100);
+}

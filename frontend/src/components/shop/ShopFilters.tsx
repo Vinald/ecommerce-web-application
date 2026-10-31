@@ -1,12 +1,23 @@
 import Link from "next/link";
 import { shopHref, type ShopParams } from "@/lib/shop";
+import { childrenOf, departments } from "@/lib/categories";
 import type { Brand, Category } from "@/lib/types";
 
-function FilterLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+function FilterLink({
+  href,
+  active,
+  nested,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  nested?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
-      className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors ${
+      className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors ${nested ? "ml-6" : ""} ${
         active ? "bg-brand-50 font-medium text-brand-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
       }`}
     >
@@ -39,17 +50,34 @@ export function ShopFilters({
   categories: Category[];
   brands: Brand[];
 }) {
+  const active = categories.find((c) => c.slug === params.category);
+  // Expand the department that is selected, or that contains the selected sub-category.
+  const openDeptId = active ? (active.parent ?? active.id) : undefined;
+
   return (
     <div>
-      <Group title="Category">
+      <Group title="Department">
         <div className="space-y-0.5">
           <FilterLink href={shopHref(params, { category: undefined })} active={!params.category}>
             All categories
           </FilterLink>
-          {categories.map((c) => (
-            <FilterLink key={c.id} href={shopHref(params, { category: c.slug })} active={params.category === c.slug}>
-              {c.name}
-            </FilterLink>
+          {departments(categories).map((dept) => (
+            <div key={dept.id}>
+              <FilterLink href={shopHref(params, { category: dept.slug })} active={params.category === dept.slug}>
+                {dept.name}
+              </FilterLink>
+              {dept.id === openDeptId &&
+                childrenOf(categories, dept).map((sub) => (
+                  <FilterLink
+                    key={sub.id}
+                    nested
+                    href={shopHref(params, { category: sub.slug })}
+                    active={params.category === sub.slug}
+                  >
+                    {sub.name}
+                  </FilterLink>
+                ))}
+            </div>
           ))}
         </div>
       </Group>
@@ -107,8 +135,14 @@ export function ShopFilters({
         </form>
       </Group>
 
-      <Group title="Availability">
+      <Group title="Offers & availability">
         <div className="space-y-0.5">
+          <FilterLink
+            href={shopHref(params, { on_sale: params.on_sale ? undefined : "true" })}
+            active={!!params.on_sale}
+          >
+            On sale
+          </FilterLink>
           <FilterLink
             href={shopHref(params, { in_stock: params.in_stock ? undefined : "true" })}
             active={!!params.in_stock}

@@ -22,6 +22,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
+import { departments } from "@/lib/categories";
 import type { Category } from "@/lib/types";
 
 function Logo() {
@@ -44,6 +45,7 @@ export function Header({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
   const [q, setQ] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const depts = departments(categories);
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -63,7 +65,7 @@ export function Header({ categories }: { categories: Category[] }) {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search boards, sensors, modules..."
+        placeholder="Search products, brands and categories..."
         aria-label="Search products"
         className="min-w-0 flex-1 rounded-l-lg border border-r-0 border-slate-300 bg-white px-4 py-2.5 text-sm transition-shadow focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
       />
@@ -85,7 +87,7 @@ export function Header({ categories }: { categories: Category[] }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2">
           <div className="flex items-center gap-5">
             <span className="flex items-center gap-1.5">
-              <BadgeCheck className="h-3.5 w-3.5 text-accent-400" aria-hidden /> Genuine parts
+              <BadgeCheck className="h-3.5 w-3.5 text-accent-400" aria-hidden /> Genuine products
             </span>
             <span className="flex items-center gap-1.5">
               <Truck className="h-3.5 w-3.5 text-accent-400" aria-hidden /> Fast delivery across Uganda
@@ -188,24 +190,27 @@ export function Header({ categories }: { categories: Category[] }) {
 
       {/* Category bar */}
       <nav className="hidden border-t border-slate-100 lg:block" aria-label="Categories">
-        <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 text-sm">
+        <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto whitespace-nowrap px-4 text-sm">
           <Link
             href="/shop"
-            className="flex items-center gap-1.5 py-2.5 pr-4 font-semibold text-brand-700 hover:text-brand-900"
+            className="flex shrink-0 items-center gap-1.5 py-2.5 pr-3 font-semibold text-brand-700 hover:text-brand-900"
           >
             <Menu className="h-4 w-4" aria-hidden /> All products
           </Link>
-          {categories.map((c) => (
+          {depts.map((c) => (
             <Link
               key={c.id}
               href={`/shop?category=${c.slug}`}
-              className="rounded-md px-3 py-2.5 text-slate-600 transition-colors hover:text-brand-600"
+              className="shrink-0 rounded-md px-2.5 py-2.5 text-slate-600 transition-colors hover:text-brand-600"
             >
               {c.name}
             </Link>
           ))}
-          <Link href="/shop?sort=-created_at" className="ml-auto py-2.5 font-medium text-accent-600 hover:text-accent-700">
-            New arrivals
+          <Link
+            href="/shop?on_sale=true"
+            className="ml-auto shrink-0 py-2.5 pl-3 font-semibold text-accent-600 hover:text-accent-700"
+          >
+            Top deals
           </Link>
         </div>
       </nav>
@@ -231,7 +236,13 @@ export function Header({ categories }: { categories: Category[] }) {
               <Link href="/shop" className="block rounded-lg px-3 py-2.5 font-medium hover:bg-slate-50">
                 All products
               </Link>
-              {categories.map((c) => (
+              <Link
+                href="/shop?on_sale=true"
+                className="block rounded-lg px-3 py-2.5 font-medium text-accent-600 hover:bg-slate-50"
+              >
+                Top deals
+              </Link>
+              {depts.map((c) => (
                 <Link
                   key={c.id}
                   href={`/shop?category=${c.slug}`}

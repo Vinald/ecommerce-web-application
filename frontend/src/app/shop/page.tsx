@@ -4,6 +4,7 @@ import { SearchX, X } from "lucide-react";
 import { getBrands, getCategories, getProducts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { SHOP_PAGE_SIZE, shopHref, type ShopParams } from "@/lib/shop";
+import { parentOf } from "@/lib/categories";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { MobileFilters } from "@/components/shop/MobileFilters";
@@ -33,6 +34,7 @@ export default async function ShopPage({ searchParams }: Props) {
       sort: params.sort,
       featured: !!params.featured,
       inStock: !!params.in_stock,
+      onSale: !!params.on_sale,
       page,
     }),
     getCategories(),
@@ -40,13 +42,21 @@ export default async function ShopPage({ searchParams }: Props) {
   ]);
 
   const category = categories.find((c) => c.slug === params.category);
+  const department = category ? parentOf(categories, category) : undefined;
   const brand = brands.find((b) => b.slug === params.brand);
   const totalPages = Math.ceil(count / SHOP_PAGE_SIZE);
   const currency = products[0]?.currency ?? "UGX";
 
   const title = params.q
     ? `Results for “${params.q}”`
-    : category?.name ?? (brand ? `${brand.name} products` : params.featured ? "Featured products" : "All products");
+    : category?.name ??
+      (brand
+        ? `${brand.name} products`
+        : params.on_sale
+          ? "Top deals"
+          : params.featured
+            ? "Featured products"
+            : "All products");
 
   // Removable chips for every active filter.
   const chips: { label: string; href: string }[] = [
@@ -63,6 +73,7 @@ export default async function ShopPage({ searchParams }: Props) {
     },
     params.in_stock && { label: "In stock", href: shopHref(params, { in_stock: undefined }) },
     params.featured && { label: "Featured", href: shopHref(params, { featured: undefined }) },
+    params.on_sale && { label: "On sale", href: shopHref(params, { on_sale: undefined }) },
   ].filter((c): c is { label: string; href: string } => !!c);
 
   const filters = <ShopFilters params={params} categories={categories} brands={brands} />;
@@ -73,11 +84,12 @@ export default async function ShopPage({ searchParams }: Props) {
         items={[
           { label: "Home", href: "/" },
           { label: "Shop", href: category || brand || params.q ? "/shop" : undefined },
+          ...(department ? [{ label: department.name, href: shopHref({}, { category: department.slug }) }] : []),
           ...(category || brand || params.q ? [{ label: title }] : []),
         ]}
       />
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block">
           <div className="sticky top-36 rounded-xl border border-slate-200 bg-white p-4">{filters}</div>
         </aside>
@@ -127,7 +139,7 @@ export default async function ShopPage({ searchParams }: Props) {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {products.map((p, i) => (
                 <ProductCard key={p.id} product={p} priority={i < 4} />
               ))}

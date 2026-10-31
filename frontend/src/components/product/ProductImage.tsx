@@ -1,16 +1,53 @@
 import Image from "next/image";
-import { Cable, CircuitBoard, Cpu, Package, Radar, type LucideIcon } from "lucide-react";
+import {
+  Cable,
+  CircuitBoard,
+  CookingPot,
+  Cpu,
+  Dumbbell,
+  Laptop,
+  Radar,
+  Shirt,
+  ShoppingBag,
+  ShoppingBasket,
+  Smartphone,
+  Sparkles,
+  Tv,
+  type LucideIcon,
+} from "lucide-react";
 
-// Placeholder for products without an uploaded photo: a soft tinted panel
-// rather than a saturated block, so it sits quietly next to real photos.
-const CATEGORY_STYLES: Record<string, { bg: string; fg: string; Icon: LucideIcon }> = {
-  "development-boards": { bg: "from-brand-50 to-brand-100", fg: "text-brand-400", Icon: Cpu },
-  "sensors-modules": { bg: "from-emerald-50 to-emerald-100", fg: "text-emerald-400", Icon: Radar },
-  "communication-modules": { bg: "from-sky-50 to-sky-100", fg: "text-sky-400", Icon: CircuitBoard },
-  "components-tools": { bg: "from-amber-50 to-amber-100", fg: "text-amber-400", Icon: Cable },
+// Icons for known category slugs; anything else gets a generic shopping bag.
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  "phones-tablets": Smartphone,
+  computing: Laptop,
+  electronics: Tv,
+  fashion: Shirt,
+  "home-kitchen": CookingPot,
+  "health-beauty": Sparkles,
+  supermarket: ShoppingBasket,
+  "sports-fitness": Dumbbell,
+  "development-boards": Cpu,
+  "sensors-modules": Radar,
+  "communication-modules": CircuitBoard,
+  "components-tools": Cable,
 };
 
-const FALLBACK = { bg: "from-slate-50 to-slate-100", fg: "text-slate-300", Icon: Package };
+// Soft tints so placeholders sit quietly next to real photos. Picked by slug
+// hash, so a given category always gets the same tint, including new ones.
+const TINTS = [
+  { bg: "from-brand-50 to-brand-100", fg: "text-brand-300" },
+  { bg: "from-emerald-50 to-emerald-100", fg: "text-emerald-300" },
+  { bg: "from-sky-50 to-sky-100", fg: "text-sky-300" },
+  { bg: "from-amber-50 to-amber-100", fg: "text-amber-300" },
+  { bg: "from-rose-50 to-rose-100", fg: "text-rose-300" },
+  { bg: "from-violet-50 to-violet-100", fg: "text-violet-300" },
+];
+
+function tintFor(slug: string) {
+  let hash = 0;
+  for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return TINTS[hash % TINTS.length];
+}
 
 export function ProductImage({
   categorySlug,
@@ -19,6 +56,7 @@ export function ProductImage({
   className,
   sizes = "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw",
   priority,
+  fit = "contain",
 }: {
   categorySlug?: string | null;
   imageUrl?: string | null;
@@ -26,20 +64,24 @@ export function ProductImage({
   className?: string;
   sizes?: string;
   priority?: boolean;
+  /** "cover" fills the frame (listing cards); "contain" shows the whole product. */
+  fit?: "cover" | "contain";
 }) {
   if (imageUrl) {
     return (
       <div className={`relative overflow-hidden bg-white ${className ?? ""}`}>
-        <Image src={imageUrl} alt={alt ?? ""} fill sizes={sizes} priority={priority} className="object-contain p-3" />
+        <Image src={imageUrl} alt={alt ?? ""} fill sizes={sizes} priority={priority} className={fit === "cover" ? "object-cover" : "object-contain p-3"} />
       </div>
     );
   }
 
-  const { bg, fg, Icon } = CATEGORY_STYLES[categorySlug ?? ""] ?? FALLBACK;
+  const slug = categorySlug ?? "";
+  const Icon = CATEGORY_ICONS[slug] ?? ShoppingBag;
+  const { bg, fg } = tintFor(slug);
 
   return (
     <div className={`flex items-center justify-center bg-gradient-to-br ${bg} ${className ?? ""}`}>
-      <Icon strokeWidth={1.25} className={`w-2/5 h-2/5 ${fg}`} aria-hidden />
+      <Icon strokeWidth={1.25} className={`h-2/5 w-2/5 ${fg}`} aria-hidden />
     </div>
   );
 }

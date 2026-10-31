@@ -14,7 +14,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: BUSINESS_NAME,
-  description: "Development boards, sensors, and embedded electronics in Uganda",
+  description: "Shop phones, electronics, fashion, home essentials and more online, delivered across Uganda",
 };
 
 // The header's category bar shouldn't take every page down with it if the

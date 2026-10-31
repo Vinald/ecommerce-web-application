@@ -20,18 +20,18 @@ export default function AboutPage() {
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">Who we are</h2>
           <p>
-            {BUSINESS_NAME} supplies development boards, sensors, and embedded electronics to makers, students, and
-            engineers building robotics and IoT projects across Uganda. We stock genuine parts from brands like
-            Raspberry Pi, Arduino, and Espressif, and ship anywhere in the country.
+            {BUSINESS_NAME} is an online store based in Kampala. We sell phones, computers, electronics, fashion,
+            home and kitchen essentials, beauty products, groceries, and sports gear, and deliver anywhere in
+            Uganda.
           </p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">What we do</h2>
           <p>
-            From single components to full development kits, we help hobbyists and businesses source the parts they
-            need without importing from overseas. Browse the catalog, place an order online, or reach out on
-            WhatsApp for guidance on what to buy for your project.
+            We bring genuine products and fair prices together in one place, so you can shop from home instead of
+            moving from shop to shop. Browse the catalog, place an order online, or reach out on WhatsApp if you
+            need help choosing the right product.
           </p>
         </section>
 

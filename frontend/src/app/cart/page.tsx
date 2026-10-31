@@ -25,7 +25,7 @@ export default function CartPage() {
           <ShoppingCart className="h-9 w-9 text-brand-400" aria-hidden />
         </span>
         <h1 className="mb-2 text-2xl font-bold tracking-tight">Your cart is empty</h1>
-        <p className="mb-6 text-slate-500">Browse boards, sensors, and modules to get your project started.</p>
+        <p className="mb-6 text-slate-500">Browse thousands of deals on phones, fashion, home essentials and more.</p>
         <Link
           href="/shop"
           className="inline-flex rounded-lg bg-accent-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-600"

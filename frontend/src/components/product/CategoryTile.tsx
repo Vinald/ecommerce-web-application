@@ -4,27 +4,15 @@ import { ArrowRight } from "lucide-react";
 import { ProductImage } from "@/components/product/ProductImage";
 import type { Category } from "@/lib/types";
 
-// Real photos for the four known catalog categories (credits: see
-// frontend/public/images/CREDITS.md). Falls back to the placeholder tile for
-// any category slug that isn't one of these — e.g. a newly added category.
-export const CATEGORY_PHOTOS: Record<string, string> = {
-  "development-boards": "/images/category-development-boards.jpg",
-  "sensors-modules": "/images/category-sensors-modules.jpg",
-  "communication-modules": "/images/category-communication-modules.jpg",
-  "components-tools": "/images/category-components-tools.jpg",
-};
-
 export function CategoryTile({ category }: { category: Category }) {
-  const photo = CATEGORY_PHOTOS[category.slug];
-
   return (
     <Link
       href={`/shop?category=${category.slug}`}
       className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-slate-200"
     >
-      {photo ? (
+      {category.image ? (
         <Image
-          src={photo}
+          src={category.image}
           alt=""
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"

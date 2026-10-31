@@ -9,6 +9,7 @@ export type ShopParams = {
   sort?: string;
   featured?: string;
   in_stock?: string;
+  on_sale?: string;
   page?: string;
 };
 

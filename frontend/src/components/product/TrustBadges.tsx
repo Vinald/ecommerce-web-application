@@ -4,7 +4,7 @@ const BADGES: { title: string; detail: string; Icon: LucideIcon; tint: string }[
   { title: "Fast delivery", detail: "Across Uganda", Icon: Truck, tint: "bg-sky-50 text-sky-600" },
   { title: "Secure payment", detail: "Encrypted card checkout", Icon: ShieldCheck, tint: "bg-emerald-50 text-emerald-600" },
   { title: "7-day returns", detail: "On unused items", Icon: RotateCcw, tint: "bg-amber-50 text-amber-600" },
-  { title: "Genuine parts", detail: "Quality-checked stock", Icon: BadgeCheck, tint: "bg-brand-50 text-brand-600" },
+  { title: "Genuine products", detail: "Quality-checked stock", Icon: BadgeCheck, tint: "bg-brand-50 text-brand-600" },
 ];
 
 export function TrustBadges({ className = "" }: { className?: string }) {

@@ -18,7 +18,7 @@ export function Footer() {
         <div>
           <p className="text-lg font-semibold text-brand-600 mb-2">{BUSINESS_SHORT_NAME}</p>
           <p className="text-sm text-gray-500 mb-3">
-            Development boards, sensors, and embedded electronics for makers and engineers in Uganda.
+            Phones, electronics, fashion, home essentials and more, delivered across Uganda.
           </p>
           <WhatsAppLink
             message="Hi! I have a question about your products."

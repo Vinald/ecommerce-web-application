@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MessageCircle } from "lucide-react";
-import { getBestSellers, getBrands, getCategories, getFeaturedProducts, getLatestProducts, getProducts } from "@/lib/api";
-import { priceRange } from "@/lib/product";
+import { getBestSellers, getBrands, getCategories, getLatestProducts, getProducts } from "@/lib/api";
+import { departments } from "@/lib/categories";
+import { discountPercent, priceRange } from "@/lib/product";
 import { ProductSection } from "@/components/product/ProductSection";
 import { CategoryTile } from "@/components/product/CategoryTile";
 import { BrandTile } from "@/components/product/BrandTile";
@@ -10,6 +11,10 @@ import { TrustBadges } from "@/components/product/TrustBadges";
 import { HeroBanner } from "@/components/marketing/HeroBanner";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import type { Product } from "@/lib/types";
+
+const RAIL_SIZE = 4;
+const MAX_DEPARTMENT_RAILS = 4;
 
 // Refreshed via ISR (see revalidate in lib/api.ts)
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -20,40 +25,59 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ).toString();
   if (query) redirect(`/shop?${query}`);
 
-  const [{ results: products }, { results: categories }, { results: brands }, featured, latest, bestSellers] =
-    await Promise.all([
-      getProducts(),
-      getCategories(),
-      getBrands(),
-      getFeaturedProducts().then((r) => r.results),
-      getLatestProducts().then((r) => r.results.slice(0, 5)),
-      getBestSellers().then((r) => r.slice(0, 5)),
-    ]);
+  const [{ results: categories }, { results: brands }, deals, latest, bestSellers] = await Promise.all([
+    getCategories(),
+    getBrands(),
+    getProducts({ onSale: true }).then((r) => r.results),
+    getLatestProducts().then((r) => r.results.slice(0, RAIL_SIZE)),
+    getBestSellers().then((r) => r.slice(0, RAIL_SIZE)),
+  ]);
 
-  const spotlight = featured.find((p) => p.images.length > 0) ?? featured[0];
-  // Promote the second category (the first is the hero's main CTA) by its cheapest product.
-  const promoCategory = categories[1];
-  const promoPrices = products.filter((p) => p.category?.id === promoCategory?.id).map((p) => priceRange(p).min);
+  const depts = departments(categories);
+  const deptProducts = await Promise.all(depts.map((d) => getProducts({ category: d.slug }).then((r) => r.results)));
+  const rails = depts
+    .map((dept, i) => ({ dept, products: deptProducts[i] }))
+    .filter((r) => r.products.length >= 3)
+    .slice(0, MAX_DEPARTMENT_RAILS);
+
+  // Hero: the biggest photographed deal as the spotlight, and one photographed
+  // product per department for the collage so it shows the store's range.
+  const withPhoto = (p: Product) => p.images.length > 0;
+  const spotlight = [...deals].filter(withPhoto).sort((a, b) => (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0))[0];
+  const collage = deptProducts
+    .map((list) => list.find((p) => withPhoto(p) && p.id !== spotlight?.id))
+    .filter((p): p is Product => !!p);
+  const promoIndex = depts.length > 1 ? 1 : 0;
+  const promoPrices = (deptProducts[promoIndex] ?? []).map((p) => priceRange(p).min);
   const promoFromPrice = promoPrices.length
-    ? { amount: Math.min(...promoPrices), currency: products[0].currency }
+    ? { amount: Math.min(...promoPrices), currency: deptProducts[promoIndex][0].currency }
     : undefined;
+
+  const departmentRail = (r: (typeof rails)[number]) => (
+    <ProductSection
+      key={r.dept.id}
+      title={r.dept.name}
+      products={r.products.slice(0, RAIL_SIZE)}
+      viewAllHref={`/shop?category=${r.dept.slug}`}
+    />
+  );
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
       <HeroBanner
-        primaryCategory={categories[0]}
+        collage={collage}
         spotlight={spotlight}
-        promoCategory={promoCategory}
+        promoCategory={depts[promoIndex]}
         promoFromPrice={promoFromPrice}
       />
 
       <TrustBadges className="mb-14" />
 
-      {categories.length > 0 && (
+      {depts.length > 0 && (
         <section className="mb-14 animate-fade-in-up">
-          <SectionHeader title="Shop by category" href="/shop" />
+          <SectionHeader title="Shop by department" href="/shop" />
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {categories.map((c) => (
+            {depts.map((c) => (
               <CategoryTile key={c.id} category={c} />
             ))}
           </div>
@@ -61,23 +85,24 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       )}
 
       <ProductSection
-        title="Featured products"
-        subtitle="Hand-picked boards to start your next project"
-        products={featured.slice(0, 5)}
-        viewAllHref="/shop?featured=true"
+        title="Top deals"
+        subtitle="Big savings across every department"
+        products={deals.slice(0, RAIL_SIZE)}
+        viewAllHref="/shop?on_sale=true"
+        highlight
       />
-      <ProductSection title="Best sellers" subtitle="What makers in Uganda are buying" products={bestSellers} />
+      <ProductSection title="Best sellers" subtitle="What shoppers in Uganda are buying" products={bestSellers} />
+
+      {rails.slice(0, 2).map(departmentRail)}
 
       <section className="mb-14 flex flex-col items-start justify-between gap-4 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
         <div>
-          <h2 className="text-xl font-bold sm:text-2xl">Can&apos;t find the part you need?</h2>
-          <p className="mt-1 text-sm text-brand-100">
-            Tell us what you&apos;re building and we&apos;ll help you source the right components.
-          </p>
+          <h2 className="text-xl font-bold sm:text-2xl">Can&apos;t find what you&apos;re looking for?</h2>
+          <p className="mt-1 text-sm text-brand-100">Tell us what you need and we&apos;ll help you find it.</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
           <WhatsAppLink
-            message="Hi! I'm looking for a part that isn't listed on your site."
+            message="Hi! I'm looking for a product that isn't listed on your site."
             className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-50"
           >
             <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us
@@ -90,6 +115,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </Link>
         </div>
       </section>
+
+      {rails.slice(2).map(departmentRail)}
 
       <ProductSection
         title="New arrivals"

@@ -6,10 +6,12 @@ export type Paginated<T> = {
 };
 
 export type Category = {
-  id: number;
+  id: string;
   name: string;
   slug: string;
-  parent: number | null;
+  parent: string | null;
+  image: string | null;
+  position: number;
 };
 
 export type Brand = {
@@ -39,6 +41,7 @@ export type Product = {
   slug: string;
   description: string;
   price: number;
+  compare_at_price: number | null;
   currency: string;
   is_active: boolean;
   is_featured: boolean;

@@ -30,7 +30,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           </svg>
           <p className="text-3xl font-bold tracking-tight mb-4">{BUSINESS_SHORT_NAME}</p>
           <p className="text-brand-100 leading-relaxed">
-            Development boards, sensors, and embedded electronics — delivered anywhere in Uganda.
+            Phones, electronics, fashion, and everyday essentials — delivered anywhere in Uganda.
           </p>
         </div>
       </div>

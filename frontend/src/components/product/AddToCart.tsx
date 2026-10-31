@@ -31,6 +31,9 @@ export function AddToCart({ product }: { product: Product }) {
   const variant = product.variants.find((v) => attributeKeys.every((key) => v.attributes[key] === selected[key]));
   const unitPrice = variant?.price_override_cents ?? product.price;
   const stock = variant?.stock_quantity ?? 0;
+  // The "was" price is set against the base price, so only show it when the
+  // selected variant actually sells at a discount from it.
+  const wasPrice = product.compare_at_price && product.compare_at_price > unitPrice ? product.compare_at_price : null;
 
   function selectAttribute(key: string, value: string) {
     setSelected((prev) => ({ ...prev, [key]: value }));
@@ -66,15 +69,25 @@ export function AddToCart({ product }: { product: Product }) {
   }
 
   if (product.variants.length === 0) {
-    return <p className="mt-6 text-sm text-slate-500">Currently unavailable.</p>;
+    return <p className="text-sm text-slate-500">Currently unavailable.</p>;
   }
 
   const canBuy = !!variant && stock > 0;
 
   return (
-    <div className="mt-5 space-y-5">
+    <div className="space-y-5">
       <div>
-        <p className="text-3xl font-extrabold tracking-tight text-slate-900">{formatPrice(unitPrice, product.currency)}</p>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="text-3xl font-extrabold tracking-tight text-slate-900">{formatPrice(unitPrice, product.currency)}</p>
+          {wasPrice && (
+            <>
+              <p className="text-lg text-slate-400 line-through">{formatPrice(wasPrice, product.currency)}</p>
+              <span className="rounded-md bg-accent-100 px-2 py-0.5 text-sm font-semibold text-accent-700">
+                Save {formatPrice(wasPrice - unitPrice, product.currency)} (-{Math.round(((wasPrice - unitPrice) / wasPrice) * 100)}%)
+              </span>
+            </>
+          )}
+        </div>
         <p className="mt-1.5 flex items-center gap-1.5 text-sm">
           {!variant ? (
             <span className="text-slate-500">Select options to see availability</span>
@@ -133,7 +146,7 @@ export function AddToCart({ product }: { product: Product }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={handleAdd}
