@@ -100,7 +100,8 @@ class OrderViewSet(viewsets.ModelViewSet):
             )
             Payment.objects.create(
                 order=order,
-                provider=data["payment_method"],
+                method=Payment.Method.CASH if data["payment_method"] == "cash" else Payment.Method.CARD,
+                provider="pos",
                 provider_reference=f"pos-{order.id}",
                 status=Payment.Status.SUCCEEDED,
                 amount_cents=total_cents,

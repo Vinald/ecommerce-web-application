@@ -183,6 +183,12 @@ export default function OrderDetailPage() {
                 <dd>{formatPrice(order.total_cents, order.currency)}</dd>
               </div>
             </dl>
+            {order.payment && (
+              <p className="mt-3 text-sm text-slate-700">
+                Payment: <span className="font-medium">{order.payment.network ? `${order.payment.network} ${order.payment.method_label.toLowerCase()}` : order.payment.method_label}</span>
+                {order.payment.status === "failed" && <span className="block text-xs text-red-600">{order.payment.failure_reason || "Payment failed"}</span>}
+              </p>
+            )}
             <p className="mt-3 text-xs text-slate-500">
               Placed {new Date(order.created_at).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" })}
             </p>

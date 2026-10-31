@@ -47,13 +47,14 @@ class OrderSerializer(serializers.ModelSerializer):
     delivery_zone_detail = DeliveryZoneSerializer(source="delivery_zone", read_only=True)
     pickup_station_detail = PickupStationSerializer(source="pickup_station", read_only=True)
     shipping_address = serializers.JSONField(required=False)
+    payment = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = [
             "id", "status", "payment_status", "delivery_method", "delivery_zone", "pickup_station",
             "delivery_zone_detail", "pickup_station_detail", "contact_phone", "shipping_address",
-            "subtotal_cents", "delivery_fee_cents", "total_cents", "currency", "items", "events", "created_at",
+            "subtotal_cents", "delivery_fee_cents", "total_cents", "currency", "items", "events", "payment", "created_at",
         ]
         read_only_fields = [
             "id", "status", "payment_status", "subtotal_cents", "delivery_fee_cents", "total_cents", "currency",
@@ -64,6 +65,20 @@ class OrderSerializer(serializers.ModelSerializer):
         if not items:
             raise serializers.ValidationError("Order must contain at least one item.")
         return items
+
+    def get_payment(self, order):
+        from apps.payments.models import Payment
+
+        payment = Payment.objects.filter(order=order).only("method", "status", "network", "failure_reason").first()
+        if payment is None:
+            return None
+        return {
+            "method": payment.method,
+            "method_label": payment.get_method_display(),
+            "status": payment.status,
+            "network": payment.network,
+            "failure_reason": payment.failure_reason,
+        }
 
     def validate(self, attrs):
         method = attrs.get("delivery_method", Order.DeliveryMethod.DELIVERY)

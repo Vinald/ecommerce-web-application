@@ -105,6 +105,16 @@ export type PickupStation = {
 
 export type OrderEvent = { status: string; note: string; created_at: string };
 
+export type PaymentMethod = "card" | "mobile_money" | "cash_on_delivery" | "pay_at_pickup" | "bank_transfer" | "cash";
+
+export type OrderPayment = {
+  method: PaymentMethod;
+  method_label: string;
+  status: "requires_action" | "succeeded" | "failed";
+  network: "MTN" | "AIRTEL" | "";
+  failure_reason: string;
+};
+
 export type Order = {
   id: string;
   status: OrderStatus;
@@ -120,6 +130,7 @@ export type Order = {
   currency: string;
   items: OrderItem[];
   events: OrderEvent[];
+  payment: OrderPayment | null;
   created_at: string;
 };
 
