@@ -13,7 +13,7 @@ from apps.users.views import (
     ThrottledTokenObtainPairView,
 )
 
-# Schema/docs and /admin/ are meta endpoints, not versioned data — everything
+# Schema/docs and /admin/ are meta endpoints, not versioned data; everything
 # under api/v1/ is the actual, versioned API surface.
 v1_patterns = [
     path("auth/register/", RegisterView.as_view(), name="register"),

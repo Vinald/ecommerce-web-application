@@ -4,7 +4,7 @@ from django.conf import settings
 class ReplicaRouter:
     """Sends reads to the read replica when one is configured (see
     POSTGRES_REPLICA_HOST in settings/base.py), writes always go to the
-    primary. No-op — everything falls back to "default" — if no replica
+    primary. No-op (everything falls back to "default") if no replica
     is configured."""
 
     def db_for_read(self, model, **hints):

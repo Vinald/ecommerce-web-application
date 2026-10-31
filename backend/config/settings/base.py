@@ -82,7 +82,7 @@ DATABASES = {
         "CONN_MAX_AGE": 60,
     }
 }
-# Optional read replica — point read-heavy queries here once traffic grows
+# Optional read replica: point read-heavy queries here once traffic grows
 if os.environ.get("POSTGRES_REPLICA_HOST"):
     DATABASES["replica"] = {
         **DATABASES["default"],
@@ -137,7 +137,7 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
 BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "Vinald Electronics")
 BUSINESS_SHORT_NAME = os.environ.get("BUSINESS_SHORT_NAME", "Vinald Electronics")
 
-# OAuth 2.0 client ID from Google Cloud Console — used to verify "Sign in with
+# OAuth 2.0 client ID from Google Cloud Console, used to verify "Sign in with
 # Google" ID tokens. Leave blank for local dev without Google sign-in.
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 
@@ -152,7 +152,7 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@shop.example")
 
-# Shop owner's inbox for new-order alerts — leave blank to skip that email.
+# Shop owner's inbox for new-order alerts; leave blank to skip that email.
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
 
 # ---- Static / media ----

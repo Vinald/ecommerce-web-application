@@ -37,7 +37,7 @@ def test_password_reset_request_unknown_email_gives_same_response(mock_delay, ap
         "/api/v1/auth/password-reset/", {"email": "nobody@example.com"}, format="json"
     )
 
-    # Same status and body regardless of whether the email matched — no user enumeration.
+    # Same status and body regardless of whether the email matched, so no user enumeration.
     assert known.status_code == unknown.status_code == 200
     assert known.data == unknown.data
     # Only the real user's reset should have actually dispatched an email task.

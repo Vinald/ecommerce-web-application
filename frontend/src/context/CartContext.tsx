@@ -43,7 +43,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       try {
         setItems(JSON.parse(raw));
       } catch {
-        // corrupt/old cart payload — start fresh
+        // corrupt/old cart payload; start fresh
       }
     }
     setHydrated(true);

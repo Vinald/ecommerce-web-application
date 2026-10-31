@@ -6,7 +6,7 @@ description: Launch and drive the ecommerce stack (Django API + Next.js storefro
 
 Full stack: `db` (Postgres), `redis`, `backend` (Django/DRF), `celery`
 (worker), `frontend` (Next.js App Router). Local dev uses
-`docker-compose.yml` with bind mounts + auto-reload — never
+`docker-compose.yml` with bind mounts + auto-reload, never
 `docker-compose.prod.yml` for local runs.
 
 ## Launch
@@ -15,7 +15,7 @@ Full stack: `db` (Postgres), `redis`, `backend` (Django/DRF), `celery`
 docker compose up --build
 ```
 
-`.env` must exist first (`cp .env.example .env` if missing — defaults
+`.env` must exist first (`cp .env.example .env` if missing; defaults
 are dev-safe and match the `db` service's hardcoded credentials).
 
 First boot only: the app has no pre-generated Django migrations, but
@@ -27,7 +27,7 @@ them before anything else can come up:
 docker compose run --rm --entrypoint "" backend python manage.py makemigrations
 ```
 
-(`--entrypoint ""` is required — the default entrypoint runs `migrate`
+(`--entrypoint ""` is required: the default entrypoint runs `migrate`
 before your command even executes, which fails with no migrations yet.)
 
 ## Known startup quirks (not bugs to keep chasing)
@@ -39,7 +39,7 @@ before your command even executes, which fails with no migrations yet.)
 - **Frontend prints `Error: Cannot find module 'next/dist/pages/_app'`
   once on first boot**, then recovers and prints `✓ Ready` a moment
   later. This is a transient Next 14 dev-bundler race on bind-mounted
-  filesystems, not a real failure — confirm with `curl localhost:3000`
+  filesystems, not a real failure. Confirm with `curl localhost:3000`
   rather than treating the first log line as fatal.
 - **Port 3000 conflicts** with any other local Next.js dev server
   (`lsof -nP -iTCP:3000 -sTCP:LISTEN`). Either stop the other process
@@ -64,10 +64,10 @@ curl -s http://localhost:8000/api/catalog/products/                      # {"cou
   call happens in a React Server Component (`src/app/**/page.tsx`), so
   it's resolved from inside the container, not the browser. If a
   Client Component ever needs to call the API directly from the
-  browser, it needs a separate browser-reachable URL — `backend` won't
+  browser, it needs a separate browser-reachable URL, since `backend` won't
   resolve outside the compose network.
 - The frontend `Dockerfile` has a `dev` stage (`FROM deps AS dev`) that
-  skips `npm run build` entirely — used by `docker-compose.yml` via
+  skips `npm run build` entirely; used by `docker-compose.yml` via
   `target: dev`. The full multi-stage build (with `next build`) is for
   `docker-compose.prod.yml` only. Building the production stage
   locally will fail unless the API is already reachable at

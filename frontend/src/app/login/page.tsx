@@ -11,7 +11,7 @@ function LoginForm() {
   const { login, loginWithGoogle } = useAuth();
   const router = useRouter();
   const rawNext = useSearchParams().get("next");
-  // Only allow same-origin relative paths — an absolute or protocol-relative
+  // Only allow same-origin relative paths. An absolute or protocol-relative
   // URL here would let ?next= redirect a logged-in user off-site (phishing).
   const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
 

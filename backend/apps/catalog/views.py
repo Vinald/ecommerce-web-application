@@ -47,7 +47,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
     def filter_queryset(self, queryset):
         # Searching across variants__sku joins to a to-many relation, which
-        # can duplicate a product row per matching variant — collapse back
+        # can duplicate a product row per matching variant, so collapse back
         # to distinct products.
         return super().filter_queryset(queryset).distinct()
 

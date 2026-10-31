@@ -7,4 +7,4 @@ class CoreConfig(AppConfig):
 
 
 class TimeStampedModel:
-    """Mixin fields reused across apps — import the real version from apps.core.models."""
+    """Mixin fields reused across apps; import the real version from apps.core.models."""

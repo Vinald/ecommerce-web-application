@@ -27,7 +27,7 @@ declare global {
 }
 
 /**
- * Renders nothing if NEXT_PUBLIC_GOOGLE_CLIENT_ID isn't set — mirrors how
+ * Renders nothing if NEXT_PUBLIC_GOOGLE_CLIENT_ID isn't set, mirroring how
  * checkout degrades gracefully without a Stripe key configured.
  */
 export function GoogleSignInButton({ onCredential }: { onCredential: (idToken: string) => void }) {

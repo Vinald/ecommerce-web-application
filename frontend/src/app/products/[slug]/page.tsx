@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const BUYER_TIPS = [
-  "Pay securely online at checkout — never send money to a personal number",
+  "Pay securely online at checkout. Never send money to a personal number",
   "Check your order when it's delivered, before signing for it",
   "Unused items can be returned within 7 days of delivery",
   "Questions about a product? Chat with us before you buy",

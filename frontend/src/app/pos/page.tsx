@@ -225,7 +225,7 @@ function PosSale() {
         <section>
           <h2 className="text-xl font-semibold tracking-tight mb-2">Sale</h2>
           {saleItems.length === 0 ? (
-            <p className="text-sm text-gray-500">No items yet — search and add products.</p>
+            <p className="text-sm text-gray-500">No items yet. Search and add products.</p>
           ) : (
             <ul className="divide-y border rounded-lg mb-4">
               {saleItems.map((item) => (

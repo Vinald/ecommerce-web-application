@@ -4,7 +4,7 @@ from django.db import transaction
 
 @shared_task(bind=True, max_retries=3)
 def decrement_stock(self, order_id: str) -> None:
-    """Runs off the request path — checkout doesn't wait on inventory bookkeeping."""
+    """Runs off the request path, so checkout doesn't wait on inventory bookkeeping."""
     from apps.orders.models import Order
 
     from .models import StockMovement

@@ -1,6 +1,6 @@
-## Shop — Ecommerce Platform
+## Shop: Ecommerce Platform
 
-Django REST API + Next.js storefront for an embedded-electronics shop (Uganda, UGX pricing), backed by Postgres, Redis, and Celery — fully dockerized.
+Django REST API + Next.js storefront for an embedded-electronics shop (Uganda, UGX pricing), backed by Postgres, Redis, and Celery, fully dockerized.
 See `PLAN.md` for the full architecture, scaling, and hosting plan.
 
 ### Prerequisites
@@ -43,20 +43,20 @@ npm run lint
 
 ### Environment variables
 
-Both `.env.example` (repo root, read by `docker compose`) and `frontend/.env.example` document every variable. Everything works out of the box with the defaults — the pieces below are optional integrations that no-op (hide their UI, or log instead of send) when left blank:
+Both `.env.example` (repo root, read by `docker compose`) and `frontend/.env.example` document every variable. Everything works out of the box with the defaults; the pieces below are optional integrations that no-op (hide their UI, or log instead of send) when left blank:
 
 | Feature | Backend (`.env`) | Frontend (`frontend/.env`) |
 |---|---|---|
 | Payments | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` |
 | Google Sign-In | `GOOGLE_CLIENT_ID` | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (same value) |
-| Email (order confirmations, password reset) | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | — |
-| WhatsApp contact/ordering | — | `NEXT_PUBLIC_WHATSAPP_NUMBER` |
+| Email (order confirmations, password reset) | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | None |
+| WhatsApp contact/ordering | None | `NEXT_PUBLIC_WHATSAPP_NUMBER` |
 
-**Google Sign-In setup:** create an OAuth 2.0 Client ID (Web application) in [Google Cloud Console](https://console.cloud.google.com/apis/credentials), and add `http://localhost:3000` — not `:8000` and not any other port — as an Authorized JavaScript origin. Only the Client ID is needed (this app verifies ID tokens client-side; the Client Secret is unused). Put the same value in both `.env`'s `GOOGLE_CLIENT_ID` and `frontend/.env`'s `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+**Google Sign-In setup:** create an OAuth 2.0 Client ID (Web application) in [Google Cloud Console](https://console.cloud.google.com/apis/credentials), and add `http://localhost:3000` (not `:8000` and not any other port) as an Authorized JavaScript origin. Only the Client ID is needed (this app verifies ID tokens client-side; the Client Secret is unused). Put the same value in both `.env`'s `GOOGLE_CLIENT_ID` and `frontend/.env`'s `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
 
 **Email setup:** for Gmail, `EMAIL_HOST_PASSWORD` must be a 16-character [App Password](https://myaccount.google.com/apppasswords) (requires 2-Step Verification enabled), not your regular account password. Leave `EMAIL_BACKEND` unset to just print emails to the `backend`/`celery` container logs instead of sending real mail.
 
-Never commit real values for any of the above — `.env` and `frontend/.env` are gitignored. If a secret is ever accidentally committed, rotate it; removing the file from a later commit does not remove it from git history.
+Never commit real values for any of the above. `.env` and `frontend/.env` are gitignored. If a secret is ever accidentally committed, rotate it; removing the file from a later commit does not remove it from git history.
 
 ### Repo layout
 
@@ -69,4 +69,4 @@ infra/       nginx config, k8s manifests (add as needed)
 
 ### CI
 
-Two GitHub Actions workflows run on push/PR: `backend-ci` (ruff + pytest against ephemeral Postgres/Redis service containers) and `frontend-ci` (ESLint + `tsc --noEmit`). Neither currently needs real secrets — tests mock out email, Google auth, and Celery tasks. If a future deploy workflow needs real credentials, add them as [GitHub Actions secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions), never as committed files.
+Two GitHub Actions workflows run on push/PR: `backend-ci` (ruff + pytest against ephemeral Postgres/Redis service containers) and `frontend-ci` (ESLint + `tsc --noEmit`). Neither currently needs real secrets; tests mock out email, Google auth, and Celery tasks. If a future deploy workflow needs real credentials, add them as [GitHub Actions secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions), never as committed files.

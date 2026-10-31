@@ -3,7 +3,7 @@ import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 
 export const metadata = {
-  title: `Contact Us — ${BUSINESS_SHORT_NAME}`,
+  title: `Contact Us | ${BUSINESS_SHORT_NAME}`,
 };
 
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;

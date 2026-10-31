@@ -38,7 +38,7 @@ export function HeroBanner({
               Everything you need, delivered to your door
             </h1>
             <p className="max-w-md text-sm text-brand-100 sm:text-base">
-              Phones, electronics, fashion, home essentials and groceries — genuine products at great prices, anywhere in Uganda.
+              Phones, electronics, fashion, home essentials and groceries. Genuine products at great prices, anywhere in Uganda.
             </p>
             <div className="mt-2 flex flex-wrap gap-3">
               <Link

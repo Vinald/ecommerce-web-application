@@ -16,7 +16,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-# Standalone runtime image — only the trimmed output, not the whole node_modules tree
+# Standalone runtime image: only the trimmed output, not the whole node_modules tree
 FROM node:20-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production

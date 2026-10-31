@@ -24,7 +24,7 @@ export function ContactForm() {
   }
 
   if (status === "done") {
-    return <p className="text-sm text-green-600 animate-fade-in-up">Thanks — we&apos;ll get back to you soon.</p>;
+    return <p className="text-sm text-green-600 animate-fade-in-up">Thanks! We&apos;ll get back to you soon.</p>;
   }
 
   return (

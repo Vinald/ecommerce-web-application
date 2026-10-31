@@ -2,7 +2,7 @@
 
 All photos in this directory are from [Unsplash](https://unsplash.com) under the
 [Unsplash License](https://unsplash.com/license) (free to use, no attribution
-required — credited here anyway as good practice).
+required; credited here anyway as good practice).
 
 | File | Photographer | Source |
 |---|---|---|

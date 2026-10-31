@@ -10,7 +10,7 @@ class Warehouse(TimeStampedModel):
 
 
 class StockMovement(TimeStampedModel):
-    """Audit trail for every stock change — never mutate stock_quantity directly in a view."""
+    """Audit trail for every stock change. Never mutate stock_quantity directly in a view."""
 
     class Reason(models.TextChoices):
         ORDER = "order", "Order placed"
