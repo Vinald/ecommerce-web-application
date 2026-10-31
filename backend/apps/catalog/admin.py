@@ -18,7 +18,7 @@ class ProductVariantInline(admin.TabularInline):
 class ProductAdmin(admin.ModelAdmin):
     list_display = ["name", "category", "brand", "price", "compare_at_price", "is_active", "is_featured"]
     list_editable = ["is_active", "is_featured"]
-    list_filter = ["is_active", "is_featured", "category", "brand"]
+    list_filter = ["is_active", "is_featured", "is_demo", "category", "brand"]
     search_fields = ["name", "description"]
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductImageInline, ProductVariantInline]
@@ -28,7 +28,7 @@ class ProductAdmin(admin.ModelAdmin):
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ["name", "slug", "parent", "position"]
     list_editable = ["position"]
-    list_filter = ["parent"]
+    list_filter = ["parent", "is_demo"]
     search_fields = ["name"]
     prepopulated_fields = {"slug": ("name",)}
 

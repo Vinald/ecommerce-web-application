@@ -50,3 +50,5 @@ going live; CC BY / BY-SA images require attribution if published.
 | `category-sensors-modules.jpg` | Anne Nygård | [Unsplash License](https://unsplash.com/license) | [Unsplash](https://unsplash.com/photos/6BCgNl-UY6A) |
 | `category-communication-modules.jpg` | Chris Ried | [Unsplash License](https://unsplash.com/license) | [Unsplash](https://unsplash.com/photos/bN5XdU-bap4) |
 | `category-components-tools.jpg` | Robin Glauser | [Unsplash License](https://unsplash.com/license) | [Unsplash](https://unsplash.com/photos/WgMlXuSv-8A) |
+
+Extra photos downloaded by `manage.py fetch_demo_images` are not committed; their authors, licenses, and source pages are listed in `manifest.json` next to this file.
