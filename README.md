@@ -96,6 +96,20 @@ Both `.env.example` (repo root, read by `docker compose`) and `frontend/.env.exa
 
 Never commit real values for any of the above. `.env` and `frontend/.env` are gitignored. If a secret is ever accidentally committed, rotate it; removing the file from a later commit does not remove it from git history.
 
+### Running the store
+
+Staff accounts (`is_staff`, e.g. from `createsuperuser`) get a **Dashboard** link in the site header:
+
+- **/dashboard**: today's and 7-day sales, the order queue, orders awaiting payment, open returns, low stock and best sellers.
+- **/dashboard/orders**: every order with status tabs and search. Move orders along (confirm, pack, dispatch, deliver) or mark cash, pickup and bank transfer orders paid. Each order has a printable packing slip.
+- **/dashboard/returns**: approve or reject return requests, mark items received (they go back into stock), then record the refund after sending the money.
+- **/dashboard/reports**: revenue by day, category, payment method and channel for any period, plus a CSV of orders.
+- **/pos**: in-store sales.
+
+The Django admin (`/admin/`) is branded too. It opens with today's numbers, and **Catalog > Product variants** is the stock list for restocking.
+
+Scheduled jobs run from the Celery worker: an hourly abandoned-cart reminder and a 07:00 low-stock email to `ADMIN_EMAIL` (the threshold is `LOW_STOCK_THRESHOLD`, default 5). Times follow `TIME_ZONE` (default `Africa/Kampala`).
+
 ### Repo layout
 
 ```

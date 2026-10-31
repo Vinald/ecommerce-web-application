@@ -6,6 +6,7 @@ import { AlertTriangle, Banknote, Loader2, Package, RotateCcw, TrendingUp } from
 import { fetchSummary, type DashboardSummary } from "@/lib/dashboard";
 import { formatPrice } from "@/lib/format";
 import { STATUS_LABELS } from "@/lib/orders";
+import { RevenueChart } from "@/components/dashboard/RevenueChart";
 
 function Stat({ label, value, hint, Icon }: { label: string; value: string; hint?: string; Icon: typeof Package }) {
   return (
@@ -15,29 +16,6 @@ function Stat({ label, value, hint, Icon }: { label: string; value: string; hint
       </p>
       <p className="mt-2 text-2xl font-extrabold text-slate-900">{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
-    </div>
-  );
-}
-
-function RevenueChart({ days }: { days: DashboardSummary["last_14_days"] }) {
-  const max = Math.max(1, ...days.map((d) => d.revenue));
-  return (
-    <div className="flex h-40 items-end gap-1.5" role="img" aria-label="Revenue for the last 14 days">
-      {days.map((d) => {
-        const date = new Date(`${d.date}T00:00:00`);
-        return (
-          <div key={d.date} className="group relative flex h-full flex-1 flex-col justify-end">
-            <div
-              className="rounded-t bg-brand-500 transition-colors group-hover:bg-brand-700"
-              style={{ height: `${Math.max(2, (d.revenue / max) * 100)}%` }}
-            />
-            <span className="mt-1 text-center text-[10px] text-slate-400">{date.getDate()}</span>
-            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-xs text-white group-hover:block">
-              {date.toLocaleDateString("en-UG", { day: "numeric", month: "short" })}: {formatPrice(d.revenue, "UGX")} · {d.orders} order{d.orders === 1 ? "" : "s"}
-            </span>
-          </div>
-        );
-      })}
     </div>
   );
 }
