@@ -17,7 +17,7 @@ type Props = { searchParams: Promise<ShopParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = await searchParams;
-  return { title: `${q ? `"${q}" – ` : ""}Shop | ${BUSINESS_SHORT_NAME}` };
+  return { title: `${q ? `"${q}" | ` : ""}Shop | ${BUSINESS_SHORT_NAME}` };
 }
 
 export default async function ShopPage({ searchParams }: Props) {

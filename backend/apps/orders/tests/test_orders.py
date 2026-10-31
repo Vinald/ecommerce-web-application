@@ -15,6 +15,14 @@ def _no_op_order_side_effects(monkeypatch):
     monkeypatch.setattr(orders_views.sync_inventory_after_order, "delay", lambda *a, **k: None)
 
 
+@pytest.fixture(autouse=True)
+def _store_without_delivery_zones():
+    """These tests are about item pricing and stock; delivery fees are covered in test_delivery_and_tracking."""
+    from apps.delivery.models import DeliveryZone
+
+    DeliveryZone.objects.update(is_active=False)
+
+
 def _shipping_address():
     return {"line1": "123 Test St", "city": "Kampala", "postal_code": "256", "country": "UG"}
 

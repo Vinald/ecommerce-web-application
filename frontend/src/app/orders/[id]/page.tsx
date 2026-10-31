@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Check, Clock, MapPin, Phone, Store, XCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -10,6 +10,7 @@ import { clientFetch } from "@/lib/client-api";
 import { formatPrice } from "@/lib/format";
 import { PAYMENT_LABELS, STATUS_STYLES, canCancel, statusLabel, timeline } from "@/lib/orders";
 import { ProductImage } from "@/components/product/ProductImage";
+import { PaymentPanel } from "@/components/orders/PaymentPanel";
 import type { Order } from "@/lib/types";
 
 function when(iso?: string) {
@@ -72,6 +73,8 @@ export default function OrderDetailPage() {
   const { user, loading } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const justPlaced = searchParams.get("placed") === "1" || searchParams.get("payment") === "return";
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -82,12 +85,15 @@ export default function OrderDetailPage() {
     if (!loading && !user) router.replace(`/login?next=/orders/${id}`);
   }, [loading, user, id, router]);
 
-  useEffect(() => {
-    if (!user) return;
+  const loadOrder = useCallback(() => {
     clientFetch<Order>(`/orders/${id}/`)
       .then(setOrder)
       .catch(() => setError("Order not found."));
-  }, [user, id]);
+  }, [id]);
+
+  useEffect(() => {
+    if (user) loadOrder();
+  }, [user, loadOrder]);
 
   if (loading || !user) return null;
   if (error) {
@@ -133,6 +139,7 @@ export default function OrderDetailPage() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
+          <PaymentPanel order={order} justPlaced={justPlaced} onPaid={loadOrder} />
           <section className={card}>
             <h2 className="mb-5 text-lg font-bold">Tracking</h2>
             <Timeline order={order} />
