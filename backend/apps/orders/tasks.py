@@ -81,3 +81,49 @@ def send_admin_new_order_notification(order_id: str) -> None:
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[settings.ADMIN_EMAIL],
     )
+
+
+def order_sms_text(order, event: str) -> str | None:
+    """The SMS for an order event, or None if this event doesn't get one. Kept short (one or two SMS segments)."""
+    from .models import Order
+
+    ref = f"#{str(order.id)[:8]}"
+    store = settings.BUSINESS_SHORT_NAME
+    due = f"UGX {order.total_cents:,}"
+    unpaid = order.payment_status != Order.PaymentStatus.PAID
+    track = f"{settings.FRONTEND_URL}/orders/{order.id}"
+
+    if event == "placed":
+        return f"{store}: Thanks! Order {ref} ({due}) received. We'll confirm it shortly. Track: {track}"
+    if event == Order.Status.CONFIRMED:
+        return f"{store}: Order {ref} is confirmed and being prepared."
+    if event == Order.Status.OUT_FOR_DELIVERY:
+        pay = f" Please have {due} ready." if unpaid else ""
+        return f"{store}: Order {ref} is out for delivery. Keep your phone on so the rider can reach you.{pay}"
+    if event == Order.Status.READY_FOR_PICKUP:
+        station = order.pickup_station
+        where = f" at {station.name}" if station else ""
+        hours = f" ({station.opening_hours})" if station and station.opening_hours else ""
+        pay = f" Pay {due} when you collect." if unpaid else ""
+        return f"{store}: Order {ref} is ready for pickup{where}{hours}.{pay}"
+    if event == Order.Status.DELIVERED:
+        return f"{store}: Order {ref} has been {'collected' if order.delivery_method == Order.DeliveryMethod.PICKUP else 'delivered'}. Thank you for shopping with us!"
+    if event == Order.Status.CANCELLED:
+        return f"{store}: Order {ref} has been cancelled. Questions? Reply or call us."
+    return None
+
+
+@shared_task
+def send_order_sms(order_id: str, event: str) -> None:
+    """Text the customer about an order event. No-op for in-store sales or orders without a usable phone number."""
+    from apps.core.sms import send_sms
+
+    from .models import Order
+
+    order = Order.objects.select_related("user", "pickup_station").filter(id=order_id).first()
+    if order is None or order.delivery_method == Order.DeliveryMethod.IN_STORE:
+        return
+    text = order_sms_text(order, event)
+    phone = order.contact_phone or order.user.phone_number
+    if text and phone:
+        send_sms(phone, text)
