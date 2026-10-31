@@ -1,8 +1,15 @@
 from django.contrib import admin, messages
 from rest_framework.exceptions import ValidationError
 
+from apps.core.admin import badge, ugx
+
 from .models import Order, OrderEvent, OrderItem
 from .services import mark_paid, transition_order
+
+STATUS_COLOURS = {
+    "pending": "amber", "confirmed": "blue", "packed": "indigo", "out_for_delivery": "blue",
+    "ready_for_pickup": "blue", "delivered": "green", "cancelled": "grey",
+}
 
 
 class OrderItemInline(admin.TabularInline):
@@ -59,7 +66,8 @@ def mark_selected_paid(modeladmin, request, queryset):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "status", "payment_status", "delivery_method", "channel", "total_cents", "created_at"]
+    list_display = ["order_number", "user", "status_badge", "payment_badge", "delivery_method", "channel", "total", "created_at"]
+    list_display_links = ["order_number"]
     list_filter = ["status", "payment_status", "delivery_method", "channel"]
     search_fields = ["id", "user__email", "contact_phone"]
     date_hierarchy = "created_at"
@@ -69,6 +77,25 @@ class OrderAdmin(admin.ModelAdmin):
         "status", "payment_status", "subtotal_cents", "delivery_fee_cents", "total_cents", "currency", "created_at",
     ]
     inlines = [OrderItemInline, OrderEventInline]
+    list_per_page = 50
+
+    @admin.display(description="Order", ordering="id")
+    def order_number(self, order):
+        return f"#{str(order.id)[:8]}"
+
+    @admin.display(description="Status", ordering="status")
+    def status_badge(self, order):
+        return badge(order.get_status_display(), STATUS_COLOURS.get(order.status, "grey"))
+
+    @admin.display(description="Payment", ordering="payment_status")
+    def payment_badge(self, order):
+        colour = {"paid": "green", "unpaid": "amber", "refunded": "grey"}.get(order.payment_status, "grey")
+        return badge(order.get_payment_status_display(), colour)
+
+    @admin.display(description="Total", ordering="total_cents")
+    def total(self, order):
+        return ugx(order.total_cents)
+
     actions = [
         _transition_action(Order.Status.CONFIRMED, "Confirmed"),
         _transition_action(Order.Status.PACKED, "Packed"),

@@ -1,0 +1,82 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{# Nald Store branding for the Django admin: logo, brand colours (light and dark), and shortcuts. #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" type="image/png" href="{% static 'brand/favicon.png' %}">
+<style>
+  :root, html[data-theme="light"] {
+    --primary: #2147ee;
+    --secondary: #1a35db;
+    --accent: #fdba74;
+    --primary-fg: #fff;
+    --header-color: #e0e7ff;
+    --header-branding-color: #fff;
+    --header-bg: #1a35db;
+    --header-link-color: #fff;
+    --breadcrumbs-fg: #c7d2fe;
+    --breadcrumbs-link-fg: #fff;
+    --breadcrumbs-bg: #2147ee;
+    --link-fg: #2147ee;
+    --link-hover-color: #1a35db;
+    --link-selected-fg: #1a35db;
+    --button-bg: #2147ee;
+    --button-hover-bg: #1a35db;
+    --default-button-bg: #ea580c;
+    --default-button-hover-bg: #c2410c;
+    --selected-row: #eef2ff;
+    --message-success-bg: #dcfce7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --primary: #3766f9;
+      --secondary: #1a35db;
+      --header-bg: #0f1e7a;
+      --breadcrumbs-bg: #1a2fa8;
+      --link-fg: #93b4ff;
+      --link-hover-color: #c7d6ff;
+      --button-bg: #3766f9;
+      --button-hover-bg: #2147ee;
+      --selected-row: #1e2a5a;
+    }
+  }
+  html[data-theme="dark"] {
+    --primary: #3766f9;
+    --secondary: #1a35db;
+    --header-bg: #0f1e7a;
+    --breadcrumbs-bg: #1a2fa8;
+    --link-fg: #93b4ff;
+    --link-hover-color: #c7d6ff;
+    --button-bg: #3766f9;
+    --button-hover-bg: #2147ee;
+    --selected-row: #1e2a5a;
+  }
+  #branding h1 { display: flex; align-items: center; gap: 10px; }
+  #branding img { height: 34px; width: auto; }
+  #branding .brand-name { font-weight: 700; letter-spacing: .01em; color: var(--header-branding-color); }
+  #user-tools a.store-link { border-bottom: none; text-decoration: underline; text-underline-offset: 3px; }
+  .module h2, .module caption, .inline-group h2 { background: var(--secondary); }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">
+    <h1>
+      <img src="{% static 'brand/logo-white.png' %}" alt="">
+      <span class="brand-name">{{ site_header|default:_('Django administration') }}</span>
+    </h1>
+  </a>
+</div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+
+{% block welcome-msg %}
+  <a class="store-link" href="{{ site_url }}/dashboard">Dashboard</a> /
+  {{ block.super }}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

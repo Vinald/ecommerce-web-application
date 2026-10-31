@@ -1,0 +1,7 @@
+{% extends "admin/index.html" %}
+{% load store_admin %}
+
+{% block content %}
+{% store_stats %}
+{{ block.super }}
+{% endblock %}
