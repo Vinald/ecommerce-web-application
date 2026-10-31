@@ -1,5 +1,10 @@
-from apps.catalog.models import ProductVariant
+from django.conf import settings
+from django.db import transaction
 from rest_framework import serializers
+
+from apps.catalog.models import ProductVariant
+
+from .models import Order, OrderEvent
 
 
 def price_and_reserve_items(items_data):
@@ -38,3 +43,71 @@ def price_and_reserve_items(items_data):
         priced_items.append((variant, quantity, unit_price))
 
     return total_cents, currency, priced_items
+
+
+# Allowed fulfilment moves. Payment is separate (see mark_paid).
+TRANSITIONS = {
+    Order.Status.PENDING: {Order.Status.CONFIRMED, Order.Status.CANCELLED},
+    Order.Status.CONFIRMED: {Order.Status.PACKED, Order.Status.CANCELLED},
+    Order.Status.PACKED: {Order.Status.OUT_FOR_DELIVERY, Order.Status.READY_FOR_PICKUP, Order.Status.CANCELLED},
+    Order.Status.OUT_FOR_DELIVERY: {Order.Status.DELIVERED},
+    Order.Status.READY_FOR_PICKUP: {Order.Status.DELIVERED},
+    Order.Status.DELIVERED: set(),
+    Order.Status.CANCELLED: set(),
+}
+
+EVENT_PLACED = "placed"
+EVENT_PAID = "paid"
+
+
+def record_event(order, status, *, by=None, note=""):
+    return OrderEvent.objects.create(order=order, status=status, note=note, created_by=by)
+
+
+def delivery_fee_for(subtotal, method, zone=None, station=None):
+    """Fee in UGX for the chosen delivery option; free over FREE_DELIVERY_THRESHOLD (if set)."""
+    if method == Order.DeliveryMethod.IN_STORE:
+        return 0
+    threshold = settings.FREE_DELIVERY_THRESHOLD
+    if threshold and subtotal >= threshold:
+        return 0
+    if method == Order.DeliveryMethod.PICKUP:
+        return station.fee if station else 0
+    return zone.fee if zone else 0
+
+
+def transition_order(order, new_status, *, by=None, note=""):
+    """
+    Move an order along its fulfilment lifecycle, recording a timeline event.
+    Cancelling puts the reserved stock back. Raises ValidationError for moves
+    that aren't allowed (e.g. delivered -> packed, or out for delivery on a
+    pickup order).
+    """
+    if new_status not in TRANSITIONS.get(order.status, set()):
+        raise serializers.ValidationError(f"Can't move an order from {order.get_status_display()} to {new_status}.")
+    if new_status == Order.Status.OUT_FOR_DELIVERY and order.delivery_method != Order.DeliveryMethod.DELIVERY:
+        raise serializers.ValidationError("Only home-delivery orders can go out for delivery.")
+    if new_status == Order.Status.READY_FOR_PICKUP and order.delivery_method != Order.DeliveryMethod.PICKUP:
+        raise serializers.ValidationError("Only pickup orders can be ready for pickup.")
+
+    with transaction.atomic():
+        if new_status == Order.Status.CANCELLED:
+            for item in order.items.select_related("variant"):
+                variant = ProductVariant.objects.select_for_update().get(pk=item.variant_id)
+                variant.stock_quantity += item.quantity
+                variant.save(update_fields=["stock_quantity"])
+        order.status = new_status
+        order.save(update_fields=["status", "updated_at"])
+        record_event(order, new_status, by=by, note=note)
+    return order
+
+
+def mark_paid(order, *, by=None, note=""):
+    """Record payment. A paid online order that was waiting on payment is confirmed automatically."""
+    with transaction.atomic():
+        order.payment_status = Order.PaymentStatus.PAID
+        order.save(update_fields=["payment_status", "updated_at"])
+        record_event(order, EVENT_PAID, by=by, note=note)
+        if order.status == Order.Status.PENDING:
+            transition_order(order, Order.Status.CONFIRMED, by=by, note="Payment received")
+    return order

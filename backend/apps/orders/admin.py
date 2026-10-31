@@ -1,6 +1,8 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from rest_framework.exceptions import ValidationError
 
-from .models import Order, OrderItem
+from .models import Order, OrderEvent, OrderItem
+from .services import mark_paid, transition_order
 
 
 class OrderItemInline(admin.TabularInline):
@@ -15,12 +17,64 @@ class OrderItemInline(admin.TabularInline):
         return False
 
 
+class OrderEventInline(admin.TabularInline):
+    model = OrderEvent
+    extra = 0
+    readonly_fields = ["status", "note", "created_by", "created_at"]
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+def _transition_action(new_status, label):
+    """Admin bulk action that moves each selected order through transition_order (keeps stock and timeline right)."""
+
+    def action(modeladmin, request, queryset):
+        moved, skipped = 0, []
+        for order in queryset:
+            try:
+                transition_order(order, new_status, by=request.user, note="Updated in admin")
+                moved += 1
+            except ValidationError as exc:
+                skipped.append(f"{str(order.id)[:8]}: {exc.detail[0]}")
+        if moved:
+            modeladmin.message_user(request, f"{moved} order(s) marked {label.lower()}.", messages.SUCCESS)
+        for reason in skipped:
+            modeladmin.message_user(request, reason, messages.WARNING)
+
+    action.__name__ = f"mark_{new_status}"
+    action.short_description = f"Mark selected as: {label}"
+    return action
+
+
+@admin.action(description="Mark selected as: Paid")
+def mark_selected_paid(modeladmin, request, queryset):
+    count = 0
+    for order in queryset.exclude(payment_status=Order.PaymentStatus.PAID):
+        mark_paid(order, by=request.user, note="Marked paid in admin")
+        count += 1
+    modeladmin.message_user(request, f"{count} order(s) marked paid.", messages.SUCCESS)
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "status", "channel", "total_cents", "currency", "created_at"]
-    list_filter = ["status", "channel", "currency"]
-    search_fields = ["id", "user__email"]
+    list_display = ["id", "user", "status", "payment_status", "delivery_method", "channel", "total_cents", "created_at"]
+    list_filter = ["status", "payment_status", "delivery_method", "channel"]
+    search_fields = ["id", "user__email", "contact_phone"]
     date_hierarchy = "created_at"
     list_select_related = ["user"]
-    readonly_fields = ["total_cents", "currency", "created_at"]
-    inlines = [OrderItemInline]
+    # Status changes go through the actions below so stock and the timeline stay correct.
+    readonly_fields = [
+        "status", "payment_status", "subtotal_cents", "delivery_fee_cents", "total_cents", "currency", "created_at",
+    ]
+    inlines = [OrderItemInline, OrderEventInline]
+    actions = [
+        _transition_action(Order.Status.CONFIRMED, "Confirmed"),
+        _transition_action(Order.Status.PACKED, "Packed"),
+        _transition_action(Order.Status.OUT_FOR_DELIVERY, "Out for delivery"),
+        _transition_action(Order.Status.READY_FOR_PICKUP, "Ready for pickup"),
+        _transition_action(Order.Status.DELIVERED, "Delivered"),
+        _transition_action(Order.Status.CANCELLED, "Cancelled"),
+        mark_selected_paid,
+    ]

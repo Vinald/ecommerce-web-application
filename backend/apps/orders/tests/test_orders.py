@@ -166,14 +166,15 @@ def test_cancel_pending_order_succeeds(auth_client, user):
     assert order.status == Order.Status.CANCELLED
 
 
-def test_cannot_cancel_non_pending_order(auth_client, user):
-    order = OrderFactory(user=user, status=Order.Status.PAID)
+def test_cannot_cancel_paid_or_packed_order(auth_client, user):
+    paid = OrderFactory(user=user, status=Order.Status.CONFIRMED, payment_status=Order.PaymentStatus.PAID)
+    packed = OrderFactory(user=user, status=Order.Status.PACKED)
 
-    res = auth_client.post(f"/api/v1/orders/{order.id}/cancel/")
-
-    assert res.status_code == 400
-    order.refresh_from_db()
-    assert order.status == Order.Status.PAID
+    for order in (paid, packed):
+        assert auth_client.post(f"/api/v1/orders/{order.id}/cancel/").status_code == 400
+        before = order.status
+        order.refresh_from_db()
+        assert order.status == before
 
 
 def test_cannot_cancel_another_users_order(auth_client, other_user):

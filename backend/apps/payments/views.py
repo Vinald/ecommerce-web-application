@@ -6,6 +6,8 @@ from rest_framework.response import Response
 
 from apps.orders.models import Order
 
+from apps.orders.services import mark_paid
+
 from .models import Payment
 from .services import create_payment_intent, verify_webhook
 
@@ -33,6 +35,10 @@ def stripe_webhook(request):
     if event["type"] == "payment_intent.succeeded":
         pi = event["data"]["object"]
         Payment.objects.filter(provider_reference=pi["id"]).update(status=Payment.Status.SUCCEEDED)
-        Order.objects.filter(payment__provider_reference=pi["id"]).update(status=Order.Status.PAID)
+        # Stripe retries webhooks, so only act on the first delivery.
+        for order in Order.objects.filter(payment__provider_reference=pi["id"]).exclude(
+            payment_status=Order.PaymentStatus.PAID
+        ):
+            mark_paid(order, note="Card payment (Stripe)")
 
     return HttpResponse(status=200)
