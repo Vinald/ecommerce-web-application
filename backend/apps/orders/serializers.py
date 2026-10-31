@@ -55,6 +55,7 @@ class OrderSerializer(serializers.ModelSerializer):
     payment = serializers.SerializerMethodField()
     voucher_code = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=32)
     voucher = serializers.SerializerMethodField()
+    returnable_until = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -62,7 +63,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "id", "status", "payment_status", "delivery_method", "delivery_zone", "pickup_station",
             "delivery_zone_detail", "pickup_station_detail", "contact_phone", "shipping_address",
             "subtotal_cents", "delivery_fee_cents", "discount_cents", "total_cents", "currency", "items", "events",
-            "payment", "voucher_code", "voucher", "created_at",
+            "payment", "voucher_code", "voucher", "returnable_until", "created_at",
         ]
         read_only_fields = [
             "id", "status", "payment_status", "subtotal_cents", "delivery_fee_cents", "discount_cents", "total_cents",
@@ -73,6 +74,11 @@ class OrderSerializer(serializers.ModelSerializer):
         if not items:
             raise serializers.ValidationError("Order must contain at least one item.")
         return items
+
+    def get_returnable_until(self, order):
+        from apps.returns.services import returnable_until
+
+        return returnable_until(order)
 
     def get_voucher(self, order):
         redemption = getattr(order, "voucher_redemption", None)

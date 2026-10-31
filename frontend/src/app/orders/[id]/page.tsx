@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/format";
 import { PAYMENT_LABELS, STATUS_STYLES, canCancel, statusLabel, timeline } from "@/lib/orders";
 import { ProductImage } from "@/components/product/ProductImage";
 import { PaymentPanel } from "@/components/orders/PaymentPanel";
+import { ReturnsSection } from "@/components/returns/ReturnsSection";
 import type { Order } from "@/lib/types";
 
 function when(iso?: string) {
@@ -239,6 +240,8 @@ export default function OrderDetailPage() {
               )}
             </section>
           )}
+
+          <ReturnsSection order={order} className={card} />
 
           {canCancel(order) && (
             <section className={card}>

@@ -101,7 +101,8 @@ export async function clientFetch<T>(path: string, init?: RequestInit): Promise<
     fetch(`${API_URL}${path}`, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        // FormData (file uploads) sets its own multipart Content-Type with the boundary.
+        ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(init?.headers ?? {}),
       },
