@@ -1,0 +1,545 @@
+{
+ "_comment": "Extra demo photos from Wikimedia Commons, downloaded on demand by `manage.py fetch_demo_images` into demo_images/downloaded/. Each entry keeps its author and license for attribution.",
+ "images": [
+  {
+   "file": "powerbank-1.jpg",
+   "group": "powerbank",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Human_Creations_Portable_USB_charger_4_2019-05-15.jpg/960px-Human_Creations_Portable_USB_charger_4_2019-05-15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Human_Creations_Portable_USB_charger_4_2019-05-15.jpg",
+   "author": "FASTILY",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "powerbank-2.jpg",
+   "group": "powerbank",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Human_Creations_Portable_USB_charger_1_2019-05-15.jpg/960px-Human_Creations_Portable_USB_charger_1_2019-05-15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Human_Creations_Portable_USB_charger_1_2019-05-15.jpg",
+   "author": "FASTILY",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "charger-1.jpg",
+   "group": "charger",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/USB_power_adapter_for_Apple_iPod%2C_Model_A1205%2C_by_Foxlink_Technology_Ltd-1048.jpg/960px-USB_power_adapter_for_Apple_iPod%2C_Model_A1205%2C_by_Foxlink_Technology_Ltd-1048.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:USB_power_adapter_for_Apple_iPod,_Model_A1205,_by_Foxlink_Technology_Ltd-1048.jpg",
+   "author": "Raimond Spekking",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "charger-2.jpg",
+   "group": "charger",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Apple_5W_USB_Power_Adapter_%284935%29.jpg/960px-Apple_5W_USB_Power_Adapter_%284935%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Apple_5W_USB_Power_Adapter_(4935).jpg",
+   "author": "Gregory Varnum",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "smartwatch-1.jpg",
+   "group": "smartwatch",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Smartwatch-health2.png/960px-Smartwatch-health2.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Smartwatch-health2.png",
+   "author": "Eschenzweig",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "smartwatch-2.jpg",
+   "group": "smartwatch",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Audi-LG_WebOS_Smartwatch_Prototype_%2816676003760%29.jpg/960px-Audi-LG_WebOS_Smartwatch_Prototype_%2816676003760%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Audi-LG_WebOS_Smartwatch_Prototype_(16676003760).jpg",
+   "author": "Maurizio Pesce from Milan, Italia",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "file": "monitor-1.jpg",
+   "group": "monitor",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/EIZO_Foris_FG2421_VGA_computer_monitor_displaying_test_pattern.png/960px-EIZO_Foris_FG2421_VGA_computer_monitor_displaying_test_pattern.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:EIZO_Foris_FG2421_VGA_computer_monitor_displaying_test_pattern.png",
+   "author": "Lucasbosch",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "monitor-2.jpg",
+   "group": "monitor",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Computer_display%2C_Rostov-on-Don%2C_Russia.jpg/960px-Computer_display%2C_Rostov-on-Don%2C_Russia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Computer_display,_Rostov-on-Don,_Russia.jpg",
+   "author": "Vyacheslav Argenberg",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "keyboard-1.jpg",
+   "group": "keyboard",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Rii_RT-MWK01_mini_wireless_keyboard_HS5.jpg/960px-Rii_RT-MWK01_mini_wireless_keyboard_HS5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Rii_RT-MWK01_mini_wireless_keyboard_HS5.jpg",
+   "author": "Hayden Schiff",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "keyboard-2.jpg",
+   "group": "keyboard",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Rii_RT-MWK01_mini_wireless_keyboard_HS1.jpg/960px-Rii_RT-MWK01_mini_wireless_keyboard_HS1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Rii_RT-MWK01_mini_wireless_keyboard_HS1.jpg",
+   "author": "Hayden Schiff",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "router-1.jpg",
+   "group": "router",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/ELECOM_WRC-300FEBK_WPS_WiFi_router_2.jpg/960px-ELECOM_WRC-300FEBK_WPS_WiFi_router_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:ELECOM_WRC-300FEBK_WPS_WiFi_router_2.jpg",
+   "author": "Syced",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+   "file": "router-2.jpg",
+   "group": "router",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/ELECOM_WRC-300FEBK_WPS_WiFi_router.jpg/960px-ELECOM_WRC-300FEBK_WPS_WiFi_router.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:ELECOM_WRC-300FEBK_WPS_WiFi_router.jpg",
+   "author": "Syced",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+   "file": "router-3.jpg",
+   "group": "router",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Netgear_N300_wireless_router_n03.jpg/960px-Netgear_N300_wireless_router_n03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Netgear_N300_wireless_router_n03.jpg",
+   "author": "Marie-Lan Nguyen",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5"
+  },
+  {
+   "file": "headphones-1.jpg",
+   "group": "headphones",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Bose_QuietComfort_25_Acoustic_Noise_Cancelling_Headphones_with_Carry_Case.jpg/960px-Bose_QuietComfort_25_Acoustic_Noise_Cancelling_Headphones_with_Carry_Case.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_25_Acoustic_Noise_Cancelling_Headphones_with_Carry_Case.jpg",
+   "author": "Florian Fuchs",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+   "file": "headphones-2.jpg",
+   "group": "headphones",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/2023_S%C5%82uchawki_Sony_WI-XB400_%281%29.jpg/960px-2023_S%C5%82uchawki_Sony_WI-XB400_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:2023_S%C5%82uchawki_Sony_WI-XB400_(1).jpg",
+   "author": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "camera-1.jpg",
+   "group": "camera",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/2016_Sony_DSLR-A700.jpg/960px-2016_Sony_DSLR-A700.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:2016_Sony_DSLR-A700.jpg",
+   "author": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "camera-2.jpg",
+   "group": "camera",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Nikon_DSLR_camera_D850.jpg/960px-Nikon_DSLR_camera_D850.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Nikon_DSLR_camera_D850.jpg",
+   "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a ",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+   "file": "commsmodule-1.jpg",
+   "group": "commsmodule",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/ESP8266_module_02.jpg/960px-ESP8266_module_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:ESP8266_module_02.jpg",
+   "author": "Suyash Dwivedi",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "commsmodule-2.jpg",
+   "group": "commsmodule",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/ESP8266_E-01_%28top%29.jpg/960px-ESP8266_E-01_%28top%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:ESP8266_E-01_(top).jpg",
+   "author": "Zeptomoon",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "sandals-1.jpg",
+   "group": "sandals",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Slide_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "source": "https://commons.wikimedia.org/wiki/File:Slide_shoes.jpg",
+   "author": "Quistnix at Dutch Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+   "file": "dress-1.jpg",
+   "group": "dress",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Tamara_Taylor_wearing_Mark_Belford_%E2%80%93_Heart_and_Stroke_Foundation_-_The_Heart_Truth_celebrity_fashion_show_-_Red_Dress_-_Red_Gown_-_Thursday_February_8%2C_2012_-_Creative_Commons.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "source": "https://commons.wikimedia.org/wiki/File:Tamara_Taylor_wearing_Mark_Belford_%E2%80%93_Heart_and_Stroke_Foundation_-_The_Heart_Truth_celebrity_fashion_show_-_Red_Dress_-_Red_Gown_-_Thursday_February_8,_2012_-_Creative_Commons.jpg",
+   "author": "Jason Hargrove",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "file": "jeans-1.jpg",
+   "group": "jeans",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Wrangler_13MWZ_jeans_back_detail_%282026-01-27%29_2.jpg/960px-Wrangler_13MWZ_jeans_back_detail_%282026-01-27%29_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Wrangler_13MWZ_jeans_back_detail_(2026-01-27)_2.jpg",
+   "author": "Olgierd Rudak",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "jeans-2.jpg",
+   "group": "jeans",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Broken_twill_denim_Wrangler_13MWZ_jeans_%282026-01-21%29.jpg/960px-Broken_twill_denim_Wrangler_13MWZ_jeans_%282026-01-21%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Broken_twill_denim_Wrangler_13MWZ_jeans_(2026-01-21).jpg",
+   "author": "Olgierd Rudak",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "accessories-1.jpg",
+   "group": "accessories",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/2008-07-27_Sunglasses.jpg/960px-2008-07-27_Sunglasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:2008-07-27_Sunglasses.jpg",
+   "author": "Ildar Sagdejev (Specious)",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "accessories-2.jpg",
+   "group": "accessories",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Sunglasses_in_Mexico.jpg/960px-Sunglasses_in_Mexico.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunglasses_in_Mexico.jpg",
+   "author": "BORNTHISWAYMEDIA",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "microwave-1.jpg",
+   "group": "microwave",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Microwave_oven_flashon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "source": "https://commons.wikimedia.org/wiki/File:Microwave_oven_flashon.jpg",
+   "author": "Wrightmt",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  {
+   "file": "microwave-2.jpg",
+   "group": "microwave",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Microwave_Oven.jpg/960px-Microwave_Oven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Microwave_Oven.jpg",
+   "author": "Srini297",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "fridge-1.jpg",
+   "group": "fridge",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/US_Domestic_Refrigerator_-_Frigidaire.jpg/960px-US_Domestic_Refrigerator_-_Frigidaire.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:US_Domestic_Refrigerator_-_Frigidaire.jpg",
+   "author": "Infrogmation of New Orleans",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "fridge-2.jpg",
+   "group": "fridge",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Panasonic_HOME_REFRIGERATOR_NR-C320WP-N.jpg/960px-Panasonic_HOME_REFRIGERATOR_NR-C320WP-N.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Panasonic_HOME_REFRIGERATOR_NR-C320WP-N.jpg",
+   "author": "Dinkun Chen",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "smallappliance-1.jpg",
+   "group": "smallappliance",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Electric_steam_iron.jpg/960px-Electric_steam_iron.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Electric_steam_iron.jpg",
+   "author": "Colin",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+   "file": "smallappliance-2.jpg",
+   "group": "smallappliance",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Walton_electric_iron.jpg/960px-Walton_electric_iron.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Walton_electric_iron.jpg",
+   "author": "Nafis Fuad Ayon",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "bedding-1.jpg",
+   "group": "bedding",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Bed_in_Seattle_hotel.jpg/960px-Bed_in_Seattle_hotel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Bed_in_Seattle_hotel.jpg",
+   "author": "Liz Lawley",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+   "file": "haircare-1.jpg",
+   "group": "haircare",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Dove_shampoo_bottle.jpg/960px-Dove_shampoo_bottle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Dove_shampoo_bottle.jpg",
+   "author": "Ranjima np",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+   "file": "haircare-2.jpg",
+   "group": "haircare",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Care_peach_shampoo_%282019%29_05.jpg/960px-Care_peach_shampoo_%282019%29_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Care_peach_shampoo_(2019)_05.jpg",
+   "author": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons.(Want to use this image?)",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "healthcare-1.jpg",
+   "group": "healthcare",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/2024_Szczoteczka_do_z%C4%99b%C3%B3w_Oral-B_Pro_3_3000_%282%29.jpg/960px-2024_Szczoteczka_do_z%C4%99b%C3%B3w_Oral-B_Pro_3_3000_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:2024_Szczoteczka_do_z%C4%99b%C3%B3w_Oral-B_Pro_3_3000_(2).jpg",
+   "author": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "healthcare-2.jpg",
+   "group": "healthcare",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Oral-B_Pro_2_2500_Electric_Toothbrush_-_41646996702.jpg/960px-Oral-B_Pro_2_2500_Electric_Toothbrush_-_41646996702.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Oral-B_Pro_2_2500_Electric_Toothbrush_-_41646996702.jpg",
+   "author": "electricteeth",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "file": "groceries-1.jpg",
+   "group": "groceries",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Sugar%2C_Downpatrick%2C_September_2010.JPG/960px-Sugar%2C_Downpatrick%2C_September_2010.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Sugar,_Downpatrick,_September_2010.JPG",
+   "author": "Ardfern",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+   "file": "beverage-1.jpg",
+   "group": "beverage",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Coffee_Warmer_Pump_Jar_Filled_With_Coffee.jpg/960px-Coffee_Warmer_Pump_Jar_Filled_With_Coffee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Coffee_Warmer_Pump_Jar_Filled_With_Coffee.jpg",
+   "author": "Georgi Petrov",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+   "file": "beverage-2.jpg",
+   "group": "beverage",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Roasted_coffee_beans_in_a_jar._01.jpg/960px-Roasted_coffee_beans_in_a_jar._01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans_in_a_jar._01.jpg",
+   "author": "A S M Jobaer",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "household-1.jpg",
+   "group": "household",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Laundry_detergent_pods.jpg/960px-Laundry_detergent_pods.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Laundry_detergent_pods.jpg",
+   "author": "ajcespedes",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+   "file": "snacks-1.jpg",
+   "group": "snacks",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Box_of_Kellog%27s_Krave_Double_Chocolate_cereal.jpg/960px-Box_of_Kellog%27s_Krave_Double_Chocolate_cereal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Box_of_Kellog%27s_Krave_Double_Chocolate_cereal.jpg",
+   "author": "VarunRajendran",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "ball-1.jpg",
+   "group": "ball",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Giant_Soccer_Ball.jpg/960px-Giant_Soccer_Ball.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Giant_Soccer_Ball.jpg",
+   "author": "A. Scott Fulkerson",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "ball-2.jpg",
+   "group": "ball",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Molten_soccer_ball.jpg/960px-Molten_soccer_ball.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Molten_soccer_ball.jpg",
+   "author": "Vee Satayamas",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "outdoor-1.jpg",
+   "group": "outdoor",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Cube%2C_Cyclingworld_Europe_2024%2C_Meerbusch_%28P1180003%29.jpg/960px-Cube%2C_Cyclingworld_Europe_2024%2C_Meerbusch_%28P1180003%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Cube,_Cyclingworld_Europe_2024,_Meerbusch_(P1180003).jpg",
+   "author": "Matti Blume",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+  },
+  {
+   "file": "outdoor-2.jpg",
+   "group": "outdoor",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Mountain_bike_downhill_06.jpg/960px-Mountain_bike_downhill_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Mountain_bike_downhill_06.jpg",
+   "author": "Stickansol",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "smartphone-1.jpg",
+   "group": "smartphone",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Nexus_4.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "source": "https://commons.wikimedia.org/wiki/File:Nexus_4.png",
+   "author": "developer.android.com",
+   "license": "CC BY 2.5",
+   "license_url": "https://creativecommons.org/licenses/by/2.5"
+  },
+  {
+   "file": "smartphone-2.jpg",
+   "group": "smartphone",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg/960px-Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg",
+   "author": "Acabashi",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "smartphone-3.jpg",
+   "group": "smartphone",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Samsung_galaxy_young.jpg/960px-Samsung_galaxy_young.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Samsung_galaxy_young.jpg",
+   "author": "Joydeep",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+   "file": "laptop-1.jpg",
+   "group": "laptop",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/IBM_Thinkpad_R51.jpg/960px-IBM_Thinkpad_R51.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:IBM_Thinkpad_R51.jpg",
+   "author": "André Karwath aka Aka",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "laptop-2.jpg",
+   "group": "laptop",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Laptop_der_Marke_exone_go_20240203_HOF06886_RAW-Export_000276.png/960px-Laptop_der_Marke_exone_go_20240203_HOF06886_RAW-Export_000276.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Laptop_der_Marke_exone_go_20240203_HOF06886_RAW-Export_000276.png",
+   "author": "PantheraLeo1359531",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "sneakers-1.jpg",
+   "group": "sneakers",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/2023_Adidas_Yeezy_350_V2_EF2905_%281%29.jpg/960px-2023_Adidas_Yeezy_350_V2_EF2905_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:2023_Adidas_Yeezy_350_V2_EF2905_(1).jpg",
+   "author": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "sneakers-2.jpg",
+   "group": "sneakers",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Haxby_Collective_%2824185585463%29.jpg/960px-Haxby_Collective_%2824185585463%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Haxby_Collective_(24185585463).jpg",
+   "author": "Robert Sheie from Minneapolis, USA",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "file": "sneakers-3.jpg",
+   "group": "sneakers",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/North_Star_sneakers_%282%29.jpg/960px-North_Star_sneakers_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:North_Star_sneakers_(2).jpg",
+   "author": "Sherwin",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "tshirt-1.jpg",
+   "group": "tshirt",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Ambigram_Ideal%2C_polysymmetrical_logo_printed_on_a_green_T-shirt.jpg/960px-Ambigram_Ideal%2C_polysymmetrical_logo_printed_on_a_green_T-shirt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Ambigram_Ideal,_polysymmetrical_logo_printed_on_a_green_T-shirt.jpg",
+   "author": "Basile Morin",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "watch-1.jpg",
+   "group": "watch",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sonata_wrist_watch.jpg/960px-Sonata_wrist_watch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Sonata_wrist_watch.jpg",
+   "author": "Joydeep",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+   "file": "watch-2.jpg",
+   "group": "watch",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Fossil_wrist_watch_2022.jpg/960px-Fossil_wrist_watch_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Fossil_wrist_watch_2022.jpg",
+   "author": "Cvmontuy",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "file": "speaker-1.jpg",
+   "group": "speaker",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/JBL_Flip_3_bluetooth_speaker_%28DSCF2653%29.jpg/960px-JBL_Flip_3_bluetooth_speaker_%28DSCF2653%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:JBL_Flip_3_bluetooth_speaker_(DSCF2653).jpg",
+   "author": "Trougnouf",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "file": "speaker-2.jpg",
+   "group": "speaker",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/JBL_CHARGE3_%E3%81%A8%E3%81%84%E3%81%86_Portable_Bluetooth_Speaker_%E3%80%81%E7%96%B2%E3%82%8C%E3%81%AA%E3%81%84%E9%9F%B3%E3%81%A7%E3%81%99%E3%81%AD%E3%80%82%E8%BB%8A%E8%BC%89%E3%81%99%E3%82%8B%E3%82%88%EF%BC%81_%2828494681635%29.jpg/960px-JBL_CHARGE3_%E3%81%A8%E3%81%84%E3%81%86_Portable_Bluetooth_Speaker_%E3%80%81%E7%96%B2%E3%82%8C%E3%81%AA%E3%81%84%E9%9F%B3%E3%81%A7%E3%81%99%E3%81%AD%E3%80%82%E8%BB%8A%E8%BC%89%E3%81%99%E3%82%8B%E3%82%88%EF%BC%81_%2828494681635%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:JBL_CHARGE3_%E3%81%A8%E3%81%84%E3%81%86_Portable_Bluetooth_Speaker_%E3%80%81%E7%96%B2%E3%82%8C%E3%81%AA%E3%81%84%E9%9F%B3%E3%81%A7%E3%81%99%E3%81%AD%E3%80%82%E8%BB%8A%E8%BC%89%E3%81%99%E3%82%8B%E3%82%88%EF%BC%81_(28494681635).jpg",
+   "author": "Masahiko OHKUBO from Kobe, Japan",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "file": "bag-1.jpg",
+   "group": "bag",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Plecak_Hiker_50_L_HiMountain.jpg/960px-Plecak_Hiker_50_L_HiMountain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Plecak_Hiker_50_L_HiMountain.jpg",
+   "author": "WrS.tm.pl",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+   "file": "tablet-1.jpg",
+   "group": "tablet",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Tablet_computer.jpg/960px-Tablet_computer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": "https://commons.wikimedia.org/wiki/File:Tablet_computer.jpg",
+   "author": "KK IN HK",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ ]
+}

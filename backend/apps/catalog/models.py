@@ -10,6 +10,8 @@ class Category(TimeStampedModel):
     image = models.ImageField(upload_to="categories/", blank=True)
     # Lower numbers show first in the storefront's department nav and tiles.
     position = models.PositiveSmallIntegerField(default=0)
+    # Rows created by `manage.py seed_demo`; `seed_demo --clear` removes only these.
+    is_demo = models.BooleanField(default=False, db_index=True, editable=False)
 
     class Meta:
         verbose_name_plural = "categories"
@@ -22,6 +24,8 @@ class Category(TimeStampedModel):
 class Brand(TimeStampedModel):
     name = models.CharField(max_length=120)
     slug = models.SlugField(unique=True)
+    # Rows created by `manage.py seed_demo`; `seed_demo --clear` removes only these.
+    is_demo = models.BooleanField(default=False, db_index=True, editable=False)
 
     def __str__(self):
         return self.name
@@ -39,6 +43,8 @@ class Product(TimeStampedModel):
     currency = models.CharField(max_length=3, default="UGX")
     is_active = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
+    # Rows created by `manage.py seed_demo`; `seed_demo --clear` removes only these.
+    is_demo = models.BooleanField(default=False, db_index=True, editable=False)
 
     class Meta:
         indexes = [models.Index(fields=["slug"]), models.Index(fields=["is_active"])]

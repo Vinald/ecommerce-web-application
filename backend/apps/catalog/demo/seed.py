@@ -1,0 +1,264 @@
+"""
+Seeding and clearing demo data. Everything created here is flagged
+`is_demo=True` (products, categories, brands) or belongs to the demo
+customer (orders), so `clear()` never touches real store data.
+"""
+
+import random
+from dataclasses import dataclass
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from django.utils.text import slugify
+
+from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant
+from apps.orders.models import Order, OrderItem
+
+from . import generator
+from .curated import CURATED_PRODUCTS, DEMO_SALES, DEPARTMENTS, SUBCATEGORIES
+from .images import DEMO_IMAGES_DIR, MEDIA_PREFIX, DemoMedia, delete_stored_demo_media, photos_for
+
+DEMO_CUSTOMER_EMAIL = "demo.customer@example.com"
+DEMO_SHIPPING_ADDRESS = {
+    "line1": "Plot 22 Bombo Road",
+    "line2": "",
+    "city": "Kampala",
+    "region": "Central Region",
+    "postal_code": "",
+    "country": "UG",
+}
+CURATED_BRAND_NAMES = {
+    "raspberry-pi": "Raspberry Pi",
+    "arduino": "Arduino",
+    "espressif": "Espressif",
+    "kingston": "Kingston",
+    "jbl": "JBL",
+    "philips": "Philips",
+}
+MAX_GENERATED_ORDERS = 300
+
+
+@dataclass
+class ClearResult:
+    products: int = 0
+    deactivated: int = 0
+    categories: int = 0
+    brands: int = 0
+    orders: int = 0
+    files: int = 0
+
+
+@dataclass
+class SeedResult:
+    products: int = 0
+    skipped: int = 0
+    variants: int = 0
+    images: int = 0
+    orders: int = 0
+
+
+def _delete_legacy_file(field_file):
+    """Files from older seeds live outside MEDIA_PREFIX; delete them one by one."""
+    if field_file and not field_file.name.startswith(f"{MEDIA_PREFIX}/"):
+        field_file.delete(save=False)
+
+
+def adopt_legacy():
+    """
+    Flag demo rows created before `is_demo` existed (by the old seed_demo), by
+    matching the curated catalog's slugs, so clear() can remove them. Opt-in
+    via `seed_demo --adopt-legacy`, since a real product could share a slug.
+    """
+    category_slugs = [slug for slug, _ in DEPARTMENTS] + [slug for slug, _, _ in SUBCATEGORIES]
+    return (
+        Product.objects.filter(slug__in=[p["slug"] for p in CURATED_PRODUCTS], is_demo=False).update(is_demo=True)
+        + Category.objects.filter(slug__in=category_slugs, is_demo=False).update(is_demo=True)
+        + Brand.objects.filter(slug__in=CURATED_BRAND_NAMES.keys(), is_demo=False).update(is_demo=True)
+    )
+
+
+def clear():
+    result = ClearResult()
+    demo_users = get_user_model().objects.filter(email=DEMO_CUSTOMER_EMAIL)
+
+    demo_orders = Order.objects.filter(user__in=demo_users)
+    result.orders = demo_orders.count()
+    demo_orders.delete()
+
+    demo_products = Product.objects.filter(is_demo=True)
+    # A real order may reference a demo product (e.g. a test purchase in dev).
+    # Deleting it would break that order, so hide it from the store instead.
+    in_real_orders = demo_products.filter(variants__orderitem__isnull=False).distinct()
+    result.deactivated = in_real_orders.update(is_active=False)
+    deletable = demo_products.exclude(pk__in=in_real_orders.values("pk"))
+    for image in ProductImage.objects.filter(product__in=deletable):
+        _delete_legacy_file(image.image)
+    result.products = deletable.count()
+    deletable.delete()
+
+    # Sub-categories first, then their parents, skipping any still in use.
+    while True:
+        empty = Category.objects.filter(is_demo=True, products__isnull=True, children__isnull=True)
+        if not empty.exists():
+            break
+        for category in empty:
+            _delete_legacy_file(category.image)
+        result.categories += empty.count()
+        empty.delete()
+
+    empty_brands = Brand.objects.filter(is_demo=True, products__isnull=True)
+    result.brands = empty_brands.count()
+    empty_brands.delete()
+
+    demo_users.filter(orders__isnull=True).delete()
+    result.files = delete_stored_demo_media()
+    return result
+
+
+def seed(extra_products=0, images=True):
+    """Seed the curated catalog plus `extra_products` generated ones. Call clear() first."""
+    result = SeedResult()
+    media = DemoMedia(enabled=images)
+
+    categories = {}
+
+    def ensure_category(slug, name, parent, position):
+        category = Category.objects.filter(slug=slug).first()
+        if category is None:
+            stored = media.store(DEMO_IMAGES_DIR / f"category-{slug}.jpg")
+            category = Category.objects.create(
+                slug=slug, name=name, parent=parent, position=position, is_demo=True, image=stored or ""
+            )
+        categories[slug] = category
+
+    for position, (slug, name) in enumerate(DEPARTMENTS):
+        ensure_category(slug, name, None, position)
+    for position, (slug, name, parent_slug) in enumerate(SUBCATEGORIES):
+        ensure_category(slug, name, categories[parent_slug], position)
+
+    brands = {}
+
+    def brand_for(name):
+        if not name:
+            return None
+        slug = slugify(name)
+        if slug not in brands:
+            brands[slug] = Brand.objects.filter(slug=slug).first() or Brand.objects.create(slug=slug, name=name, is_demo=True)
+        return brands[slug]
+
+    taken_slugs = set(Product.objects.values_list("slug", flat=True))
+    taken_skus = set(ProductVariant.objects.values_list("sku", flat=True))
+
+    # Normalise curated and generated products into one shape.
+    specs = []
+    for data in CURATED_PRODUCTS:
+        if data["slug"] in taken_slugs or any(v["sku"] in taken_skus for v in data["variants"]):
+            result.skipped += 1  # a real product already uses this slug/SKU: leave it alone
+            continue
+        photo = DEMO_IMAGES_DIR / f"{data['slug']}.jpg"
+        specs.append({
+            **{k: v for k, v in data.items() if k not in ("category", "brand")},
+            "category_slug": data["category"],
+            "brand_name": CURATED_BRAND_NAMES.get(data.get("brand")),
+            "photos": [photo] if photo.exists() else [],
+        })
+    curated_slugs = {s["slug"] for s in specs}
+    curated_skus = {v["sku"] for s in specs for v in s["variants"]}
+
+    generated = generator.generate(
+        extra_products, taken_slugs=taken_slugs | curated_slugs, taken_skus=taken_skus | curated_skus
+    )
+    for index, spec in enumerate(generated):
+        group = photos_for(spec.pop("photo_group"))
+        # 1-3 photos per product, rotated so neighbours don't all lead with the same one.
+        count = min(len(group), 1 + index % 3)
+        spec["photos"] = [group[(index + i) % len(group)] for i in range(count)] if group else []
+        specs.append(spec)
+
+    products, variants, product_images = [], [], []
+    for spec in specs:
+        product = Product(
+            category=categories[spec["category_slug"]],
+            brand=brand_for(spec["brand_name"]),
+            name=spec["name"],
+            slug=spec["slug"],
+            description=spec["description"],
+            price=spec["price"],
+            compare_at_price=spec.get("compare_at_price"),
+            is_featured=spec.get("is_featured", False),
+            is_demo=True,
+        )
+        products.append((product, spec))
+        for variant in spec["variants"]:
+            variants.append(ProductVariant(product=product, **variant))
+        for position, path in enumerate(spec["photos"]):
+            stored = media.store(path)
+            if stored:
+                product_images.append(ProductImage(product=product, image=stored, alt_text=spec["name"], position=position))
+
+    Product.objects.bulk_create([p for p, _ in products], batch_size=500)
+    ProductVariant.objects.bulk_create(variants, batch_size=1000)
+    ProductImage.objects.bulk_create(product_images, batch_size=1000)
+
+    # created_at is auto_now_add, so backdate generated products afterwards to
+    # spread "New arrivals" over the last six months.
+    backdated = []
+    for product, spec in products:
+        if "created_at" in spec:
+            product.created_at = spec["created_at"]
+            backdated.append(product)
+    Product.objects.bulk_update(backdated, ["created_at"], batch_size=500)
+
+    result.products, result.variants, result.images = len(products), len(variants), len(product_images)
+    result.orders = _seed_orders({v.sku: v for v in variants}, generated_variants=[v for v in variants if v.sku.startswith("DMO-")])
+    return result
+
+
+def _seed_orders(variants_by_sku, generated_variants):
+    """Demo orders so best sellers and order history have data. Order side effects (emails) only run from API views."""
+    user_model = get_user_model()
+    customer, created = user_model.objects.get_or_create(
+        email=DEMO_CUSTOMER_EMAIL,
+        defaults={"username": DEMO_CUSTOMER_EMAIL, "first_name": "Demo", "last_name": "Customer"},
+    )
+    if created:
+        customer.set_unusable_password()
+        customer.save(update_fields=["password"])
+
+    rng = random.Random(7)
+    now = timezone.now()
+    baskets = [[(variants_by_sku[sku], qty)] for sku, qty in DEMO_SALES if sku in variants_by_sku]
+
+    in_stock = [v for v in generated_variants if v.stock_quantity > 0]
+    if in_stock:
+        # A small set of popular items gets most of the sales, like a real store.
+        popular = rng.sample(in_stock, k=min(60, len(in_stock)))
+        for _ in range(min(MAX_GENERATED_ORDERS, len(generated_variants) // 3)):
+            picks = [
+                rng.choice(popular) if rng.random() < 0.7 else rng.choice(in_stock)
+                for _ in range(rng.choice([1, 1, 1, 2, 2, 3]))
+            ]
+            baskets.append([(v, rng.choice([1, 1, 1, 2, 3])) for v in picks])
+
+    statuses = [Order.Status.PAID] * 5 + [Order.Status.FULFILLED] * 4 + [Order.Status.PENDING]
+    orders, items = [], []
+    for basket in baskets:
+        lines = [(v, qty, v.price_override_cents or v.product.price) for v, qty in basket]
+        order = Order(
+            user=customer,
+            status=rng.choice(statuses),
+            channel=Order.Channel.POS if rng.random() < 0.15 else Order.Channel.ONLINE,
+            total_cents=sum(qty * price for _, qty, price in lines),
+            currency="UGX",
+            shipping_address=DEMO_SHIPPING_ADDRESS,
+        )
+        orders.append(order)
+        items += [OrderItem(order=order, variant=v, quantity=qty, unit_price=price) for v, qty, price in lines]
+
+    Order.objects.bulk_create(orders, batch_size=500)
+    OrderItem.objects.bulk_create(items, batch_size=1000)
+    for order in orders:
+        order.created_at = now - timedelta(days=rng.uniform(0, 120))
+    Order.objects.bulk_update(orders, ["created_at"], batch_size=500)
+    return len(orders)

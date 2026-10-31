@@ -29,6 +29,25 @@ docker compose exec backend python manage.py createsuperuser
 
 The Django admin login form asks for **email**, not username, since the custom `User` model uses email as the login field.
 
+### Demo data (optional)
+
+A fresh install starts with an **empty store**: add departments, brands, and products in the admin. To fill it with demo data instead:
+
+```bash
+# Optional: download ~60 extra demo photos (Wikimedia Commons, see manifest.json) for more variety
+docker compose exec backend python manage.py fetch_demo_images
+
+docker compose exec backend python manage.py seed_demo                  # 36 hand-written products
+docker compose exec backend python manage.py seed_demo --products 1000  # plus ~1,000 generated ones
+docker compose exec backend python manage.py seed_demo --clear          # remove all demo data
+```
+
+- Demo rows are flagged `is_demo` (filterable in the admin). `--clear` and re-seeding only ever delete those, plus the demo customer's orders. Your real products, categories, brands, and orders are never touched.
+- If a real order references a demo product, that product is hidden (`is_active=False`) instead of deleted, so the order stays intact.
+- `--no-images` skips photos (faster). The command refuses to run when `DEBUG` is off unless you pass `--force`.
+- Seeded before demo flags existed? Run `seed_demo --adopt-legacy` once to mark that older demo data so it can be cleared.
+- Generated products use real brands and model names with illustrative prices. Demo photos are CC-licensed; credits are in `backend/apps/catalog/demo_images/CREDITS.md` and `manifest.json`.
+
 ### Running tests
 
 ```bash

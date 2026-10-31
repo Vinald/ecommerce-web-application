@@ -24,3 +24,6 @@ backend/.venv/
 # Editors
 .vscode/
 .idea/
+
+# Demo photos downloaded on demand by `manage.py fetch_demo_images`
+backend/apps/catalog/demo_images/downloaded/
