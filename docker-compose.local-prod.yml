@@ -54,7 +54,7 @@ services:
 
   celery:
     <<: *backend
-    command: celery -A config worker -l info --concurrency=2
+    command: celery -A config worker -B -l info --concurrency=2 -s /tmp/celerybeat-schedule
     environment:
       <<: *backend-env
       SKIP_MIGRATIONS: "1"

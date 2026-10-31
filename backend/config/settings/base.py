@@ -115,6 +115,11 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TASK_TIME_LIMIT = 5 * 60
+# Periodic jobs. Run by the worker's embedded beat (`celery worker -B`), fine
+# for a single worker; move to a separate `celery beat` service if you scale out.
+CELERY_BEAT_SCHEDULE = {
+    "abandoned-cart-reminders": {"task": "apps.orders.tasks.send_abandoned_cart_reminders", "schedule": 60 * 60},
+}
 
 # ---- DRF ----
 REST_FRAMEWORK = {

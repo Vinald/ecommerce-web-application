@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { clientFetch } from "@/lib/client-api";
 
 export type CartItem = {
   variantId: string;
@@ -52,6 +54,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
+
+  // Signed in: keep a server copy so the cart follows the customer across
+  // devices (and powers the abandoned-cart reminder email). On sign-in, an
+  // empty local cart is restored from the server; otherwise the local one wins.
+  const { user } = useAuth();
+  const syncedFor = useRef<number | string | null>(null);
+  useEffect(() => {
+    if (!hydrated || !user) {
+      if (!user) syncedFor.current = null;
+      return;
+    }
+    if (syncedFor.current !== user.id) {
+      syncedFor.current = user.id;
+      if (items.length === 0) {
+        clientFetch<{ items: CartItem[] }>("/orders/cart/")
+          .then((saved) => saved.items.length && setItems(saved.items))
+          .catch(() => {});
+        return;
+      }
+    }
+    const timer = setTimeout(() => {
+      clientFetch("/orders/cart/", {
+        method: "PUT",
+        body: JSON.stringify({ items: items.map((i) => ({ variant: i.variantId, quantity: Math.min(i.quantity, 99) })) }),
+      }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [items, hydrated, user]);
 
   function add(item: Omit<CartItem, "quantity">, quantity = 1) {
     setItems((prev) => {

@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from apps.payments.models import Payment
 
-from .models import Order, OrderItem
+from .models import Order, OrderItem, SavedCart
 from .serializers import OrderSerializer, OrderStatusUpdateSerializer, PosSaleSerializer, SendReceiptSerializer
 from .services import EVENT_PAID, EVENT_PLACED, notify_customer, price_and_reserve_items, record_event, transition_order
 from .tasks import (
@@ -36,6 +36,7 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         order = serializer.save(user=self.request.user)
+        SavedCart.objects.filter(user=self.request.user).update(items=[])  # bought; nothing to remind about
         send_order_confirmation_email.delay(str(order.id))
         send_admin_new_order_notification.delay(str(order.id))
         sync_inventory_after_order.delay(str(order.id))
