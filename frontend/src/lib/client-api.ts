@@ -75,12 +75,22 @@ export async function subscribeNewsletter(email: string): Promise<void> {
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
 }
 
-export async function submitContactMessage(name: string, email: string, message: string): Promise<void> {
+export type ContactTopic = "order" | "delivery" | "returns" | "product" | "other";
+
+export async function submitContactMessage(input: {
+  topic: ContactTopic;
+  name: string;
+  email: string;
+  phone?: string;
+  order_reference?: string;
+  message: string;
+}): Promise<void> {
   const res = await fetch(`${API_URL}/newsletter/contact/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email, message }),
+    body: JSON.stringify(input),
   });
+  if (res.status === 429) throw new Error("rate_limited");
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
 }
 
