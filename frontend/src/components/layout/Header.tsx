@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   BadgeCheck,
-  Cpu,
   LogOut,
   Menu,
   MessageCircle,
@@ -21,19 +20,15 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 import { departments } from "@/lib/categories";
 import type { Category } from "@/lib/types";
 
 function Logo() {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${BUSINESS_SHORT_NAME} home`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-        <Cpu className="h-5 w-5" aria-hidden />
-      </span>
-      <span className="hidden text-lg font-extrabold leading-none tracking-tight text-slate-900 sm:block">
-        {BUSINESS_SHORT_NAME}
-      </span>
+    <Link href="/" className="flex shrink-0 items-center" aria-label={`${BUSINESS_SHORT_NAME} home`}>
+      <BrandLogo className="h-9 sm:h-11" priority />
     </Link>
   );
 }

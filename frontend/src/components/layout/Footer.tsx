@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
-import { BUSINESS_NAME, BUSINESS_SHORT_NAME } from "@/lib/constants";
+import { BrandLogo } from "@/components/layout/BrandLogo";
+import { BUSINESS_NAME } from "@/lib/constants";
 
 const HIDDEN_ON = ["/login", "/register", "/forgot-password", "/reset-password"];
 
@@ -16,7 +17,7 @@ export function Footer() {
     <footer className="print:hidden border-t mt-16 bg-gray-50">
       <div className="mx-auto max-w-7xl px-4 py-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
         <div>
-          <p className="text-lg font-semibold text-brand-600 mb-2">{BUSINESS_SHORT_NAME}</p>
+          <BrandLogo className="h-12 mb-3" />
           <p className="text-sm text-gray-500 mb-3">
             Phones, electronics, fashion, home essentials and more, delivered across Uganda.
           </p>

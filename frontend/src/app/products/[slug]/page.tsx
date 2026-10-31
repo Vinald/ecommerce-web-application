@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, CheckCircle2, Mail, MapPin, MessageCircle, Store } from "lucide-react";
@@ -153,9 +154,7 @@ export default async function ProductPage({ params }: Props) {
 
           <Card className="p-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
-                <Store className="h-6 w-6" aria-hidden />
-              </span>
+              <Image src="/images/logo-mark.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full" />
               <div className="min-w-0">
                 <p className="font-bold text-slate-900">{BUSINESS_SHORT_NAME}</p>
                 <p className="flex items-center gap-1 text-xs text-emerald-600">
