@@ -118,6 +118,21 @@ export async function clientFetch<T>(path: string, init?: RequestInit): Promise<
   return res.json();
 }
 
+/** Download a file from an authenticated endpoint (e.g. a CSV export) and save it in the browser. */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const get = (token: string | null) =>
+    fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  let res = await get(getStoredTokens().access);
+  if (res.status === 401) res = await get(await refreshAccessToken());
+  if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Live search for the header search box; `signal` lets typing cancel stale requests. */
 export async function searchProducts(query: string, signal?: AbortSignal): Promise<Paginated<Product>> {
   const res = await fetch(`${API_URL}/catalog/products/?search=${encodeURIComponent(query)}`, { signal });

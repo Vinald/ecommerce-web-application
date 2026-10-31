@@ -86,3 +86,26 @@ export const RETURN_ACTION_LABELS: Record<ReturnStatus, string> = {
   received: "Items received (restock)",
   refunded: "Record refund",
 };
+
+export type SalesReport = {
+  from: string;
+  to: string;
+  totals: {
+    orders: number;
+    revenue: number;
+    subtotal: number;
+    delivery_fees: number;
+    discounts: number;
+    units: number;
+    average_order: number;
+    refunds: number;
+    cancelled: number;
+  };
+  by_day: { date: string; orders: number; revenue: number }[];
+  by_category: { category: string; units: number; revenue: number }[];
+  by_payment_method: { method: PaymentMethod | "none"; orders: number; revenue: number }[];
+  by_channel: { channel: "online" | "pos"; orders: number; revenue: number }[];
+};
+
+export const fetchSalesReport = (from: string, to: string) =>
+  clientFetch<SalesReport>(`/dashboard/reports/sales/?from=${from}&to=${to}`);
