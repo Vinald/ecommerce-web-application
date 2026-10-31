@@ -169,6 +169,7 @@ export type Order = {
 export type User = {
   id: number;
   email: string;
+  email_verified: boolean;
   first_name: string;
   last_name: string;
   phone_number: string;

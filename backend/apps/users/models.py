@@ -10,6 +10,8 @@ class User(AbstractUser):
     # Google's stable account id ("sub" claim). Matched before email so a
     # changed Gmail address doesn't create a second account.
     google_sub = models.CharField(max_length=255, unique=True, null=True, blank=True)
+    # Confirmed through the emailed link, or by Google for Google sign-ins.
+    email_verified = models.BooleanField(default=False)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]

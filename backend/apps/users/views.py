@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db import transaction
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -23,7 +24,8 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
 )
-from .tasks import send_password_reset_email
+from .tasks import send_password_reset_email, send_verification_email
+from .verification import read_token
 
 
 class ThrottledTokenObtainPairView(TokenObtainPairView):
@@ -39,6 +41,7 @@ class RegisterView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        transaction.on_commit(lambda: send_verification_email.delay(str(user.pk)))
         refresh = RefreshToken.for_user(user)
         return Response(
             {
@@ -86,12 +89,19 @@ class GoogleAuthView(APIView):
                 first_name=payload.get("given_name", ""),
                 last_name=payload.get("family_name", ""),
                 google_sub=sub,
+                email_verified=True,  # Google has verified it
             )
         elif not user.is_active:
             return Response({"detail": "This account has been closed."}, status=status.HTTP_403_FORBIDDEN)
-        elif user.google_sub != sub:
+        else:
+            # Google vouches for this address, so it counts as verified.
+            changed = {"google_sub"} if user.google_sub != sub else set()
             user.google_sub = sub
-            user.save(update_fields=["google_sub"])
+            if user.email == email and not user.email_verified:
+                user.email_verified = True
+                changed.add("email_verified")
+            if changed:
+                user.save(update_fields=sorted(changed))
 
         refresh = RefreshToken.for_user(user)
         return Response(
@@ -219,7 +229,9 @@ class GoogleConnectionView(APIView):
                 {"detail": "That Google account is already linked to another account."}, status=status.HTTP_409_CONFLICT
             )
         request.user.google_sub = payload["sub"]
-        request.user.save(update_fields=["google_sub"])
+        if payload.get("email") == request.user.email:
+            request.user.email_verified = True
+        request.user.save(update_fields=["google_sub", "email_verified"])
         return Response(UserSerializer(request.user).data)
 
     def delete(self, request):
@@ -230,3 +242,33 @@ class GoogleConnectionView(APIView):
         request.user.google_sub = None
         request.user.save(update_fields=["google_sub"])
         return Response(UserSerializer(request.user).data)
+
+
+class VerifyEmailView(APIView):
+    """Confirm an email address from the link we sent. Works signed out (the link may open on another device)."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        user = read_token(str(request.data.get("token", "")))
+        if user is None:
+            return Response(
+                {"detail": "This link is invalid or has expired. Sign in to get a new one."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not user.email_verified:
+            user.email_verified = True
+            user.save(update_fields=["email_verified"])
+        return Response({"detail": "Email confirmed.", "email": user.email})
+
+
+class ResendVerificationView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        if request.user.email_verified:
+            return Response({"detail": "Your email is already confirmed."})
+        send_verification_email.delay(str(request.user.pk))
+        return Response({"detail": f"We've sent a new link to {request.user.email}."})

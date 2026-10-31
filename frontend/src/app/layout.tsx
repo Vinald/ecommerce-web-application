@@ -9,6 +9,7 @@ import { BUSINESS_NAME, SITE_URL } from "@/lib/constants";
 import { getCategories } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { Providers } from "./providers";
+import { VerifyEmailBanner } from "@/components/layout/VerifyEmailBanner";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900 antialiased">
         <Providers>
           <Header categories={categories} />
+          <VerifyEmailBanner />
           <div className="flex-1">{children}</div>
           <Footer />
           <ScrollToTopButton />

@@ -10,7 +10,9 @@ from apps.users.views import (
     PasswordResetConfirmView,
     PasswordResetRequestView,
     RegisterView,
+    ResendVerificationView,
     ThrottledTokenObtainPairView,
+    VerifyEmailView,
 )
 
 # Schema/docs and /admin/ are meta endpoints, not versioned data; everything
@@ -19,6 +21,8 @@ v1_patterns = [
     path("auth/register/", RegisterView.as_view(), name="register"),
     path("auth/google/", GoogleAuthView.as_view(), name="google_auth"),
     path("auth/password-reset/", PasswordResetRequestView.as_view(), name="password_reset"),
+    path("auth/verify-email/", VerifyEmailView.as_view(), name="verify_email"),
+    path("auth/verify-email/resend/", ResendVerificationView.as_view(), name="verify_email_resend"),
     path("auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
     path("auth/token/", ThrottledTokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
