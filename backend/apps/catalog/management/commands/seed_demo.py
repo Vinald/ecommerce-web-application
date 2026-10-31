@@ -1,9 +1,16 @@
+from pathlib import Path
+
 from django.contrib.auth import get_user_model
+from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.catalog.models import Brand, Category, Product, ProductVariant
+from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant
 from apps.orders.models import Order, OrderItem
+
+# Product photos keyed by product slug (credits: demo_images/CREDITS.md).
+# Products without a file here fall back to the frontend's placeholder tile.
+DEMO_IMAGES_DIR = Path(__file__).resolve().parents[2] / "demo_images"
 
 DEMO_SHIPPING_ADDRESS = {
     "line1": "Plot 22 Bombo Road",
@@ -40,6 +47,9 @@ class Command(BaseCommand):
             # Demo data only — clear anything from a previous seed/testing pass
             # so reruns don't leave stale products/categories behind.
             Order.objects.all().delete()
+            # Remove image files too, or every rerun leaves orphans in MEDIA_ROOT.
+            for product_image in ProductImage.objects.all():
+                product_image.image.delete(save=False)
             Product.objects.all().delete()
             Category.objects.all().delete()
             Brand.objects.all().delete()
@@ -205,10 +215,18 @@ class Command(BaseCommand):
                 product = Product.objects.create(**data)
                 for variant in variants:
                     variants_by_sku[variant["sku"]] = ProductVariant.objects.create(product=product, **variant)
+                self._attach_demo_image(product)
 
             self._seed_demo_orders(variants_by_sku)
 
         self.stdout.write(self.style.SUCCESS("Seeded embedded-systems electronics demo catalog (UGX)."))
+
+    def _attach_demo_image(self, product):
+        path = DEMO_IMAGES_DIR / f"{product.slug}.jpg"
+        if not path.exists():
+            return
+        with path.open("rb") as f:
+            ProductImage.objects.create(product=product, image=File(f, name=path.name), alt_text=product.name)
 
     def _seed_demo_orders(self, variants_by_sku):
         """A handful of paid orders so the best_sellers endpoint has data to rank."""
