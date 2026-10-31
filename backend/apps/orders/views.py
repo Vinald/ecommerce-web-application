@@ -8,8 +8,8 @@ from rest_framework.response import Response
 from apps.payments.models import Payment
 
 from .models import Order, OrderItem
-from .serializers import OrderSerializer, PosSaleSerializer, SendReceiptSerializer
-from .services import price_and_reserve_items
+from .serializers import OrderSerializer, OrderStatusUpdateSerializer, PosSaleSerializer, SendReceiptSerializer
+from .services import EVENT_PAID, EVENT_PLACED, price_and_reserve_items, record_event, transition_order
 from .tasks import (
     send_admin_new_order_notification,
     send_order_confirmation_email,
@@ -28,7 +28,11 @@ class OrderViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "head"]
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).prefetch_related("items")
+        return (
+            Order.objects.filter(user=self.request.user)
+            .select_related("delivery_zone", "pickup_station")
+            .prefetch_related("items__variant__product__images", "events")
+        )
 
     def perform_create(self, serializer):
         order = serializer.save(user=self.request.user)
@@ -39,13 +43,28 @@ class OrderViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         order = self.get_object()
-        if order.status != Order.Status.PENDING:
+        # Customers can cancel until the order is packed. Paid orders need a
+        # refund, so those go through the store instead.
+        if order.status not in (Order.Status.PENDING, Order.Status.CONFIRMED) or (
+            order.payment_status == Order.PaymentStatus.PAID
+        ):
             return Response(
-                {"detail": "Only pending orders can be cancelled."}, status=status.HTTP_400_BAD_REQUEST
+                {"detail": "This order can no longer be cancelled online. Please contact us."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
-        order.status = Order.Status.CANCELLED
-        order.save(update_fields=["status"])
+        transition_order(order, Order.Status.CANCELLED, by=request.user, note="Cancelled by customer")
         return Response(self.get_serializer(order).data)
+
+    @action(detail=True, methods=["post"], url_path="status", permission_classes=[permissions.IsAdminUser])
+    def update_status(self, request, pk=None):
+        """Staff: move any order along its lifecycle (confirm, pack, dispatch, deliver, cancel)."""
+        order = get_object_or_404(Order, pk=pk)
+        serializer = OrderStatusUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        transition_order(
+            order, serializer.validated_data["status"], by=request.user, note=serializer.validated_data.get("note", "")
+        )
+        return Response(OrderSerializer(order).data)
 
     @action(detail=False, methods=["post"], permission_classes=[permissions.IsAdminUser])
     def pos(self, request):
@@ -67,8 +86,11 @@ class OrderViewSet(viewsets.ModelViewSet):
             order = Order.objects.create(
                 user=customer,
                 channel=Order.Channel.POS,
-                status=Order.Status.PAID,
+                status=Order.Status.DELIVERED,
+                payment_status=Order.PaymentStatus.PAID,
+                delivery_method=Order.DeliveryMethod.IN_STORE,
                 shipping_address={"channel": "in_store"},
+                subtotal_cents=total_cents,
                 total_cents=total_cents,
                 currency=currency,
             )
@@ -83,6 +105,8 @@ class OrderViewSet(viewsets.ModelViewSet):
                 status=Payment.Status.SUCCEEDED,
                 amount_cents=total_cents,
             )
+            for event in (EVENT_PLACED, EVENT_PAID, Order.Status.DELIVERED):
+                record_event(order, event, by=request.user, note="In-store sale")
 
         if data.get("customer_email"):
             send_order_confirmation_email.delay(str(order.id))

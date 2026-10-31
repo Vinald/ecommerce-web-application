@@ -68,17 +68,58 @@ export type OrderItem = {
   variant: string;
   quantity: number;
   unit_price: number;
+  product: { name: string; slug: string; image: string | null; attributes: Record<string, string> };
 };
 
-export type OrderStatus = "pending" | "paid" | "fulfilled" | "cancelled" | "refunded";
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "packed"
+  | "out_for_delivery"
+  | "ready_for_pickup"
+  | "delivered"
+  | "cancelled";
+
+export type PaymentStatus = "unpaid" | "paid" | "refunded";
+
+export type DeliveryMethod = "delivery" | "pickup" | "in_store";
+
+export type DeliveryZone = {
+  id: string;
+  name: string;
+  description: string;
+  fee: number;
+  eta_min_days: number;
+  eta_max_days: number;
+};
+
+export type PickupStation = {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  phone: string;
+  opening_hours: string;
+  fee: number;
+};
+
+export type OrderEvent = { status: string; note: string; created_at: string };
 
 export type Order = {
   id: string;
   status: OrderStatus;
+  payment_status: PaymentStatus;
+  delivery_method: DeliveryMethod;
+  delivery_zone_detail: DeliveryZone | null;
+  pickup_station_detail: PickupStation | null;
+  contact_phone: string;
+  shipping_address: Record<string, string>;
+  subtotal_cents: number;
+  delivery_fee_cents: number;
   total_cents: number;
   currency: string;
-  shipping_address: Record<string, string>;
   items: OrderItem[];
+  events: OrderEvent[];
   created_at: string;
 };
 

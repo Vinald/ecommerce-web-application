@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.catalog.models import Brand, Category, Product, ProductImage, ProductVariant
+from apps.delivery.models import DeliveryZone, PickupStation
 from apps.orders.models import Order, OrderItem
 
 from . import generator
@@ -37,6 +38,11 @@ CURATED_BRAND_NAMES = {
     "philips": "Philips",
 }
 MAX_GENERATED_ORDERS = 300
+DEMO_PICKUP_STATIONS = [
+    ("Kampala Road Pickup Point", "Plot 10 Kampala Road, Kampala", "Mon-Sat 8am-7pm"),
+    ("Ntinda Pickup Point", "Ntinda Shopping Centre, Ntinda", "Mon-Sat 9am-6pm"),
+    ("Entebbe Pickup Point", "Victoria Mall, Entebbe", "Mon-Sun 10am-6pm"),
+]
 
 
 @dataclass
@@ -112,6 +118,7 @@ def clear():
     empty_brands.delete()
 
     demo_users.filter(orders__isnull=True).delete()
+    PickupStation.objects.filter(is_demo=True, orders__isnull=True).delete()
     result.files = delete_stored_demo_media()
     return result
 
@@ -241,18 +248,43 @@ def _seed_orders(variants_by_sku, generated_variants):
             ]
             baskets.append([(v, rng.choice([1, 1, 1, 2, 3])) for v in picks])
 
-    statuses = [Order.Status.PAID] * 5 + [Order.Status.FULFILLED] * 4 + [Order.Status.PENDING]
+    zones = list(DeliveryZone.objects.filter(is_active=True))
+    stations = list(PickupStation.objects.filter(is_demo=True))
+    if not stations:
+        stations = [
+            PickupStation.objects.create(name=name, address=address, opening_hours=hours, position=i, is_demo=True)
+            for i, (name, address, hours) in enumerate(DEMO_PICKUP_STATIONS)
+        ]
+    # (status, payment) combinations per delivery method, weighted toward completed orders.
+    S, P = Order.Status, Order.PaymentStatus
+    lifecycles = {
+        Order.DeliveryMethod.DELIVERY: [(S.DELIVERED, P.PAID)] * 5 + [(S.CONFIRMED, P.PAID)] * 2
+        + [(S.OUT_FOR_DELIVERY, P.UNPAID), (S.PACKED, P.PAID), (S.PENDING, P.UNPAID), (S.CANCELLED, P.UNPAID)],
+        Order.DeliveryMethod.PICKUP: [(S.DELIVERED, P.PAID)] * 3 + [(S.READY_FOR_PICKUP, P.UNPAID), (S.CONFIRMED, P.PAID)],
+    }
+
     orders, items = [], []
     for basket in baskets:
         lines = [(v, qty, v.price_override_cents or v.product.price) for v, qty in basket]
-        order = Order(
-            user=customer,
-            status=rng.choice(statuses),
-            channel=Order.Channel.POS if rng.random() < 0.15 else Order.Channel.ONLINE,
-            total_cents=sum(qty * price for _, qty, price in lines),
-            currency="UGX",
-            shipping_address=DEMO_SHIPPING_ADDRESS,
-        )
+        subtotal = sum(qty * price for _, qty, price in lines)
+        order = Order(user=customer, currency="UGX", subtotal_cents=subtotal)
+        if rng.random() < 0.15:
+            order.channel, order.delivery_method = Order.Channel.POS, Order.DeliveryMethod.IN_STORE
+            order.status, order.payment_status = S.DELIVERED, P.PAID
+            order.shipping_address = {"channel": "in_store"}
+        else:
+            pickup = rng.random() < 0.25 and stations
+            order.delivery_method = Order.DeliveryMethod.PICKUP if pickup else Order.DeliveryMethod.DELIVERY
+            order.status, order.payment_status = rng.choice(lifecycles[order.delivery_method])
+            if pickup:
+                order.pickup_station = rng.choice(stations)
+                order.shipping_address = {}
+            else:
+                order.delivery_zone = rng.choice(zones) if zones else None
+                order.delivery_fee_cents = order.delivery_zone.fee if order.delivery_zone else 0
+                order.shipping_address = DEMO_SHIPPING_ADDRESS
+            order.contact_phone = "0700 000000"
+        order.total_cents = subtotal + order.delivery_fee_cents
         orders.append(order)
         items += [OrderItem(order=order, variant=v, quantity=qty, unit_price=price) for v, qty, price in lines]
 

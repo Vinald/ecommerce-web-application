@@ -15,6 +15,12 @@ def debug_on(settings):
     settings.DEBUG = True
 
 
+@pytest.fixture(autouse=True)
+def isolated_media(settings, tmp_path):
+    # seed/clear write to and wipe media/demo/; never touch the developer's real media folder.
+    settings.MEDIA_ROOT = tmp_path
+
+
 def seed(*args):
     call_command("seed_demo", "--no-images", *args)
 
@@ -84,8 +90,7 @@ def test_refuses_when_debug_is_off_unless_forced(settings):
     assert Product.objects.exists()
 
 
-def test_photos_are_stored_once_and_shared(settings, tmp_path):
-    settings.MEDIA_ROOT = tmp_path
+def test_photos_are_stored_once_and_shared(tmp_path):
     call_command("seed_demo", "--products", "60")
 
     stored = {image.image.name for image in ProductImage.objects.all()}

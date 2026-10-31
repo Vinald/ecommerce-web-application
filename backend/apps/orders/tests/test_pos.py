@@ -37,7 +37,9 @@ def test_pos_cash_sale_creates_paid_in_store_order(staff_client):
     )
 
     assert res.status_code == 201
-    assert res.data["status"] == "paid"
+    assert res.data["status"] == "delivered"
+    assert res.data["payment_status"] == "paid"
+    assert res.data["delivery_method"] == "in_store"
     assert res.data["total_cents"] == 60000
 
     order = Order.objects.get(id=res.data["id"])

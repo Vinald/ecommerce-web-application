@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.catalog",
     "apps.orders",
+    "apps.delivery",
     "apps.payments",
     "apps.inventory",
     "apps.marketing",
@@ -136,6 +137,9 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
 # Shown on customer-facing emails (receipts, order confirmations) and the admin site.
 BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "Nald Store")
 BUSINESS_SHORT_NAME = os.environ.get("BUSINESS_SHORT_NAME", "Nald Store")
+
+# Orders whose subtotal reaches this (UGX) get free delivery; 0 turns the offer off.
+FREE_DELIVERY_THRESHOLD = int(os.environ.get("FREE_DELIVERY_THRESHOLD", "0"))
 
 # OAuth 2.0 client ID from Google Cloud Console, used to verify "Sign in with
 # Google" ID tokens. Leave blank for local dev without Google sign-in.

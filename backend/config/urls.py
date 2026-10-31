@@ -27,6 +27,7 @@ v1_patterns = [
     path("catalog/", include("apps.catalog.urls")),
     path("orders/", include("apps.orders.urls")),
     path("payments/", include("apps.payments.urls")),
+    path("delivery/", include("apps.delivery.urls")),
     path("newsletter/", include("apps.marketing.urls")),
 ]
 
