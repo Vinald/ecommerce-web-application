@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   BadgeCheck,
   LogOut,
@@ -10,7 +10,6 @@ import {
   MessageCircle,
   Package,
   RotateCcw,
-  Search,
   ShoppingCart,
   Store,
   Truck,
@@ -21,6 +20,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { SearchBox } from "@/components/layout/SearchBox";
 import { BUSINESS_SHORT_NAME } from "@/lib/constants";
 import { departments } from "@/lib/categories";
 import type { Category } from "@/lib/types";
@@ -36,43 +36,23 @@ function Logo() {
 export function Header({ categories }: { categories: Category[] }) {
   const { user, loading, logout } = useAuth();
   const { itemCount, clear: clearCart } = useCart();
-  const router = useRouter();
   const pathname = usePathname();
-  const [q, setQ] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const depts = departments(categories);
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  function handleSearch(e: FormEvent) {
-    e.preventDefault();
-    router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
-  }
-
   function handleLogout() {
     logout();
     clearCart();
   }
 
-  const searchForm = (
-    <form onSubmit={handleSearch} role="search" className="flex w-full">
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Search products, brands and categories..."
-        aria-label="Search products"
-        className="min-w-0 flex-1 rounded-l-lg border border-r-0 border-slate-300 bg-white px-4 py-2.5 text-sm transition-shadow focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
-      />
-      <button
-        type="submit"
-        aria-label="Search"
-        className="flex items-center gap-2 rounded-r-lg bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700"
-      >
-        <Search className="h-4 w-4" aria-hidden />
-        <span className="hidden md:inline">Search</span>
-      </button>
-    </form>
+  // useSearchParams (inside SearchBox) needs a Suspense boundary on statically rendered pages.
+  const searchBox = (
+    <Suspense fallback={<div className="h-[42px] w-full rounded-lg border border-slate-300 bg-white" />}>
+      <SearchBox />
+    </Suspense>
   );
 
   return (
@@ -122,7 +102,7 @@ export function Header({ categories }: { categories: Category[] }) {
         <Logo />
 
         <div className="hidden flex-1 sm:block">
-          <div className="mx-auto max-w-2xl">{searchForm}</div>
+          <div className="mx-auto max-w-2xl">{searchBox}</div>
         </div>
 
         <nav className="ml-auto flex items-center gap-1 text-sm sm:ml-0 sm:gap-2">
@@ -181,7 +161,7 @@ export function Header({ categories }: { categories: Category[] }) {
       </div>
 
       {/* Mobile search */}
-      <div className="px-4 pb-3 sm:hidden">{searchForm}</div>
+      <div className="px-4 pb-3 sm:hidden">{searchBox}</div>
 
       {/* Category bar */}
       <nav className="hidden border-t border-slate-100 lg:block" aria-label="Categories">
