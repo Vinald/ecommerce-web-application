@@ -103,3 +103,53 @@ def test_address_postal_code_is_optional(auth_client):
 
     assert res.status_code == 201
     assert res.data["postal_code"] == ""
+
+
+def test_me_patch_ignores_email_changes(auth_client, user):
+    res = auth_client.patch("/api/v1/users/me/", {"email": "someone-else@example.com"}, format="json")
+
+    assert res.status_code == 200
+    user.refresh_from_db()
+    assert user.email != "someone-else@example.com"
+
+
+def test_change_password_requires_current_password(auth_client, user):
+    payload = {"current_password": "wrong", "new_password": "N3w-Secure-Pass!", "new_password_confirm": "N3w-Secure-Pass!"}
+    assert auth_client.post("/api/v1/users/me/password/", payload, format="json").status_code == 400
+
+    payload["current_password"] = "TestPass123!"
+    assert auth_client.post("/api/v1/users/me/password/", payload, format="json").status_code == 204
+    user.refresh_from_db()
+    assert user.check_password("N3w-Secure-Pass!")
+
+
+def test_google_only_user_can_set_a_password_without_current(api_client):
+    from django.contrib.auth import get_user_model
+
+    google_only = get_user_model().objects.create_user(username="go@example.com", email="go@example.com", password=None)
+    api_client.force_authenticate(google_only)
+
+    res = api_client.post(
+        "/api/v1/users/me/password/",
+        {"new_password": "N3w-Secure-Pass!", "new_password_confirm": "N3w-Secure-Pass!"},
+        format="json",
+    )
+
+    assert res.status_code == 204
+    google_only.refresh_from_db()
+    assert google_only.has_usable_password()
+
+
+def test_delete_account_anonymises_and_deactivates(auth_client, user):
+    AddressFactory(user=user)
+    assert auth_client.post("/api/v1/users/me/delete/", {"password": "wrong"}, format="json").status_code == 400
+
+    res = auth_client.post("/api/v1/users/me/delete/", {"password": "TestPass123!"}, format="json")
+
+    assert res.status_code == 204
+    user.refresh_from_db()
+    assert user.is_active is False
+    assert user.email.endswith("@deleted.invalid")
+    assert user.first_name == "" and user.phone_number == ""
+    assert not user.addresses.exists()
+    assert not user.has_usable_password()

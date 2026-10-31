@@ -7,6 +7,9 @@ class User(AbstractUser):
 
     email = models.EmailField(unique=True)
     phone_number = models.CharField(max_length=32, blank=True)
+    # Google's stable account id ("sub" claim). Matched before email so a
+    # changed Gmail address doesn't create a second account.
+    google_sub = models.CharField(max_length=255, unique=True, null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]

@@ -15,6 +15,8 @@ from apps.core.throttling import AuthRateThrottle
 from .models import Address, User
 from .serializers import (
     AddressSerializer,
+    ChangePasswordSerializer,
+    DeleteAccountSerializer,
     GoogleAuthSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
@@ -48,6 +50,14 @@ class RegisterView(generics.CreateAPIView):
         )
 
 
+def verify_google_id_token(raw_token):
+    """Verify a Google Identity Services ID token; returns its payload or raises ValueError."""
+    payload = google_id_token.verify_oauth2_token(raw_token, google_requests.Request(), settings.GOOGLE_CLIENT_ID)
+    if not payload.get("email_verified"):
+        raise ValueError("Google account email is not verified.")
+    return payload
+
+
 class GoogleAuthView(APIView):
     """Sign in (or sign up) with a Google Identity Services ID token."""
 
@@ -59,28 +69,29 @@ class GoogleAuthView(APIView):
         serializer.is_valid(raise_exception=True)
 
         try:
-            payload = google_id_token.verify_oauth2_token(
-                serializer.validated_data["id_token"],
-                google_requests.Request(),
-                settings.GOOGLE_CLIENT_ID,
-            )
-        except ValueError:
-            return Response({"detail": "Invalid Google token."}, status=status.HTTP_400_BAD_REQUEST)
+            payload = verify_google_id_token(serializer.validated_data["id_token"])
+        except ValueError as exc:
+            message = str(exc) if "not verified" in str(exc) else "Invalid Google token."
+            return Response({"detail": message}, status=status.HTTP_400_BAD_REQUEST)
 
-        if not payload.get("email_verified"):
-            return Response({"detail": "Google account email is not verified."}, status=status.HTTP_400_BAD_REQUEST)
-
-        email = payload["email"]
-        try:
-            user = User.objects.get(email=email)
-        except User.DoesNotExist:
+        sub, email = payload["sub"], payload["email"]
+        # Match the stable Google id first; fall back to the (Google-verified)
+        # email to link an existing account, then remember the id.
+        user = User.objects.filter(google_sub=sub).first() or User.objects.filter(email=email).first()
+        if user is None:
             user = User.objects.create_user(
                 username=email,
                 email=email,
                 password=None,
                 first_name=payload.get("given_name", ""),
                 last_name=payload.get("family_name", ""),
+                google_sub=sub,
             )
+        elif not user.is_active:
+            return Response({"detail": "This account has been closed."}, status=status.HTTP_403_FORBIDDEN)
+        elif user.google_sub != sub:
+            user.google_sub = sub
+            user.save(update_fields=["google_sub"])
 
         refresh = RefreshToken.for_user(user)
         return Response(
@@ -150,3 +161,72 @@ class PasswordResetConfirmView(APIView):
         user.set_password(data["new_password"])
         user.save(update_fields=["password"])
         return Response({"detail": "Password has been reset."})
+
+
+class ChangePasswordView(APIView):
+    """Change (or, for Google-only accounts, set) the signed-in user's password."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save(update_fields=["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeleteAccountView(APIView):
+    """
+    Close the signed-in user's account. Personal data is removed and the login
+    disabled, but orders are kept (anonymised) for the store's records.
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        serializer = DeleteAccountSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        user = request.user
+        user.addresses.all().delete()
+        placeholder = f"deleted-{user.pk}@deleted.invalid"
+        user.email = user.username = placeholder
+        user.first_name = user.last_name = user.phone_number = ""
+        user.google_sub = None
+        user.is_active = False
+        user.set_unusable_password()
+        user.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class GoogleConnectionView(APIView):
+    """Link (POST an ID token) or unlink (DELETE) Google sign-in for the signed-in user."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            payload = verify_google_id_token(serializer.validated_data["id_token"])
+        except ValueError:
+            return Response({"detail": "Invalid Google token."}, status=status.HTTP_400_BAD_REQUEST)
+        if User.objects.filter(google_sub=payload["sub"]).exclude(pk=request.user.pk).exists():
+            return Response(
+                {"detail": "That Google account is already linked to another account."}, status=status.HTTP_409_CONFLICT
+            )
+        request.user.google_sub = payload["sub"]
+        request.user.save(update_fields=["google_sub"])
+        return Response(UserSerializer(request.user).data)
+
+    def delete(self, request):
+        if not request.user.has_usable_password():
+            return Response(
+                {"detail": "Set a password first, or you won't be able to sign in."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        request.user.google_sub = None
+        request.user.save(update_fields=["google_sub"])
+        return Response(UserSerializer(request.user).data)
