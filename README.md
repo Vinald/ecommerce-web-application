@@ -1,7 +1,22 @@
-## Shop: Ecommerce Platform
+## Nald Store
 
-Django REST API + Next.js storefront for an embedded-electronics shop (Uganda, UGX pricing), backed by Postgres, Redis, and Celery, fully dockerized.
-See `PLAN.md` for the full architecture, scaling, and hosting plan.
+A single-store online marketplace for Uganda (UGX pricing): a Django REST API and a Next.js storefront, backed by Postgres, Redis and Celery, fully dockerized.
+
+**What it does**
+
+- **Shopping:** departments and categories, typo-tolerant search as you type, a Jiji-style product page, reviews from verified buyers, saved items, recently viewed, infinite scroll.
+- **Checkout for Uganda:** MTN MoMo and Airtel Money (Flutterwave), cash on delivery, pay at pickup, bank transfer and card (Stripe); delivery zones and pickup stations; order tracking with SMS updates (Africa's Talking).
+- **Promotions:** voucher codes, flash sales with a countdown, abandoned-cart emails.
+- **Running the store:** an owner dashboard (order queue, payments, low stock, packing slips), returns and refunds, sales reports with CSV export, a point of sale, and a branded Django admin.
+- **Accounts:** email or Google sign-in, email verification, address book, account settings.
+
+**Documentation**
+
+- [Owner's guide](docs/owner-guide.md): day-to-day running of the shop.
+- [Configuration](docs/configuration.md): every setting and integration key.
+- [API overview](docs/api.md): endpoints by area (full schema at `/api/docs/`).
+- [Changelog](CHANGELOG.md): what changed in each release.
+- [PLAN.md](PLAN.md): architecture, scaling and hosting options.
 
 ### Prerequisites
 
@@ -112,13 +127,21 @@ The Django admin (`/admin/`) is branded too. It opens with today's numbers, and 
 
 Scheduled jobs run from the Celery worker: an hourly abandoned-cart reminder and a 07:00 low-stock email to `ADMIN_EMAIL` (the threshold is `LOW_STOCK_THRESHOLD`, default 5). Times follow `TIME_ZONE` (default `Africa/Kampala`).
 
+The [owner's guide](docs/owner-guide.md) walks through the daily routine, payments, returns, stock, delivery and promotions.
+
 ### Repo layout
 
 ```
-backend/     Django project (config/ = settings, apps/ = feature apps)
-frontend/    Next.js storefront (App Router)
-infra/       nginx config, k8s manifests (add as needed)
+backend/     Django project
+  config/      settings (base, dev, prod, test), URLs, Celery
+  apps/        users, catalog, orders, delivery, payments, promotions,
+               returns, dashboard, inventory, marketing, core
+  templates/   branded Django admin
+frontend/    Next.js storefront (App Router): app/ pages, components/, lib/
+infra/       nginx config
+docs/        owner's guide, configuration, API overview
 .github/     CI workflows for backend and frontend
+Makefile     the production-like local stack (make help)
 ```
 
 ### CI
