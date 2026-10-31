@@ -77,6 +77,13 @@ def test_pickup_requires_a_station_and_needs_no_address(auth_client, station):
     assert res.data["pickup_station_detail"]["name"] == "Test Point"
 
 
+def test_home_delivery_requires_a_zone_when_zones_exist(auth_client, zone):
+    res, _ = _order(auth_client, shipping_address=ADDRESS)
+
+    assert res.status_code == 400
+    assert "delivery_zone" in res.data
+
+
 def test_home_delivery_requires_an_address(auth_client, zone):
     res, _ = _order(auth_client, delivery_zone=str(zone.id))
 

@@ -113,6 +113,8 @@ export type OrderPayment = {
   status: "requires_action" | "succeeded" | "failed";
   network: "MTN" | "AIRTEL" | "";
   failure_reason: string;
+  /** Bank transfer details + reference, while the order is unpaid. */
+  instructions: Record<string, string | number> | null;
 };
 
 export type Order = {

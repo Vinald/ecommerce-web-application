@@ -72,13 +72,19 @@ class OrderSerializer(serializers.ModelSerializer):
         payment = Payment.objects.filter(order=order).only("method", "status", "network", "failure_reason").first()
         if payment is None:
             return None
-        return {
+        summary = {
             "method": payment.method,
             "method_label": payment.get_method_display(),
             "status": payment.status,
             "network": payment.network,
             "failure_reason": payment.failure_reason,
+            "instructions": None,
         }
+        if payment.method == Payment.Method.BANK_TRANSFER and order.payment_status != Order.PaymentStatus.PAID:
+            from apps.payments.providers.offline import BankTransfer
+
+            summary["instructions"] = BankTransfer().instructions(order)
+        return summary
 
     def validate(self, attrs):
         method = attrs.get("delivery_method", Order.DeliveryMethod.DELIVERY)
@@ -92,6 +98,9 @@ class OrderSerializer(serializers.ModelSerializer):
         else:
             if not attrs.get("shipping_address"):
                 raise serializers.ValidationError({"shipping_address": "A delivery address is required."})
+            # Without a zone there'd be no delivery fee; require one whenever the store has zones set up.
+            if not attrs.get("delivery_zone") and DeliveryZone.objects.filter(is_active=True).exists():
+                raise serializers.ValidationError({"delivery_zone": "Choose your delivery area."})
             attrs["pickup_station"] = None
         return attrs
 

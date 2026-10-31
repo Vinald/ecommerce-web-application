@@ -1,4 +1,4 @@
-import type { Paginated, Product } from "./types";
+import type { DeliveryZone, OrderPayment, Paginated, PaymentMethod, PickupStation, Product } from "./types";
 
 // Runs in the browser, so it needs a browser-reachable URL, not the
 // container-internal one Server Components use (see lib/api.ts).
@@ -131,4 +131,49 @@ export async function fetchProductPage(query: string, page: number, signal?: Abo
   const res = await fetch(`${API_URL}/catalog/products/?${search}`, { signal });
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();
+}
+
+export type DeliveryOptions = {
+  zones: DeliveryZone[];
+  pickup_stations: PickupStation[];
+  free_delivery_threshold: number;
+};
+
+export type PaymentOption = { method: PaymentMethod; label: string; description: string };
+
+export type StartPaymentResult = {
+  status: "pending" | "requires_action";
+  method: PaymentMethod;
+  order_id: string;
+  message?: string;
+  redirect_url?: string | null;
+  client_secret?: string;
+  bank_details?: Record<string, string | number>;
+};
+
+export async function fetchDeliveryOptions(): Promise<DeliveryOptions> {
+  const res = await fetch(`${API_URL}/delivery/options/`);
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return res.json();
+}
+
+export async function fetchPaymentOptions(deliveryMethod: "delivery" | "pickup"): Promise<PaymentOption[]> {
+  const res = await fetch(`${API_URL}/payments/options/?delivery_method=${deliveryMethod}`);
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return (await res.json()).methods;
+}
+
+export function startPayment(input: {
+  order_id: string;
+  method: PaymentMethod;
+  phone_number?: string;
+  network?: "MTN" | "AIRTEL" | "";
+}) {
+  return clientFetch<StartPaymentResult>("/payments/start/", { method: "POST", body: JSON.stringify(input) });
+}
+
+export function fetchPaymentStatus(orderId: string) {
+  return clientFetch<{ order_status: string; payment_status: string; payment: OrderPayment | null }>(
+    `/payments/orders/${orderId}/status/`
+  );
 }

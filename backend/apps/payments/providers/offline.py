@@ -52,10 +52,14 @@ class BankTransfer(PaymentProvider):
         details = settings.BANK_TRANSFER_DETAILS
         return bool(details["account_number"] and details["bank_name"])
 
-    def start(self, order, payment, data):
+    def instructions(self, order):
+        """Account details plus a reference the customer quotes, so staff can match the transfer to the order."""
         reference = f"ORDER-{str(order.id)[:8].upper()}"
+        return {**settings.BANK_TRANSFER_DETAILS, "reference": reference, "amount": order.total_cents}
+
+    def start(self, order, payment, data):
         return {
             "status": "pending",
             "message": "Transfer the total using the reference below. We'll confirm your order once the money arrives.",
-            "bank_details": {**settings.BANK_TRANSFER_DETAILS, "reference": reference, "amount": order.total_cents},
+            "bank_details": self.instructions(order),
         }

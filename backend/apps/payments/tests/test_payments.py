@@ -230,3 +230,24 @@ def test_cannot_start_payment_for_paid_order(auth_client, order):
     order.save()
 
     assert start(auth_client, order, method="cash_on_delivery").status_code == 400
+
+
+def test_payment_options_before_an_order_exists(api_client):
+    delivery = api_client.get("/api/v1/payments/options/?delivery_method=delivery").data["methods"]
+    pickup = api_client.get("/api/v1/payments/options/?delivery_method=pickup").data["methods"]
+
+    assert [m["method"] for m in delivery] == ["mobile_money", "cash_on_delivery", "bank_transfer"]
+    assert [m["method"] for m in pickup] == ["mobile_money", "pay_at_pickup", "bank_transfer"]
+    assert api_client.get("/api/v1/payments/options/?delivery_method=in_store").status_code == 400
+
+
+def test_bank_transfer_instructions_are_on_the_order_until_paid(auth_client, order):
+    start(auth_client, order, method="bank_transfer")
+
+    payment = auth_client.get(f"/api/v1/orders/{order.id}/").data["payment"]
+    assert payment["instructions"]["account_number"] == "0123"
+    assert payment["instructions"]["reference"].startswith("ORDER-")
+
+    order.payment_status = Order.PaymentStatus.PAID
+    order.save()
+    assert auth_client.get(f"/api/v1/orders/{order.id}/").data["payment"]["instructions"] is None

@@ -61,6 +61,17 @@ def payment_methods(request, order_id):
     return Response({"methods": [p.describe() for p in available_for(order)]})
 
 
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def payment_options(request):
+    """Payment methods checkout can offer for a delivery method (?delivery_method=delivery|pickup), before the order exists."""
+    method = request.query_params.get("delivery_method", Order.DeliveryMethod.DELIVERY)
+    if method not in (Order.DeliveryMethod.DELIVERY, Order.DeliveryMethod.PICKUP):
+        return Response({"detail": "delivery_method must be delivery or pickup."}, status=status.HTTP_400_BAD_REQUEST)
+    draft = Order(delivery_method=method)  # unsaved: only used to ask each provider if it applies
+    return Response({"methods": [p.describe() for p in available_for(draft)]})
+
+
 @api_view(["POST"])
 @permission_classes([permissions.IsAuthenticated])
 @throttle_classes([AuthRateThrottle])
