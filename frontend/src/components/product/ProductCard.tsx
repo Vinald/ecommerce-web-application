@@ -5,6 +5,7 @@ import { LOW_STOCK_THRESHOLD, discountPercent, priceRange, totalStock } from "@/
 import { ProductImage } from "@/components/product/ProductImage";
 import { QuickAddButton } from "@/components/product/QuickAddButton";
 import { StarRating } from "@/components/reviews/StarRating";
+import { WishlistButton } from "@/components/product/WishlistButton";
 import type { Product } from "@/lib/types";
 
 /**
@@ -44,11 +45,6 @@ export function ProductCard({
           sizes="(min-width: 1280px) 25vw, (min-width: 640px) 33vw, 50vw"
           className="aspect-[4/5] transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
-          {discount && (
-            <span className="rounded-md bg-accent-500 px-1.5 py-0.5 text-xs font-bold text-white shadow">-{discount}%</span>
-          )}
-        </div>
         {product.is_featured && (
           <span className="absolute left-0 top-3 rounded-r-md bg-brand-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
             Featured
@@ -60,6 +56,13 @@ export function ProductCard({
           </span>
         )}
       </Link>
+
+      <div className="absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">
+        <WishlistButton productId={product.id} />
+        {discount && (
+          <span className="rounded-md bg-accent-500 px-1.5 py-0.5 text-xs font-bold text-white shadow">-{discount}%</span>
+        )}
+      </div>
 
       <div className="flex flex-1 flex-col p-3">
         <div className="flex flex-wrap items-baseline gap-x-2">

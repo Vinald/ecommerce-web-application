@@ -11,6 +11,7 @@ import { TrustBadges } from "@/components/product/TrustBadges";
 import { HeroBanner } from "@/components/marketing/HeroBanner";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import type { Product } from "@/lib/types";
 
 const RAIL_SIZE = 4;
@@ -117,6 +118,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </section>
 
       {rails.slice(2).map(departmentRail)}
+
+      <RecentlyViewed className="mb-14" />
 
       <ProductSection
         title="New arrivals"

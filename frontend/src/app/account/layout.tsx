@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ChevronRight, KeyRound, LogOut, MapPin, Package, Trash2, UserRound } from "lucide-react";
+import { ChevronRight, Heart, KeyRound, LogOut, MapPin, Package, Trash2, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
@@ -11,6 +11,7 @@ const SECTIONS = [
   {
     items: [
       { href: "/account", label: "Personal details", Icon: UserRound },
+      { href: "/account/saved", label: "Saved items", Icon: Heart },
       { href: "/account/addresses", label: "Delivery addresses", Icon: MapPin },
       { href: "/orders", label: "My orders", Icon: Package },
     ],

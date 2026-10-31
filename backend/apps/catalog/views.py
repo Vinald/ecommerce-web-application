@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from .filters import ProductFilter
 from apps.core.throttling import FormRateThrottle
 
-from .models import Brand, Category, Product, Review
+from .models import Brand, Category, Product, Review, WishlistItem
 from .reviews import has_received
 from .serializers import BrandSerializer, CategorySerializer, ProductSerializer, ReviewSerializer
 
@@ -131,3 +131,34 @@ class ReviewViewSet(mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.
 
     def get_queryset(self):
         return Review.objects.filter(user=self.request.user)
+
+
+class WishlistViewSet(viewsets.ViewSet):
+    """
+    The signed-in customer's saved items.
+    GET wishlist/ -> saved products; GET wishlist/ids/ -> product ids (for heart icons);
+    POST wishlist/ {"product": id} -> save; DELETE wishlist/{product_id}/ -> remove.
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def list(self, request):
+        items = (
+            WishlistItem.objects.filter(user=request.user, product__is_active=True)
+            .select_related("product__category", "product__brand")
+            .prefetch_related("product__images", "product__variants")
+        )
+        return Response(ProductSerializer([i.product for i in items], many=True, context={"request": request}).data)
+
+    @action(detail=False, methods=["get"])
+    def ids(self, request):
+        return Response(list(WishlistItem.objects.filter(user=request.user).values_list("product_id", flat=True)))
+
+    def create(self, request):
+        product = get_object_or_404(Product, pk=request.data.get("product"), is_active=True)
+        _, created = WishlistItem.objects.get_or_create(user=request.user, product=product)
+        return Response({"product": str(product.pk)}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+    def destroy(self, request, pk=None):
+        WishlistItem.objects.filter(user=request.user, product_id=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
