@@ -190,6 +190,24 @@ else:
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 
+# Flutterwave: MTN MoMo and Airtel Money (Uganda). Blank secret key = mobile money off.
+FLUTTERWAVE_SECRET_KEY = os.environ.get("FLUTTERWAVE_SECRET_KEY", "")
+# The "Secret hash" you set in the Flutterwave dashboard's webhook settings; sent back in the verif-hash header.
+FLUTTERWAVE_WEBHOOK_HASH = os.environ.get("FLUTTERWAVE_WEBHOOK_HASH", "")
+FLUTTERWAVE_BASE_URL = os.environ.get("FLUTTERWAVE_BASE_URL", "https://api.flutterwave.com/v3")
+
+# Offline payment methods. Cash on delivery / pay at pickup are on by default;
+# bank transfer appears once account details are set.
+PAYMENT_CASH_ON_DELIVERY = os.environ.get("PAYMENT_CASH_ON_DELIVERY", "true").lower() == "true"
+PAYMENT_PAY_AT_PICKUP = os.environ.get("PAYMENT_PAY_AT_PICKUP", "true").lower() == "true"
+BANK_TRANSFER_DETAILS = {
+    "bank_name": os.environ.get("BANK_TRANSFER_BANK_NAME", ""),
+    "account_name": os.environ.get("BANK_TRANSFER_ACCOUNT_NAME", ""),
+    "account_number": os.environ.get("BANK_TRANSFER_ACCOUNT_NUMBER", ""),
+    "branch": os.environ.get("BANK_TRANSFER_BRANCH", ""),
+    "swift_code": os.environ.get("BANK_TRANSFER_SWIFT_CODE", ""),
+}
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

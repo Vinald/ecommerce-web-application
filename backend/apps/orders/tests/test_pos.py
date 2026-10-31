@@ -51,7 +51,8 @@ def test_pos_cash_sale_creates_paid_in_store_order(staff_client):
 
     payment = Payment.objects.get(order=order)
     assert payment.status == Payment.Status.SUCCEEDED
-    assert payment.provider == "cash"
+    assert payment.provider == "pos"
+    assert payment.method == Payment.Method.CASH
     assert payment.amount_cents == 60000
 
 
