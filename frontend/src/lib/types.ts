@@ -152,8 +152,10 @@ export type Order = {
   shipping_address: Record<string, string>;
   subtotal_cents: number;
   delivery_fee_cents: number;
+  discount_cents: number;
   total_cents: number;
   currency: string;
+  voucher?: { code: string; amount: number } | null;
   items: OrderItem[];
   events: OrderEvent[];
   payment: OrderPayment | null;

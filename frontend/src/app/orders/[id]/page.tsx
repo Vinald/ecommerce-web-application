@@ -185,6 +185,12 @@ export default function OrderDetailPage() {
                   <dd>{order.delivery_fee_cents ? formatPrice(order.delivery_fee_cents, order.currency) : "Free"}</dd>
                 </div>
               )}
+              {order.discount_cents > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Voucher{order.voucher ? ` (${order.voucher.code})` : ""}</dt>
+                  <dd>-{formatPrice(order.discount_cents, order.currency)}</dd>
+                </div>
+              )}
               <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold">
                 <dt>Total</dt>
                 <dd>{formatPrice(order.total_cents, order.currency)}</dd>

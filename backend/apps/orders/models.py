@@ -46,9 +46,10 @@ class Order(TimeStampedModel):
     contact_phone = models.CharField(max_length=32, blank=True)
     shipping_address = models.JSONField()
 
-    # All amounts in whole UGX. total = subtotal + delivery fee, always computed server-side.
+    # All amounts in whole UGX. total = subtotal + delivery fee - discount, always computed server-side.
     subtotal_cents = models.PositiveIntegerField(default=0)
     delivery_fee_cents = models.PositiveIntegerField(default=0)
+    discount_cents = models.PositiveIntegerField(default=0)  # voucher discount
     total_cents = models.PositiveIntegerField()
     currency = models.CharField(max_length=3, default="UGX")
 

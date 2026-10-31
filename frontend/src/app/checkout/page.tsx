@@ -5,17 +5,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { Banknote, Building2, CreditCard, Loader2, Lock, MapPin, Phone, Smartphone, Store, Truck } from "lucide-react";
+import { Banknote, Building2, CreditCard, Loader2, Lock, MapPin, Phone, Smartphone, Store, Tag, Truck, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import {
+  apiErrorMessage,
+  checkVoucher,
   clientFetch,
   fetchDeliveryOptions,
   fetchPaymentOptions,
   startPayment,
   type DeliveryOptions,
   type PaymentOption,
+  type VoucherQuote,
 } from "@/lib/client-api";
 import { formatPrice } from "@/lib/format";
 import { ProductImage } from "@/components/product/ProductImage";
@@ -109,6 +112,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [cardOrder, setCardOrder] = useState<{ order: Order; clientSecret: string } | null>(null);
+  const [voucher, setVoucher] = useState<VoucherQuote | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) router.replace("/login?next=/checkout");
@@ -149,7 +153,8 @@ export default function CheckoutPage() {
   const freeDelivery = !!options?.free_delivery_threshold && subtotalCents >= options.free_delivery_threshold;
   // Display only: the server recomputes the fee and total when the order is placed.
   const deliveryFee = freeDelivery ? 0 : deliveryMethod === "pickup" ? (station?.fee ?? 0) : (zone?.fee ?? 0);
-  const total = subtotalCents + deliveryFee;
+  const discount = voucher ? Math.min(voucher.discount, subtotalCents) : 0;
+  const total = subtotalCents + deliveryFee - discount;
   const currency = items[0]?.currency ?? "UGX";
   const detectedNetwork = useMemo(() => detectNetwork(momoPhone), [momoPhone]);
   const effectiveNetwork = network || detectedNetwork;
@@ -225,10 +230,18 @@ export default function CheckoutPage() {
           pickup_station: deliveryMethod === "pickup" ? stationId : null,
           shipping_address: shippingAddress(),
           contact_phone: phone,
+          voucher_code: voucher?.code ?? "",
         }),
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
+      const voucherProblem = apiErrorMessage(err, "voucher_code");
+      if (voucherProblem) {
+        setVoucher(null);
+        setError(`${voucherProblem} It has been removed; review your total and try again.`);
+        setSubmitting(false);
+        return;
+      }
       setError(message.includes("stock") ? "Some items are no longer in stock. Please review your cart." : "Couldn't place your order. Please try again.");
       setSubmitting(false);
       return;
@@ -429,8 +442,15 @@ export default function CheckoutPage() {
                 <dt className="text-slate-600">{deliveryMethod === "pickup" ? "Pickup" : "Delivery"}</dt>
                 <dd>{deliveryFee ? formatPrice(deliveryFee, currency) : "Free"}</dd>
               </div>
+              {voucher && (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Voucher ({voucher.code})</dt>
+                  <dd>-{formatPrice(discount, currency)}</dd>
+                </div>
+              )}
               <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-extrabold"><dt>Total</dt><dd>{formatPrice(total, currency)}</dd></div>
             </dl>
+            <VoucherField subtotal={subtotalCents} voucher={voucher} onChange={setVoucher} />
             {options?.free_delivery_threshold && !freeDelivery ? (
               <p className="mt-2 text-xs text-emerald-700">
                 Add {formatPrice(options.free_delivery_threshold - subtotalCents, currency)} more for free delivery.
@@ -490,5 +510,83 @@ function CardPaymentForm({ onSuccess }: { onSuccess: () => void }) {
         {submitting ? "Processing…" : "Pay now"}
       </button>
     </form>
+  );
+}
+
+/** "Have a voucher?" input. Previews the discount; the server re-checks it when the order is placed. */
+function VoucherField({ subtotal, voucher, onChange }: { subtotal: number; voucher: VoucherQuote | null; onChange: (v: VoucherQuote | null) => void }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // The discount depends on the subtotal (percent, minimum spend), so re-check when the cart changes.
+  useEffect(() => {
+    if (!voucher) return;
+    checkVoucher(voucher.code, subtotal)
+      .then((quote) => quote.discount !== voucher.discount && onChange(quote))
+      .catch((err) => {
+        onChange(null);
+        setError(apiErrorMessage(err, "voucher_code") ?? "That voucher no longer applies.");
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal]);
+
+  async function apply() {
+    if (!code.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await checkVoucher(code.trim(), subtotal));
+      setCode("");
+    } catch (err) {
+      setError(apiErrorMessage(err, "voucher_code") ?? "Couldn't check that code. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (voucher) {
+    return (
+      <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
+        <span className="flex min-w-0 items-center gap-2 text-emerald-800">
+          <Tag className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="truncate"><span className="font-semibold">{voucher.code}</span>{voucher.description ? ` · ${voucher.description}` : " applied"}</span>
+        </span>
+        <button type="button" onClick={() => onChange(null)} className="rounded p-1 text-emerald-700 hover:bg-emerald-100" aria-label="Remove voucher">
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4">
+      <label htmlFor="voucher" className="mb-1 block text-xs font-medium text-slate-600">Have a voucher?</label>
+      <div className="flex gap-2">
+        <input
+          id="voucher"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault(); // don't place the order
+              apply();
+            }
+          }}
+          maxLength={32}
+          placeholder="Enter code"
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase placeholder:normal-case focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+        />
+        <button
+          type="button"
+          onClick={apply}
+          disabled={busy || !code.trim()}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+        >
+          {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Apply
+        </button>
+      </div>
+      {error && <p className="mt-1.5 text-xs text-red-600" role="alert">{error}</p>}
+    </div>
   );
 }

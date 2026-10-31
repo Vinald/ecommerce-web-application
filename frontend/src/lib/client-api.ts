@@ -163,6 +163,29 @@ export async function fetchPaymentOptions(deliveryMethod: "delivery" | "pickup")
   return (await res.json()).methods;
 }
 
+export type VoucherQuote = { code: string; description: string; discount: number };
+
+/** Pull the first human-readable message out of a DRF error thrown by clientFetch. */
+export function apiErrorMessage(err: unknown, field?: string): string | null {
+  const text = err instanceof Error ? err.message : "";
+  const json = text.slice(text.indexOf("{"));
+  try {
+    const data = JSON.parse(json);
+    const value = field ? data[field] : Object.values(data)[0];
+    return Array.isArray(value) ? String(value[0]) : value ? String(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Preview a voucher for the checkout "Apply" button. The order endpoint re-checks it. */
+export function checkVoucher(code: string, subtotal: number): Promise<VoucherQuote> {
+  return clientFetch<VoucherQuote>("/promotions/vouchers/check/", {
+    method: "POST",
+    body: JSON.stringify({ code, subtotal }),
+  });
+}
+
 export function startPayment(input: {
   order_id: string;
   method: PaymentMethod;
