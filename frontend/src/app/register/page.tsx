@@ -62,7 +62,7 @@ export default function RegisterPage() {
               required
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
           <div>
@@ -71,7 +71,7 @@ export default function RegisterPage() {
               required
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
         </div>
@@ -82,7 +82,7 @@ export default function RegisterPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
         </div>
         <div>
@@ -93,7 +93,7 @@ export default function RegisterPage() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
         </div>
         <label className="flex items-start gap-2 text-sm text-gray-600">
@@ -101,15 +101,15 @@ export default function RegisterPage() {
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5 accent-indigo-600"
+            className="mt-0.5 accent-brand-600"
           />
           <span>
             I agree to the{" "}
-            <Link href="/terms" target="_blank" className="underline hover:text-indigo-600 transition-colors">
+            <Link href="/terms" target="_blank" className="underline hover:text-brand-600 transition-colors">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/privacy" target="_blank" className="underline hover:text-indigo-600 transition-colors">
+            <Link href="/privacy" target="_blank" className="underline hover:text-brand-600 transition-colors">
               Privacy Policy
             </Link>
             .
@@ -119,7 +119,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={submitting || !agreed}
-          className="w-full px-6 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+          className="w-full px-6 py-3 bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-700 hover:to-brand-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
         >
           {submitting ? "Creating account..." : "Create account"}
         </button>
@@ -129,7 +129,7 @@ export default function RegisterPage() {
       </div>
       <p className="text-sm text-gray-500 mt-4">
         Already have an account?{" "}
-        <Link href="/login" className="underline hover:text-indigo-600 transition-colors">
+        <Link href="/login" className="underline hover:text-brand-600 transition-colors">
           Log in
         </Link>
       </p>

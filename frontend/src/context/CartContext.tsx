@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type CartItem = {
   variantId: string;
@@ -22,6 +22,9 @@ type CartContextValue = {
   updateQuantity: (variantId: string, quantity: number) => void;
   remove: (variantId: string) => void;
   clear: () => void;
+  drawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -30,6 +33,9 @@ const STORAGE_KEY = "ecom_cart";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   useEffect(() => {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -57,6 +63,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, { ...item, quantity }];
     });
+    // Show the cart drawer as confirmation of what was just added.
+    setDrawerOpen(true);
   }
 
   function updateQuantity(variantId: string, quantity: number) {
@@ -79,7 +87,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const subtotalCents = items.reduce((sum, i) => sum + i.unitPriceCents * i.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ items, itemCount, subtotalCents, add, updateQuantity, remove, clear }}>
+    <CartContext.Provider value={{
+        items,
+        itemCount,
+        subtotalCents,
+        add,
+        updateQuantity,
+        remove,
+        clear,
+        drawerOpen,
+        openDrawer,
+        closeDrawer,
+      }}>
       {children}
     </CartContext.Provider>
   );

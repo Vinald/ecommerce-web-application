@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             &quot;our&quot;) collects when you use this site, how we use it, and the choices you have. It should
             be read together
             with our{" "}
-            <Link href="/terms" className="underline hover:text-indigo-600 transition-colors">
+            <Link href="/terms" className="underline hover:text-brand-600 transition-colors">
               Terms of Service
             </Link>
             .

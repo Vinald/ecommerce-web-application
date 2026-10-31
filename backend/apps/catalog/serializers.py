@@ -6,7 +6,7 @@ from .models import Brand, Category, Product, ProductImage, ProductVariant
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ["id", "name", "slug", "parent"]
+        fields = ["id", "name", "slug", "parent", "image", "position"]
 
 
 class BrandSerializer(serializers.ModelSerializer):
@@ -36,6 +36,6 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            "id", "name", "slug", "description", "price", "currency",
+            "id", "name", "slug", "description", "price", "compare_at_price", "currency",
             "is_active", "is_featured", "category", "brand", "images", "variants", "created_at",
         ]

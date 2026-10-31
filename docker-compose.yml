@@ -49,6 +49,7 @@ services:
     env_file: .env
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
+      SKIP_MIGRATIONS: "1"
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0
     depends_on:

@@ -8,10 +8,10 @@ import { clientFetch } from "@/lib/client-api";
 import type { Address, Paginated, User } from "@/lib/types";
 
 const inputClass =
-  "border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500";
+  "border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500";
 const buttonClass =
-  "px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98] hover:shadow-soft disabled:opacity-50";
-const linkButtonClass = "text-gray-500 underline hover:text-indigo-600 transition-colors";
+  "px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-all duration-150 active:scale-[0.98] hover:shadow-soft disabled:opacity-50";
+const linkButtonClass = "text-gray-500 underline hover:text-brand-600 transition-colors";
 
 export default function AccountPage() {
   const { user, loading } = useAuth();
@@ -278,7 +278,7 @@ function AddressForm({
           type="checkbox"
           checked={form.is_default}
           onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
-          className="accent-indigo-600"
+          className="accent-brand-600"
         />
         Set as default
       </label>

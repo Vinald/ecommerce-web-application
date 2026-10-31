@@ -4,11 +4,40 @@ const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
+      colors: {
+        // Primary brand blue: header, links, selected states. Change the
+        // storefront's palette here rather than in components.
+        brand: {
+          50: "#eef4ff",
+          100: "#dae6ff",
+          200: "#bdd3ff",
+          300: "#90b6ff",
+          400: "#5c8dfd",
+          500: "#3766f9",
+          600: "#2147ee",
+          700: "#1a35db",
+          800: "#1c2db1",
+          900: "#1d2c8b",
+          950: "#141b4f",
+        },
+        // Call-to-action orange: add to cart, buy, primary promos.
+        accent: {
+          50: "#fff7ed",
+          100: "#ffedd5",
+          200: "#fed7aa",
+          300: "#fdba74",
+          400: "#fb923c",
+          500: "#f97316",
+          600: "#ea580c",
+          700: "#c2410c",
+        },
+      },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       boxShadow: {
         soft: "0 4px 20px -4px rgb(0 0 0 / 0.1), 0 2px 8px -2px rgb(0 0 0 / 0.06)",
+        card: "0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06)",
       },
       keyframes: {
         "fade-in": {

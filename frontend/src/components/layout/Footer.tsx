@@ -14,11 +14,11 @@ export function Footer() {
 
   return (
     <footer className="print:hidden border-t mt-16 bg-gray-50">
-      <div className="mx-auto max-w-6xl px-4 py-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
         <div>
-          <p className="text-lg font-semibold text-indigo-600 mb-2">{BUSINESS_SHORT_NAME}</p>
+          <p className="text-lg font-semibold text-brand-600 mb-2">{BUSINESS_SHORT_NAME}</p>
           <p className="text-sm text-gray-500 mb-3">
-            Development boards, sensors, and embedded electronics for makers and engineers in Uganda.
+            Phones, electronics, fashion, home essentials and more, delivered across Uganda.
           </p>
           <WhatsAppLink
             message="Hi! I have a question about your products."
@@ -32,32 +32,32 @@ export function Footer() {
           <p className="text-sm font-semibold text-gray-900 mb-3">Quick links</p>
           <ul className="space-y-2 text-sm text-gray-500">
             <li>
-              <Link href="/" className="transition-colors hover:text-indigo-600">
+              <Link href="/" className="transition-colors hover:text-brand-600">
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/about" className="transition-colors hover:text-indigo-600">
+              <Link href="/about" className="transition-colors hover:text-brand-600">
                 About Us
               </Link>
             </li>
             <li>
-              <Link href="/contact" className="transition-colors hover:text-indigo-600">
+              <Link href="/contact" className="transition-colors hover:text-brand-600">
                 Contact Us
               </Link>
             </li>
             <li>
-              <Link href="/cart" className="transition-colors hover:text-indigo-600">
+              <Link href="/cart" className="transition-colors hover:text-brand-600">
                 Cart
               </Link>
             </li>
             <li>
-              <Link href="/orders" className="transition-colors hover:text-indigo-600">
+              <Link href="/orders" className="transition-colors hover:text-brand-600">
                 Orders
               </Link>
             </li>
             <li>
-              <Link href="/account" className="transition-colors hover:text-indigo-600">
+              <Link href="/account" className="transition-colors hover:text-brand-600">
                 Account
               </Link>
             </li>
@@ -68,12 +68,12 @@ export function Footer() {
           <p className="text-sm font-semibold text-gray-900 mb-3">Legal</p>
           <ul className="space-y-2 text-sm text-gray-500">
             <li>
-              <Link href="/terms" className="transition-colors hover:text-indigo-600">
+              <Link href="/terms" className="transition-colors hover:text-brand-600">
                 Terms of Service
               </Link>
             </li>
             <li>
-              <Link href="/privacy" className="transition-colors hover:text-indigo-600">
+              <Link href="/privacy" className="transition-colors hover:text-brand-600">
                 Privacy Policy
               </Link>
             </li>
@@ -88,7 +88,7 @@ export function Footer() {
       </div>
 
       <div className="border-t">
-        <div className="mx-auto max-w-6xl px-4 py-4 text-sm text-gray-500">
+        <div className="mx-auto max-w-7xl px-4 py-4 text-sm text-gray-500">
           &copy; {new Date().getFullYear()} {BUSINESS_NAME}. All rights reserved.
         </div>
       </div>

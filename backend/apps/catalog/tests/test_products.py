@@ -34,6 +34,31 @@ def test_filter_by_category_slug(api_client):
     assert names == ["Board Product"]
 
 
+def test_department_filter_includes_subcategories(api_client):
+    electronics = CategoryFactory(slug="electronics")
+    boards = CategoryFactory(slug="boards", parent=electronics)
+    fashion = CategoryFactory(slug="fashion")
+    ProductFactory(name="TV", category=electronics)
+    ProductFactory(name="Board", category=boards)
+    ProductFactory(name="Shirt", category=fashion)
+
+    res = api_client.get("/api/v1/catalog/products/?category=electronics")
+
+    names = sorted(p["name"] for p in res.data["results"])
+    assert names == ["Board", "TV"]
+
+
+def test_on_sale_filter(api_client):
+    ProductFactory(name="Deal", price=8000, compare_at_price=10000)
+    ProductFactory(name="Full Price", price=8000, compare_at_price=None)
+    ProductFactory(name="Bad Compare", price=8000, compare_at_price=8000)
+
+    res = api_client.get("/api/v1/catalog/products/?on_sale=true")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["Deal"]
+
+
 def test_filter_by_brand_slug(api_client):
     acme = BrandFactory(slug="acme")
     ProductFactory(name="Acme Product", brand=acme)
@@ -63,6 +88,19 @@ def test_is_featured_filter(api_client):
 
     names = [p["name"] for p in res.data["results"]]
     assert names == ["Featured"]
+
+
+def test_in_stock_filter(api_client):
+    in_stock = ProductFactory(name="In Stock")
+    ProductVariantFactory(product=in_stock, stock_quantity=0)
+    ProductVariantFactory(product=in_stock, stock_quantity=3)
+    sold_out = ProductFactory(name="Sold Out")
+    ProductVariantFactory(product=sold_out, stock_quantity=0)
+
+    res = api_client.get("/api/v1/catalog/products/?in_stock=true")
+
+    names = [p["name"] for p in res.data["results"]]
+    assert names == ["In Stock"]
 
 
 def test_price_range_filter(api_client):

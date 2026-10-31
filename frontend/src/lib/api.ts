@@ -20,14 +20,23 @@ export function getProducts(params?: {
   minPrice?: string;
   maxPrice?: string;
   sort?: string;
+  featured?: boolean;
+  inStock?: boolean;
+  onSale?: boolean;
+  page?: number;
 }) {
   const search = new URLSearchParams();
-  if (params?.category) search.set("category__slug", params.category);
+  // `category` matches a department and all of its sub-categories
+  if (params?.category) search.set("category", params.category);
   if (params?.brand) search.set("brand__slug", params.brand);
   if (params?.q) search.set("search", params.q);
   if (params?.minPrice) search.set("min_price", params.minPrice);
   if (params?.maxPrice) search.set("max_price", params.maxPrice);
   if (params?.sort) search.set("ordering", params.sort);
+  if (params?.featured) search.set("is_featured", "true");
+  if (params?.inStock) search.set("in_stock", "true");
+  if (params?.onSale) search.set("on_sale", "true");
+  if (params?.page && params.page > 1) search.set("page", String(params.page));
   const qs = search.toString();
   return apiFetch<Paginated<Product>>(`/catalog/products/${qs ? `?${qs}` : ""}`);
 }

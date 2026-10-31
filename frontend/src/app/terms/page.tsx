@@ -16,10 +16,10 @@ export default function TermsPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">1. Acceptance of these Terms</h2>
           <p>
             These Terms of Service (&quot;Terms&quot;) govern your access to and use of {BUSINESS_SHORT_NAME}{" "}
-            (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;), an online electronics retailer operating in
+            (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;), an online retailer operating in
             Uganda. By creating an
             account, browsing the site, or placing an order, you agree to be bound by these Terms and by our{" "}
-            <Link href="/privacy" className="underline hover:text-indigo-600 transition-colors">
+            <Link href="/privacy" className="underline hover:text-brand-600 transition-colors">
               Privacy Policy
             </Link>
             . If you do not agree, please do not use the site.
@@ -49,10 +49,10 @@ export default function TermsPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">4. Products, Pricing &amp; Descriptions</h2>
           <p>
             All prices are listed in Ugandan Shillings (UGX) and are subject to change without notice. We make
-            reasonable efforts to describe products — including development boards, sensors, modules, and other
-            electronic components — accurately, but specifications are often supplied by manufacturers and may
-            change. You are responsible for confirming that a component is compatible with your intended project
-            before purchase; we are not liable for incompatibility between products.
+            reasonable efforts to describe products accurately, but specifications are often supplied by
+            manufacturers and may change. You are responsible for confirming that a product suits your intended
+            use — for example its size, compatibility with other devices, or ingredients — before purchase; we are
+            not liable for incompatibility between products.
           </p>
         </section>
 
@@ -78,8 +78,8 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-2 tracking-tight">7. Returns &amp; Warranty</h2>
           <p>
-            Unopened, unused items may be returned within 7 days of delivery. Because electronic components can
-            be damaged by improper handling, wiring, or power delivery, opened or used items are only eligible
+            Unopened, unused items may be returned within 7 days of delivery. Because some products — such as
+            electronics, cosmetics, and food items — can be damaged by improper use or are hygiene-sensitive, opened or used items are only eligible
             for return or replacement if they are dead-on-arrival or defective, and are reported within 7 days of
             delivery. Where a product carries a manufacturer warranty, we will assist in facilitating that
             warranty claim.
@@ -107,7 +107,7 @@ export default function TermsPage() {
           <p>
             To the fullest extent permitted by law, we are not liable for indirect, incidental, or consequential
             damages arising from your use of the site or products purchased through it, including damage caused
-            by misuse of electronic components. Our total liability for any claim is limited to the amount you
+            by misuse of products. Our total liability for any claim is limited to the amount you
             paid for the relevant order.
           </p>
         </section>

@@ -78,6 +78,8 @@ services:
     image: ${REGISTRY}/ecommerce-backend:${TAG:-latest}
     env_file: .env.prod
     command: celery -A config worker -l info --concurrency=4
+    environment:
+      SKIP_MIGRATIONS: "1"
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }

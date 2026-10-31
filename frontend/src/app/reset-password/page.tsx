@@ -39,7 +39,7 @@ function ResetPasswordForm() {
           <p className="text-gray-500 mb-6">
             This password reset link is missing required information. Request a new one below.
           </p>
-          <Link href="/forgot-password" className="underline hover:text-indigo-600 transition-colors">
+          <Link href="/forgot-password" className="underline hover:text-brand-600 transition-colors">
             Request a new link
           </Link>
         </div>
@@ -53,7 +53,7 @@ function ResetPasswordForm() {
         <div className="text-center">
           <h1 className="text-2xl font-bold tracking-tight mb-4">Password reset</h1>
           <p className="text-gray-500 mb-6">You can now log in with your new password.</p>
-          <Link href="/login" className="underline hover:text-indigo-600 transition-colors">
+          <Link href="/login" className="underline hover:text-brand-600 transition-colors">
             Log in
           </Link>
         </div>
@@ -73,14 +73,14 @@ function ResetPasswordForm() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full border rounded-lg px-3 py-2 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button
           type="submit"
           disabled={submitting}
-          className="w-full px-6 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
+          className="w-full px-6 py-3 bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-700 hover:to-brand-700 text-white rounded-lg disabled:opacity-50 transition-all duration-150 active:scale-[0.98] hover:shadow-soft"
         >
           {submitting ? "Resetting..." : "Reset password"}
         </button>

@@ -1,173 +1,139 @@
 import Link from "next/link";
-import { getBestSellers, getBrands, getCategories, getFeaturedProducts, getLatestProducts, getProducts } from "@/lib/api";
-import { ProductCard } from "@/components/product/ProductCard";
+import { redirect } from "next/navigation";
+import { MessageCircle } from "lucide-react";
+import { getBestSellers, getBrands, getCategories, getLatestProducts, getProducts } from "@/lib/api";
+import { departments } from "@/lib/categories";
+import { discountPercent, priceRange } from "@/lib/product";
 import { ProductSection } from "@/components/product/ProductSection";
 import { CategoryTile } from "@/components/product/CategoryTile";
 import { BrandTile } from "@/components/product/BrandTile";
-import { BUSINESS_SHORT_NAME } from "@/lib/constants";
+import { TrustBadges } from "@/components/product/TrustBadges";
+import { HeroBanner } from "@/components/marketing/HeroBanner";
+import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import type { Product } from "@/lib/types";
 
-// Statically generated at build time, refreshed via ISR (see revalidate in lib/api.ts)
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: { category?: string; brand?: string; q?: string; min_price?: string; max_price?: string; sort?: string };
-}) {
-  const { category, brand, q, min_price: minPrice, max_price: maxPrice, sort } = searchParams;
-  const isUnfiltered = !category && !brand && !q && !minPrice && !maxPrice && !sort;
+const RAIL_SIZE = 4;
+const MAX_DEPARTMENT_RAILS = 4;
 
-  const [{ results: products }, { results: categories }, { results: brands }, featured, latest, bestSellers] =
-    await Promise.all([
-      getProducts({ category, brand, q, minPrice, maxPrice, sort }),
-      getCategories(),
-      getBrands(),
-      isUnfiltered ? getFeaturedProducts().then((r) => r.results) : Promise.resolve([]),
-      isUnfiltered ? getLatestProducts().then((r) => r.results.slice(0, 6)) : Promise.resolve([]),
-      isUnfiltered ? getBestSellers() : Promise.resolve([]),
-    ]);
+// Refreshed via ISR (see revalidate in lib/api.ts)
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  // Browsing/filtering lives on /shop now; keep old /?category=... links working.
+  const params = await searchParams;
+  const query = new URLSearchParams(
+    Object.entries(params).filter((entry): entry is [string, string] => typeof entry[1] === "string")
+  ).toString();
+  if (query) redirect(`/shop?${query}`);
+
+  const [{ results: categories }, { results: brands }, deals, latest, bestSellers] = await Promise.all([
+    getCategories(),
+    getBrands(),
+    getProducts({ onSale: true }).then((r) => r.results),
+    getLatestProducts().then((r) => r.results.slice(0, RAIL_SIZE)),
+    getBestSellers().then((r) => r.slice(0, RAIL_SIZE)),
+  ]);
+
+  const depts = departments(categories);
+  const deptProducts = await Promise.all(depts.map((d) => getProducts({ category: d.slug }).then((r) => r.results)));
+  const rails = depts
+    .map((dept, i) => ({ dept, products: deptProducts[i] }))
+    .filter((r) => r.products.length >= 3)
+    .slice(0, MAX_DEPARTMENT_RAILS);
+
+  // Hero: the biggest photographed deal as the spotlight, and one photographed
+  // product per department for the collage so it shows the store's range.
+  const withPhoto = (p: Product) => p.images.length > 0;
+  const spotlight = [...deals].filter(withPhoto).sort((a, b) => (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0))[0];
+  const collage = deptProducts
+    .map((list) => list.find((p) => withPhoto(p) && p.id !== spotlight?.id))
+    .filter((p): p is Product => !!p);
+  const promoIndex = depts.length > 1 ? 1 : 0;
+  const promoPrices = (deptProducts[promoIndex] ?? []).map((p) => priceRange(p).min);
+  const promoFromPrice = promoPrices.length
+    ? { amount: Math.min(...promoPrices), currency: deptProducts[promoIndex][0].currency }
+    : undefined;
+
+  const departmentRail = (r: (typeof rails)[number]) => (
+    <ProductSection
+      key={r.dept.id}
+      title={r.dept.name}
+      products={r.products.slice(0, RAIL_SIZE)}
+      viewAllHref={`/shop?category=${r.dept.slug}`}
+    />
+  );
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-bold tracking-tight mb-6 animate-fade-in-up">{BUSINESS_SHORT_NAME}</h1>
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+      <HeroBanner
+        collage={collage}
+        spotlight={spotlight}
+        promoCategory={depts[promoIndex]}
+        promoFromPrice={promoFromPrice}
+      />
 
-      {isUnfiltered && (
-        <>
-          <section className="mb-12 animate-fade-in-up">
-            <h2 className="text-xl font-semibold tracking-tight mb-4">Shop by category</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-              {categories.map((c) => (
-                <CategoryTile key={c.id} category={c} />
-              ))}
-            </div>
-          </section>
+      <TrustBadges className="mb-14" />
 
-          <section className="mb-12 animate-fade-in-up">
-            <h2 className="text-xl font-semibold tracking-tight mb-4">Shop by brand</h2>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
-              {brands.map((b) => (
-                <BrandTile key={b.id} brand={b} />
-              ))}
-            </div>
-          </section>
-
-          <ProductSection title="Featured" products={featured} />
-          <ProductSection title="New Arrivals" products={latest} />
-          <ProductSection title="Best Sellers" products={bestSellers} />
-        </>
+      {depts.length > 0 && (
+        <section className="mb-14 animate-fade-in-up">
+          <SectionHeader title="Shop by department" href="/shop" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {depts.map((c) => (
+              <CategoryTile key={c.id} category={c} />
+            ))}
+          </div>
+        </section>
       )}
 
-      <div className="flex flex-wrap gap-2 mb-3">
-        <Link
-          href="/"
-          className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
-            !category
-              ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
-              : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
-          }`}
-        >
-          All categories
-        </Link>
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={`/?category=${c.slug}${brand ? `&brand=${brand}` : ""}`}
-            className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
-              category === c.slug
-                ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
-                : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
-            }`}
-          >
-            {c.name}
-          </Link>
-        ))}
-      </div>
+      <ProductSection
+        title="Top deals"
+        subtitle="Big savings across every department"
+        products={deals.slice(0, RAIL_SIZE)}
+        viewAllHref="/shop?on_sale=true"
+        highlight
+      />
+      <ProductSection title="Best sellers" subtitle="What shoppers in Uganda are buying" products={bestSellers} />
 
-      <div className="flex flex-wrap gap-2 mb-8">
-        <Link
-          href={category ? `/?category=${category}` : "/"}
-          className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
-            !brand
-              ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
-              : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
-          }`}
-        >
-          All brands
-        </Link>
-        {brands.map((b) => (
-          <Link
-            key={b.id}
-            href={`/?brand=${b.slug}${category ? `&category=${category}` : ""}`}
-            className={`px-3 py-1.5 text-sm rounded-full border transition-all duration-150 ${
-              brand === b.slug
-                ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600"
-                : "border-gray-300 hover:border-indigo-300 hover:text-indigo-600"
-            }`}
-          >
-            {b.name}
-          </Link>
-        ))}
-      </div>
+      {rails.slice(0, 2).map(departmentRail)}
 
-      <form className="flex flex-wrap items-end gap-3 mb-8 p-4 border rounded-lg bg-gray-50">
-        {category && <input type="hidden" name="category" value={category} />}
-        {brand && <input type="hidden" name="brand" value={brand} />}
-        {q && <input type="hidden" name="q" value={q} />}
+      <section className="mb-14 flex flex-col items-start justify-between gap-4 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Min price (UGX)</label>
-          <input
-            type="number"
-            name="min_price"
-            min={0}
-            defaultValue={minPrice ?? ""}
-            className="w-28 border rounded-lg px-2 py-1.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          />
+          <h2 className="text-xl font-bold sm:text-2xl">Can&apos;t find what you&apos;re looking for?</h2>
+          <p className="mt-1 text-sm text-brand-100">Tell us what you need and we&apos;ll help you find it.</p>
         </div>
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">Max price (UGX)</label>
-          <input
-            type="number"
-            name="max_price"
-            min={0}
-            defaultValue={maxPrice ?? ""}
-            className="w-28 border rounded-lg px-2 py-1.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-          />
-        </div>
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">Sort by</label>
-          <select
-            name="sort"
-            defaultValue={sort ?? ""}
-            className="border rounded-lg px-2 py-1.5 text-sm transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <WhatsAppLink
+            message="Hi! I'm looking for a product that isn't listed on your site."
+            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-50"
           >
-            <option value="">Relevance</option>
-            <option value="price">Price: low to high</option>
-            <option value="-price">Price: high to low</option>
-            <option value="-created_at">Newest</option>
-          </select>
-        </div>
-        <button
-          type="submit"
-          className="px-4 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors active:scale-[0.98]"
-        >
-          Apply
-        </button>
-        {(minPrice || maxPrice || sort) && (
+            <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us
+          </WhatsAppLink>
           <Link
-            href={`/${category ? `?category=${category}` : ""}`}
-            className="text-sm text-gray-500 underline hover:text-indigo-600 transition-colors"
+            href="/contact"
+            className="inline-flex items-center rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10"
           >
-            Clear filters
+            Contact us
           </Link>
-        )}
-      </form>
-
-      {products.length === 0 ? (
-        <p className="text-gray-500 text-center py-16">No products found.</p>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 animate-fade-in-up">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
         </div>
+      </section>
+
+      {rails.slice(2).map(departmentRail)}
+
+      <ProductSection
+        title="New arrivals"
+        subtitle="Fresh stock, just landed"
+        products={latest}
+        viewAllHref="/shop?sort=-created_at"
+      />
+
+      {brands.length > 0 && (
+        <section className="mb-6 animate-fade-in-up">
+          <SectionHeader title="Shop by brand" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+            {brands.map((b) => (
+              <BrandTile key={b.id} brand={b} />
+            ))}
+          </div>
+        </section>
       )}
     </main>
   );
