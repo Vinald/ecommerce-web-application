@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { StaffGate } from "@/components/staff/StaffGate";
 import { clientFetch } from "@/lib/client-api";
 import { BUSINESS_NAME } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
@@ -51,21 +50,11 @@ function receiptText(receipt: Receipt): string {
 }
 
 export default function PosPage() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (loading) return;
-    if (!user) {
-      router.replace("/login?next=/pos");
-      return;
-    }
-    if (!user.is_staff) router.replace("/");
-  }, [loading, user, router]);
-
-  if (loading || !user?.is_staff) return null;
-
-  return <PosSale />;
+  return (
+    <StaffGate>
+      <PosSale />
+    </StaffGate>
+  );
 }
 
 function PosSale() {

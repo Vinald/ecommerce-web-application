@@ -12,6 +12,12 @@ class User(AbstractUser):
     google_sub = models.CharField(max_length=255, unique=True, null=True, blank=True)
     # Confirmed through the emailed link, or by Google for Google sign-ins.
     email_verified = models.BooleanField(default=False)
+    # Two-step login (authenticator app). The secret is kept while setup is
+    # pending; two_factor_enabled flips on once a first code checks out.
+    totp_secret = models.CharField(max_length=64, blank=True)
+    two_factor_enabled = models.BooleanField(default=False)
+    # Time step of the last code accepted, so a code can't be used twice.
+    totp_last_counter = models.BigIntegerField(null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
@@ -33,3 +39,11 @@ class Address(models.Model):
         super().save(*args, **kwargs)
         if self.is_default:
             Address.objects.filter(user=self.user, is_default=True).exclude(pk=self.pk).update(is_default=False)
+
+
+class RecoveryCode(models.Model):
+    """One-time code for signing in without the authenticator app. Only a hash is stored."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)

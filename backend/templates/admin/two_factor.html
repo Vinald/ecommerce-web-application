@@ -1,0 +1,29 @@
+{% extends "admin/login.html" %}
+{# Second step of the admin sign-in: the code from the authenticator app (see apps/users/admin_login.py). #}
+
+{% block content %}
+<div id="content-main">
+{% if not user.two_factor_enabled %}
+  <p class="errornote">Staff accounts need two-step login.</p>
+  <p>Set it up first: sign in on the store, open <strong>Account &rarr; Two-step login</strong>, and scan the QR code with an authenticator app such as Google Authenticator or Microsoft Authenticator. Then come back here.</p>
+  <p><a href="{{ setup_url }}">Set up two-step login</a></p>
+{% else %}
+  {% if error %}<p class="errornote">{{ error }}</p>{% endif %}
+  <p>Signed in as <strong>{{ user.email }}</strong>. Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p>
+  <form method="post" id="login-form">{% csrf_token %}
+    <div class="form-row">
+      <label for="id_code">Code:</label>
+      <input type="text" name="code" id="id_code" autocomplete="one-time-code" inputmode="text" maxlength="32" required autofocus>
+      <input type="hidden" name="next" value="{{ next }}">
+    </div>
+    <div class="submit-row">
+      <input type="submit" value="Verify">
+    </div>
+  </form>
+{% endif %}
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="action" value="sign-out">
+    <p><button type="submit" class="button" style="background:none;border:0;padding:0;color:var(--link-fg);cursor:pointer;text-decoration:underline">Use a different account</button></p>
+  </form>
+</div>
+{% endblock %}

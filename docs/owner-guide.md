@@ -9,6 +9,16 @@ This guide is for the people running the shop day to day. For installing and dep
 - **First admin account:** `make admin` (or `docker compose exec backend python manage.py createsuperuser`). Forgot the password? `make password EMAIL=you@example.com`.
 - **Adding staff:** in the admin open **Users**, pick the person and tick **Staff status**. Staff can use the dashboard and the point of sale. Keep **Superuser** for owners.
 
+### Two-step login (required for staff)
+
+Staff sign in with their password (or Google) **and** a 6-digit code from an authenticator app on their phone, such as Google Authenticator or Microsoft Authenticator. Someone who steals a staff password still can't get into the dashboard or admin.
+
+- **Setting it up (once per person):** sign in on the store, open **Account → Two-step login**, click **Turn on**, scan the QR code with the app and type the code it shows. Until then, the dashboard, point of sale and admin show a "Set up two-step login" screen.
+- **Recovery codes:** setup shows 10 one-time codes. Download or copy them and keep them somewhere safe, away from the phone. If the phone is lost, use one instead of an app code (the "Lost your phone?" link on the code screen). Make new ones from the same page when you're running low.
+- **Signing in:** after the password, enter the code from the app. The Django admin asks for the code too.
+- **A staff member lost their phone and their recovery codes:** an owner opens **Users** in the admin, ticks the person and picks the action **Reset two-step login**, or runs `make reset-2fa EMAIL=them@example.com`. They then set it up again.
+- Customers can turn on two-step login from the same page too; for them it's optional.
+
 Use the dashboard for daily work (orders, payments, returns, reports). Use the admin for setting things up: products, delivery zones, vouchers, flash sales, reviews and users.
 
 ## Daily routine

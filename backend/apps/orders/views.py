@@ -5,6 +5,7 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.core.permissions import IsStaff
 from apps.payments.models import Payment
 
 from .models import Order, OrderItem, SavedCart
@@ -57,7 +58,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         transition_order(order, Order.Status.CANCELLED, by=request.user, note="Cancelled by customer")
         return Response(self.get_serializer(order).data)
 
-    @action(detail=True, methods=["post"], url_path="status", permission_classes=[permissions.IsAdminUser])
+    @action(detail=True, methods=["post"], url_path="status", permission_classes=[IsStaff])
     def update_status(self, request, pk=None):
         """Staff: move any order along its lifecycle (confirm, pack, dispatch, deliver, cancel)."""
         order = get_object_or_404(Order, pk=pk)
@@ -68,7 +69,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         )
         return Response(OrderSerializer(order).data)
 
-    @action(detail=False, methods=["post"], permission_classes=[permissions.IsAdminUser])
+    @action(detail=False, methods=["post"], permission_classes=[IsStaff])
     def pos(self, request):
         serializer = PosSaleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -115,7 +116,7 @@ class OrderViewSet(viewsets.ModelViewSet):
 
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["post"], permission_classes=[permissions.IsAdminUser])
+    @action(detail=True, methods=["post"], permission_classes=[IsStaff])
     def send_receipt(self, request, pk=None):
         # Not self.get_object(): get_queryset() scopes orders to the caller,
         # but staff need to email a receipt for any order (e.g. a POS sale

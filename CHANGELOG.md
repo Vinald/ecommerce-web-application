@@ -2,6 +2,10 @@
 
 Versions follow the project convention: a new phase or major feature bumps the middle number (v0.5.0 to v0.6.0), smaller fixes bump the last one (v0.2.0 to v0.2.1). Each release is a tag on `main`.
 
+## Unreleased (Phase 5: hardening)
+
+- **Two-step login** (#39): staff need a 6-digit code from an authenticator app (plus one-time recovery codes) to use the dashboard, point of sale, staff API and Django admin. Set up under **Account → Two-step login**; optional for customers. `STAFF_REQUIRE_TWO_FACTOR` turns the requirement off; `make reset-2fa EMAIL=…` or the admin's **Reset two-step login** action helps someone who lost their phone.
+
 ## v0.6.1: Email verification, one local setup, documentation
 
 - **Documentation** (#38): owner's guide, configuration reference, API overview and this changelog.

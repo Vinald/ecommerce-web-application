@@ -3,6 +3,7 @@ from rest_framework import generics, mixins, parsers, permissions, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from apps.core.permissions import IsStaff
 from .models import ReturnRequest
 from .serializers import ReturnRequestSerializer, ReturnStatusSerializer, StaffReturnSerializer
 from .services import transition_return
@@ -27,7 +28,7 @@ class StaffReturnListView(generics.ListAPIView):
     """Staff: every return, newest first. ?status=requested|approved|... or open (not finished)."""
 
     serializer_class = StaffReturnSerializer
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsStaff]
 
     def get_queryset(self):
         qs = ReturnRequest.objects.select_related("user", "order").prefetch_related(*_PREFETCH)
@@ -40,7 +41,7 @@ class StaffReturnListView(generics.ListAPIView):
 
 
 @api_view(["POST"])
-@permission_classes([permissions.IsAdminUser])
+@permission_classes([IsStaff])
 def update_return_status(request, pk):
     req = get_object_or_404(ReturnRequest.objects.select_related("order", "user"), pk=pk)
     data = ReturnStatusSerializer(data=request.data)

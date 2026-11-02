@@ -7,10 +7,11 @@ from django.db.models import Count, DecimalField, F, Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.http import HttpResponse
 from django.utils import timezone
-from rest_framework import permissions, serializers
+from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from apps.core.permissions import IsStaff
 from apps.orders.models import Order, OrderItem
 from apps.returns.models import ReturnRequest
 
@@ -40,7 +41,7 @@ def _sales(start, end):
 
 
 @api_view(["GET"])
-@permission_classes([permissions.IsAdminUser])
+@permission_classes([IsStaff])
 def sales_report(request):
     start_day, end_day, start, end = _period(request)
     orders = _sales(start, end)
@@ -99,7 +100,7 @@ def sales_report(request):
 
 
 @api_view(["GET"])
-@permission_classes([permissions.IsAdminUser])
+@permission_classes([IsStaff])
 def orders_csv(request):
     """Every order in the period (cancelled included, for the books), one row each."""
     start_day, end_day, start, end = _period(request)

@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { TwoFactorStep } from "@/components/auth/TwoFactorStep";
 
 export default function RegisterPage() {
   const { register, loginWithGoogle } = useAuth();
@@ -19,6 +20,8 @@ export default function RegisterPage() {
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // "Sign up with Google" on an existing account that has two-step login.
+  const [challenge, setChallenge] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -49,11 +52,20 @@ export default function RegisterPage() {
     }
     setError(null);
     try {
-      await loginWithGoogle(idToken);
-      router.push("/");
+      const { twoFactorChallenge } = await loginWithGoogle(idToken);
+      if (twoFactorChallenge) setChallenge(twoFactorChallenge);
+      else router.push("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Google sign-in failed.");
     }
+  }
+
+  if (challenge) {
+    return (
+      <AuthLayout>
+        <TwoFactorStep challenge={challenge} onDone={() => router.push("/")} onCancel={() => setChallenge(null)} />
+      </AuthLayout>
+    );
   }
 
   return (

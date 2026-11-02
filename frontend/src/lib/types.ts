@@ -176,6 +176,9 @@ export type User = {
   is_staff: boolean;
   has_password: boolean;
   google_connected: boolean;
+  two_factor_enabled: boolean;
+  /** Staff only: whether this sign-in may use staff tools, or what's missing. null for customers. */
+  staff_access: "granted" | "setup_two_factor" | "sign_in_again" | null;
 };
 
 export interface FlashSale {

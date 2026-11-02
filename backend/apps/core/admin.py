@@ -2,11 +2,16 @@ from django.conf import settings
 from django.contrib import admin
 from django.utils.html import format_html
 
+from apps.users import admin_login
+
 admin.site.site_header = f"{settings.BUSINESS_SHORT_NAME} Admin"
 admin.site.site_title = f"{settings.BUSINESS_SHORT_NAME} Admin"
 admin.site.index_title = "Store management"
 # "View site" opens the storefront, not the API host.
 admin.site.site_url = settings.FRONTEND_URL
+# Staff sign in with a password and then a two-step login code (STAFF_REQUIRE_TWO_FACTOR).
+admin.site.login = admin_login.login
+admin.site.has_permission = admin_login.has_permission
 
 # Colours for status badges in list pages: (background, text).
 BADGE_COLOURS = {
