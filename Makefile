@@ -3,10 +3,10 @@
 
 COMPOSE = docker compose --env-file .env.prod -f docker-compose.local-prod.yml
 
-.PHONY: help up down restart logs ps admin password seed seed-clear migrate shell
+.PHONY: help up down restart logs ps admin password reset-2fa seed seed-clear migrate shell
 
 help: ## List the commands
-	@grep -E "^[a-z-]+:.*## " $(MAKEFILE_LIST) | awk -F ":.*## " '{printf "  make %-11s %s\n", $$1, $$2}'
+	@grep -E "^[a-z0-9-]+:.*## " $(MAKEFILE_LIST) | awk -F ":.*## " '{printf "  make %-11s %s\n", $$1, $$2}'
 
 up: ## Build and start everything (rerun after pulling new code)
 	$(COMPOSE) up -d --build
@@ -31,6 +31,9 @@ admin: ## Create an admin (superuser) account
 
 password: ## Change a password: make password EMAIL=you@example.com
 	$(COMPOSE) exec backend python manage.py changepassword $(EMAIL)
+
+reset-2fa: ## Turn off two-step login for a lost phone: make reset-2fa EMAIL=you@example.com
+	$(COMPOSE) exec backend python manage.py reset_two_factor $(EMAIL)
 
 seed: ## Load demo data: 36 curated + 1,000 generated products, orders, reviews, flash sales
 	$(COMPOSE) exec backend python manage.py seed_demo --force --products 1000

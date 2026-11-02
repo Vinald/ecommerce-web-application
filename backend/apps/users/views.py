@@ -8,6 +8,7 @@ from google.oauth2 import id_token as google_id_token
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
@@ -22,14 +23,52 @@ from .serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     RegisterSerializer,
+    TwoFactorCodeSerializer,
+    TwoFactorLoginSerializer,
     UserSerializer,
 )
+from . import two_factor
 from .tasks import send_password_reset_email, send_verification_email
 from .verification import read_token
 
 
+def login_response(user):
+    """Tokens for the user, or (with two-step login on) a challenge to trade for tokens plus a code."""
+    if user.two_factor_enabled:
+        return Response({"two_factor_required": True, "challenge": two_factor.make_challenge(user)})
+    return Response({**two_factor.tokens_for(user), "user": UserSerializer(user, context={"two_factor_verified": False}).data})
+
+
 class ThrottledTokenObtainPairView(TokenObtainPairView):
+    """Email + password sign-in."""
+
     throttle_classes = [AuthRateThrottle]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as exc:
+            raise InvalidToken(exc.args[0]) from exc
+        return login_response(serializer.user)
+
+
+class TwoFactorLoginView(APIView):
+    """Second step of sign-in: the challenge from the first step plus an authenticator or recovery code."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        serializer = TwoFactorLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = two_factor.read_challenge(serializer.validated_data["challenge"])
+        if user is None:
+            return Response({"detail": "Your sign-in timed out. Please sign in again."}, status=status.HTTP_400_BAD_REQUEST)
+        error = _check_code(user, serializer.validated_data["code"])
+        if error:
+            return error
+        return Response({**two_factor.tokens_for(user, two_factor=True), "user": UserSerializer(user, context={"two_factor_verified": True}).data})
 
 
 class RegisterView(generics.CreateAPIView):
@@ -103,14 +142,7 @@ class GoogleAuthView(APIView):
             if changed:
                 user.save(update_fields=sorted(changed))
 
-        refresh = RefreshToken.for_user(user)
-        return Response(
-            {
-                "access": str(refresh.access_token),
-                "refresh": str(refresh),
-                "user": UserSerializer(user).data,
-            }
-        )
+        return login_response(user)
 
 
 class MeView(generics.RetrieveUpdateAPIView):
@@ -232,7 +264,7 @@ class GoogleConnectionView(APIView):
         if payload.get("email") == request.user.email:
             request.user.email_verified = True
         request.user.save(update_fields=["google_sub", "email_verified"])
-        return Response(UserSerializer(request.user).data)
+        return Response(UserSerializer(request.user, context={"request": request}).data)
 
     def delete(self, request):
         if not request.user.has_usable_password():
@@ -241,7 +273,7 @@ class GoogleConnectionView(APIView):
             )
         request.user.google_sub = None
         request.user.save(update_fields=["google_sub"])
-        return Response(UserSerializer(request.user).data)
+        return Response(UserSerializer(request.user, context={"request": request}).data)
 
 
 class VerifyEmailView(APIView):
@@ -272,3 +304,101 @@ class ResendVerificationView(APIView):
             return Response({"detail": "Your email is already confirmed."})
         send_verification_email.delay(str(request.user.pk))
         return Response({"detail": f"We've sent a new link to {request.user.email}."})
+
+
+def _check_code(user, code, allow_recovery=True):
+    """None if the code is right, else the error Response to return."""
+    try:
+        if two_factor.check_code(user, code, allow_recovery=allow_recovery):
+            return None
+    except two_factor.TooManyAttempts:
+        return Response(
+            {"detail": "Too many wrong codes. Wait 15 minutes and try again."}, status=status.HTTP_429_TOO_MANY_REQUESTS
+        )
+    return Response({"code": ["That code isn't right. Check your authenticator app and try again."]}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class TwoFactorView(APIView):
+    """Two-step login status for the signed-in user."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        return Response({
+            "enabled": user.two_factor_enabled,
+            "recovery_codes_left": two_factor.recovery_codes_left(user) if user.two_factor_enabled else 0,
+            "required": user.is_staff and settings.STAFF_REQUIRE_TWO_FACTOR,
+        })
+
+
+class TwoFactorSetupView(APIView):
+    """Start setup: a new secret and QR code to scan. Nothing changes until a code is confirmed."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        if request.user.two_factor_enabled:
+            return Response({"detail": "Two-step login is already on."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(two_factor.start_setup(request.user))
+
+
+class TwoFactorEnableView(APIView):
+    """Finish setup with a code from the app. Returns recovery codes, and fresh tokens that count as a two-step sign-in."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        user = request.user
+        if user.two_factor_enabled:
+            return Response({"detail": "Two-step login is already on."}, status=status.HTTP_400_BAD_REQUEST)
+        if not user.totp_secret:
+            return Response({"detail": "Start the setup first."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = TwoFactorCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        error = _check_code(user, serializer.validated_data["code"], allow_recovery=False)
+        if error:
+            return error
+        codes = two_factor.enable(user)
+        return Response({
+            "recovery_codes": codes,
+            **two_factor.tokens_for(user, two_factor=True),
+            "user": UserSerializer(user, context={"two_factor_verified": True}).data,
+        })
+
+
+class TwoFactorDisableView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        user = request.user
+        if not user.two_factor_enabled:
+            return Response({"detail": "Two-step login is already off."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = TwoFactorCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        error = _check_code(user, serializer.validated_data["code"])
+        if error:
+            return error
+        two_factor.disable(user)
+        return Response(UserSerializer(user, context={"request": request}).data)
+
+
+class RecoveryCodesView(APIView):
+    """Replace the recovery codes (the old ones stop working)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+
+    def post(self, request):
+        user = request.user
+        if not user.two_factor_enabled:
+            return Response({"detail": "Turn on two-step login first."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = TwoFactorCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        error = _check_code(user, serializer.validated_data["code"], allow_recovery=False)
+        if error:
+            return error
+        return Response({"recovery_codes": two_factor.new_recovery_codes(user)})

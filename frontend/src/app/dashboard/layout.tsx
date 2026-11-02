@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { BarChart3, LayoutDashboard, Package, RotateCcw, ShoppingBasket, Store } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { StaffGate } from "@/components/staff/StaffGate";
 
 const NAV = [
   { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
@@ -15,19 +15,17 @@ const NAV = [
   { href: "/", label: "View store", Icon: Store },
 ];
 
-/** Staff-only shell for /dashboard/*. The API enforces staff access too; this just keeps customers out of the UI. */
+/** Staff-only shell for /dashboard/*. */
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
-  const router = useRouter();
+  return (
+    <StaffGate>
+      <DashboardShell>{children}</DashboardShell>
+    </StaffGate>
+  );
+}
+
+function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-
-  useEffect(() => {
-    if (loading) return;
-    if (!user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-    else if (!user.is_staff) router.replace("/");
-  }, [loading, user, router, pathname]);
-
-  if (loading || !user?.is_staff) return null;
   // The packing slip prints on its own, without the dashboard chrome.
   if (pathname.endsWith("/slip")) return <>{children}</>;
 

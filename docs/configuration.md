@@ -40,6 +40,7 @@ Never commit these files; they're gitignored. Leaving an integration's keys empt
 | `FREE_DELIVERY_THRESHOLD` | `0` (off) | Orders with a subtotal at or above this (UGX) deliver free. |
 | `LOW_STOCK_THRESHOLD` | `5` | Variants at or below this show as low stock and go in the daily email. |
 | `ADMIN_EMAIL` | empty | Gets new-order notifications and the daily low-stock email. |
+| `STAFF_REQUIRE_TWO_FACTOR` | `true` | Staff must sign in with two-step login (a code from an authenticator app) to use the dashboard, point of sale, staff API and Django admin. Set `false` only for a quick local demo. |
 
 ## Payments
 

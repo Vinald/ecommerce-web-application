@@ -7,10 +7,11 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework import generics, permissions, serializers
+from rest_framework import generics, serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from apps.core.permissions import IsStaff
 from apps.catalog.models import ProductVariant
 from apps.orders.models import Order, OrderItem
 from apps.orders.serializers import OrderSerializer
@@ -33,7 +34,7 @@ def _counted(queryset):
 
 
 @api_view(["GET"])
-@permission_classes([permissions.IsAdminUser])
+@permission_classes([IsStaff])
 def summary(request):
     now = timezone.localtime()
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -121,7 +122,7 @@ class StaffOrderListView(generics.ListAPIView):
     """Every order, newest first. ?status=pending|...|open, ?q= matches order number, email, name or phone."""
 
     serializer_class = StaffOrderListSerializer
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsStaff]
 
     def get_queryset(self):
         qs = (
@@ -163,14 +164,14 @@ class StaffOrderSerializer(OrderSerializer):
 
 class StaffOrderDetailView(generics.RetrieveAPIView):
     serializer_class = StaffOrderSerializer
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsStaff]
     queryset = Order.objects.select_related("user", "delivery_zone", "pickup_station").prefetch_related(
         "items__variant__product__images", "events"
     )
 
 
 @api_view(["POST"])
-@permission_classes([permissions.IsAdminUser])
+@permission_classes([IsStaff])
 def mark_order_paid(request, pk):
     """Staff: record a cash, pickup or bank transfer payment."""
     order = get_object_or_404(Order, pk=pk)

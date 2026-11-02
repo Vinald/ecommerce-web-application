@@ -181,6 +181,9 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@shop.example"
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
 # Variants at or below this many units show on the dashboard and in the daily low-stock email.
 LOW_STOCK_THRESHOLD = int(os.environ.get("LOW_STOCK_THRESHOLD", "5"))
+# Staff must sign in with two-step login (an authenticator-app code) to use the
+# dashboard, point of sale, staff API and Django admin.
+STAFF_REQUIRE_TWO_FACTOR = os.environ.get("STAFF_REQUIRE_TWO_FACTOR", "true").lower() == "true"
 
 # ---- Static / media ----
 STATIC_URL = "static/"

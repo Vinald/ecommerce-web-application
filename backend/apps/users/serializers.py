@@ -2,26 +2,44 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import Address, User
+from .two_factor import is_verified, staff_access
 
 
 class UserSerializer(serializers.ModelSerializer):
     has_password = serializers.SerializerMethodField()
     google_connected = serializers.SerializerMethodField()
+    staff_access = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             "id", "email", "email_verified", "first_name", "last_name", "phone_number", "is_staff", "has_password",
-            "google_connected",
+            "google_connected", "two_factor_enabled", "staff_access",
         ]
         # Email is the sign-in identity: changing it needs a verified flow, not a PATCH.
-        read_only_fields = ["id", "email", "email_verified", "is_staff"]
+        read_only_fields = ["id", "email", "email_verified", "is_staff", "two_factor_enabled"]
 
     def get_has_password(self, user):
         return user.has_usable_password()
 
     def get_google_connected(self, user):
         return bool(user.google_sub)
+
+    def get_staff_access(self, user):
+        # Login views pass two_factor_verified; elsewhere it comes from the request's token.
+        verified = self.context.get("two_factor_verified")
+        if verified is None:
+            request = self.context.get("request")
+            verified = request is not None and is_verified(request)
+        return staff_access(user, verified)
+
+
+class TwoFactorCodeSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=32, trim_whitespace=True)
+
+
+class TwoFactorLoginSerializer(TwoFactorCodeSerializer):
+    challenge = serializers.CharField(max_length=512)
 
 
 class ChangePasswordSerializer(serializers.Serializer):

@@ -8,7 +8,10 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def admin_client(client):
-    client.force_login(UserFactory(is_staff=True, is_superuser=True))
+    client.force_login(UserFactory(is_staff=True, is_superuser=True, two_factor_enabled=True))
+    session = client.session
+    session["two_factor_verified"] = True
+    session.save()
     return client
 
 

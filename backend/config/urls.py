@@ -12,6 +12,7 @@ from apps.users.views import (
     RegisterView,
     ResendVerificationView,
     ThrottledTokenObtainPairView,
+    TwoFactorLoginView,
     VerifyEmailView,
 )
 
@@ -25,6 +26,7 @@ v1_patterns = [
     path("auth/verify-email/resend/", ResendVerificationView.as_view(), name="verify_email_resend"),
     path("auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
     path("auth/token/", ThrottledTokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("auth/two-factor/", TwoFactorLoginView.as_view(), name="two_factor_login"),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("auth/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
     path("users/", include("apps.users.urls")),

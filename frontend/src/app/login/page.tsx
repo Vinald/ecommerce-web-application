@@ -6,6 +6,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { TwoFactorStep } from "@/components/auth/TwoFactorStep";
 
 function LoginForm() {
   const { login, loginWithGoogle } = useAuth();
@@ -19,14 +20,17 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Set when the account has two-step login: the password was right, now we need a code.
+  const [challenge, setChallenge] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      await login(email, password);
-      router.push(next);
+      const { twoFactorChallenge } = await login(email, password);
+      if (twoFactorChallenge) setChallenge(twoFactorChallenge);
+      else router.push(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed.");
     } finally {
@@ -37,11 +41,27 @@ function LoginForm() {
   async function handleGoogleCredential(idToken: string) {
     setError(null);
     try {
-      await loginWithGoogle(idToken);
-      router.push(next);
+      const { twoFactorChallenge } = await loginWithGoogle(idToken);
+      if (twoFactorChallenge) setChallenge(twoFactorChallenge);
+      else router.push(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Google sign-in failed.");
     }
+  }
+
+  if (challenge) {
+    return (
+      <AuthLayout>
+        <TwoFactorStep
+          challenge={challenge}
+          onDone={() => router.push(next)}
+          onCancel={() => {
+            setChallenge(null);
+            setPassword("");
+          }}
+        />
+      </AuthLayout>
+    );
   }
 
   return (
