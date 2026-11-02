@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 /** A fresh customer account for this test (through the real sign-up form). */
 export async function signUp(page: Page) {
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  const password = "E2e-Checkout-2026";
+  const password = `E2e-${crypto.randomUUID()}`; // a fresh test account each run
   await page.goto("/register");
   await page.getByLabel("First name").fill("Test");
   await page.getByLabel("Last name").fill("Shopper");
