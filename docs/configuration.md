@@ -86,7 +86,36 @@ Never commit these files; they're gitignored. Leaving an integration's keys empt
 | Variable | What it does |
 |---|---|
 | `MEDIA_URL` | Public URL for uploaded files (product photos, return photos). |
-| `USE_S3`, `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_CUSTOM_DOMAIN` | Store uploads on S3 (and serve through a CDN domain) instead of the server's disk. |
+| `USE_S3`, `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Store uploads on S3 and serve product photos through a CDN, instead of the server's disk. See [Media on S3](#media-on-s3). |
 | `SENTRY_DSN` | Send errors to Sentry. |
 | `DOMAIN`, `ACME_EMAIL` | Server deploy only: your domain and the email for Let's Encrypt certificates. |
 | `REGISTRY` | Optional image registry prefix for server deploys. |
+
+## Media on S3
+
+By default uploads live on the server's disk (`backend/mediastorage`, served by nginx at `/media/`). For a bigger catalogue, or more than one server, put them on S3 behind CloudFront:
+
+1. **Bucket:** create one in the region nearest your customers (for Uganda, `af-south-1` Cape Town or `eu-west-1`). Leave **Block public access** on for ACLs; access comes from the bucket policy below.
+2. **CDN:** create a CloudFront distribution with the bucket as origin (Origin Access Control), and an alternate domain such as `media.yourdomain.com` with a certificate. Without a CDN, use the bucket's own host (`<bucket>.s3.<region>.amazonaws.com`) as the domain below.
+3. **Bucket policy:** let CloudFront (or the public, without a CDN) read product, category and demo photos only. Return photos sit under `private/` and stay closed; the app hands out links to them that expire after an hour.
+
+   ```json
+   {"Version": "2012-10-17", "Statement": [{
+     "Effect": "Allow",
+     "Principal": {"Service": "cloudfront.amazonaws.com"},
+     "Action": "s3:GetObject",
+     "Resource": ["arn:aws:s3:::BUCKET/products/*", "arn:aws:s3:::BUCKET/categories/*", "arn:aws:s3:::BUCKET/demo/*"],
+     "Condition": {"StringEquals": {"AWS:SourceArn": "arn:aws:cloudfront::ACCOUNT_ID:distribution/DISTRIBUTION_ID"}}
+   }]}
+   ```
+
+4. **App user:** an IAM user (or instance role) with `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and `s3:ListBucket` on the bucket. Put its keys in `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+5. **Settings:** `USE_S3=true`, `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_CUSTOM_DOMAIN=media.yourdomain.com`. The frontend loads photos from that domain (the production compose file passes it to the build), so rebuild after changing it.
+6. **Move existing files** (once, before switching):
+
+   ```sh
+   aws s3 sync backend/mediastorage/ s3://BUCKET/ --exclude "returns/*"
+   aws s3 sync backend/mediastorage/returns/ s3://BUCKET/private/returns/
+   ```
+
+Uploaded files are never overwritten (a new upload gets a new name), so photos are cached for a year by browsers and the CDN.

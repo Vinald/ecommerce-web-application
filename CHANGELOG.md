@@ -6,6 +6,7 @@ Versions follow the project convention: a new phase or major feature bumps the m
 
 - **Two-step login** (#39): staff need a 6-digit code from an authenticator app (plus one-time recovery codes) to use the dashboard, point of sale, staff API and Django admin. Set up under **Account → Two-step login**; optional for customers. `STAFF_REQUIRE_TWO_FACTOR` turns the requirement off; `make reset-2fa EMAIL=…` or the admin's **Reset two-step login** action helps someone who lost their phone.
 - **Infinite scroll at scale** (#40): the shop loads further products by cursor instead of page number, so deep scrolling stays fast with a large catalog and products added meanwhile don't repeat or go missing.
+- **Media on S3** (#41): with `USE_S3=true`, product photos are served from S3 through a CDN and cached for a year; customers' return photos go in a private folder with links that expire after an hour. Setup steps in [configuration](docs/configuration.md#media-on-s3).
 
 ## v0.6.1: Email verification, one local setup, documentation
 
