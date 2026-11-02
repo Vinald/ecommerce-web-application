@@ -198,9 +198,33 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 if USE_S3:
+    # Credentials come from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (or an instance role).
     AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_STORAGE_BUCKET_NAME")
     AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME", "us-east-1")
-    AWS_S3_CUSTOM_DOMAIN = os.environ.get("AWS_S3_CUSTOM_DOMAIN")  # or CloudFront domain
+    AWS_DEFAULT_ACL = None  # access comes from the bucket policy (see docs/configuration.md), not per-file ACLs
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            # Product and category photos: public, plain URLs, through the CDN domain if set.
+            "custom_domain": os.environ.get("AWS_S3_CUSTOM_DOMAIN") or None,  # e.g. media.yourdomain.com (CloudFront)
+            "querystring_auth": False,
+            # Never replace a file: a new upload gets a new name, so browsers and the CDN can cache forever.
+            "file_overwrite": False,
+            "object_parameters": {"CacheControl": "public, max-age=31536000, immutable"},
+        },
+    }
+    STORAGES["private"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            # Customers' return photos: under private/, which the bucket policy keeps closed.
+            # Links are signed and expire, and never go through the public CDN domain.
+            "location": "private",
+            "custom_domain": None,
+            "querystring_auth": True,
+            "querystring_expire": 3600,
+            "file_overwrite": False,
+        },
+    }
 else:
     # Can be absolute (e.g. https://yourdomain.com/media/) so API image URLs
     # point at the public web server rather than whichever host made the request.

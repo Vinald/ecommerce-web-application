@@ -114,7 +114,8 @@ services:
         NEXT_PUBLIC_API_URL: http://backend:8000/api/v1
         NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
         NEXT_PUBLIC_BROWSER_API_URL: https://${DOMAIN}/api/v1
-        NEXT_PUBLIC_MEDIA_HOST: ${DOMAIN}
+        # Where product photos come from: the CDN/S3 domain when USE_S3 is on, else the site itself.
+        NEXT_PUBLIC_MEDIA_HOST: ${AWS_S3_CUSTOM_DOMAIN:-${DOMAIN}}
         NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
         NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}

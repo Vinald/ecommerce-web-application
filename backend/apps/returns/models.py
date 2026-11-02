@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import models
 
 from apps.core.models import TimeStampedModel
+from apps.core.storage import private_storage
 
 
 class ReturnRequest(TimeStampedModel):
@@ -55,10 +56,10 @@ class ReturnItem(models.Model):
 
 
 def _photo_path(instance, filename):
-    # Random names: media is served publicly, so don't use the customer's filename or anything guessable.
+    # Random names: on the server's disk media is served publicly, so don't use the customer's filename or anything guessable.
     return f"returns/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()[:5]}"
 
 
 class ReturnPhoto(models.Model):
     request = models.ForeignKey(ReturnRequest, on_delete=models.CASCADE, related_name="photos")
-    image = models.ImageField(upload_to=_photo_path)
+    image = models.ImageField(upload_to=_photo_path, storage=private_storage)
