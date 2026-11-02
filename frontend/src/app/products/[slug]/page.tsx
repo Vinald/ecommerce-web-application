@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { Product } from "@/lib/types";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,11 +41,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = product.images[0]?.image;
   return {
     title: `${product.name} | ${BUSINESS_SHORT_NAME}`,
-    description: product.description,
+    description: metaDescription(product),
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
       title: product.name,
-      description: product.description,
+      description: metaDescription(product),
       url: `/products/${product.slug}`,
       images: image ? [{ url: image, alt: product.name }] : undefined,
     },
@@ -60,6 +61,12 @@ const BUYER_TIPS = [
 
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`rounded-2xl border border-slate-200 bg-white ${className}`}>{children}</div>;
+}
+
+/** The product's own description, or a summary for products that don't have one yet. Search engines show ~160 characters. */
+function metaDescription(product: Product) {
+  const text = product.description?.trim() || `Buy ${product.name} at ${BUSINESS_SHORT_NAME}, with delivery across Uganda.`;
+  return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -79,7 +86,7 @@ export default async function ProductPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    description: product.description,
+    description: metaDescription(product),
     image: product.images.map((i) => i.image),
     sku: product.variants[0]?.sku,
     brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
@@ -162,7 +169,7 @@ export default async function ProductPage({ params }: Props) {
               <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-slate-100 pt-5">
                 {details.map((d) => (
                   <div key={d.label} className="flex flex-col-reverse">
-                    <dt className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-400">{d.label}</dt>
+                    <dt className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">{d.label}</dt>
                     <dd className="text-sm font-medium text-slate-900">
                       {d.href ? (
                         <Link href={d.href} className="text-brand-600 underline-offset-2 hover:underline">
@@ -229,7 +236,7 @@ export default async function ProductPage({ params }: Props) {
               <Image src="/images/logo-mark.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full" />
               <div className="min-w-0">
                 <p className="font-bold text-slate-900">{BUSINESS_SHORT_NAME}</p>
-                <p className="flex items-center gap-1 text-xs text-emerald-600">
+                <p className="flex items-center gap-1 text-xs text-emerald-700">
                   <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Official store · Kampala
                 </p>
               </div>

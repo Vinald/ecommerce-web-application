@@ -147,7 +147,7 @@ export function AddressBook({ onCountChange }: { onCountChange?: (count: number)
                 className={`flex flex-col rounded-xl border p-4 ${a.is_default ? "border-brand-300 ring-1 ring-brand-200" : "border-slate-200"}`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
                   <address className="flex-1 text-sm not-italic leading-relaxed text-slate-700">
                     {a.line1}
                     {a.line2 && <>, {a.line2}</>}

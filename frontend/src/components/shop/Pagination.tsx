@@ -20,7 +20,7 @@ export function Pagination({ params, page, totalPages }: { params: ShopParams; p
       )}
       {pages.map((p, i) => (
         <span key={p} className="flex items-center gap-1.5">
-          {i > 0 && p - pages[i - 1] > 1 && <span className="px-1 text-slate-400">…</span>}
+          {i > 0 && p - pages[i - 1] > 1 && <span className="px-1 text-slate-500">…</span>}
           <Link
             href={href(p)}
             aria-current={p === page ? "page" : undefined}

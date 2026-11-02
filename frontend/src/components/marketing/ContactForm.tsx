@@ -92,14 +92,14 @@ export function ContactForm() {
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-slate-700">
-            Phone <span className="font-normal text-slate-400">(optional)</span>
+            Phone <span className="font-normal text-slate-500">(optional)</span>
           </span>
           <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="e.g. 0772 123456" className={field} />
         </label>
         {(topic === "order" || topic === "delivery" || topic === "returns") && (
           <label className="block animate-fade-in">
             <span className="mb-1.5 block text-sm font-medium text-slate-700">
-              Order number <span className="font-normal text-slate-400">(optional)</span>
+              Order number <span className="font-normal text-slate-500">(optional)</span>
             </span>
             <input value={orderReference} onChange={(e) => setOrderReference(e.target.value)} placeholder="e.g. 1a2b3c4d" maxLength={40} className={field} />
           </label>

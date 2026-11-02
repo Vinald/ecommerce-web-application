@@ -68,7 +68,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
                         aria-current={active ? "page" : undefined}
                         className={`${row} ${active ? "font-semibold text-brand-700" : "text-slate-700 hover:bg-slate-50"}`}
                       >
-                        <Icon className={`h-5 w-5 ${active ? "text-brand-600" : "text-slate-400"}`} aria-hidden />
+                        <Icon className={`h-5 w-5 ${active ? "text-brand-600" : "text-slate-500"}`} aria-hidden />
                         <span className="flex-1">{label}</span>
                         <ChevronRight className="h-4 w-4 text-slate-300" aria-hidden />
                       </Link>

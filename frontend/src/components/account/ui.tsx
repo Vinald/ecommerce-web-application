@@ -50,7 +50,7 @@ export function OutlinedField({
   return (
     <div>
       {maxLength && (
-        <p className="mb-1 text-right text-[11px] text-slate-400" aria-hidden>
+        <p className="mb-1 text-right text-[11px] text-slate-500" aria-hidden>
           {value.length} / {maxLength}
         </p>
       )}
@@ -66,7 +66,7 @@ export function OutlinedField({
           maxLength={maxLength}
           className={`w-full rounded-lg border border-slate-300 bg-white px-4 pb-3 pt-3.5 text-[15px] ${trailing ? "pr-11" : ""} text-slate-900 transition-shadow focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:bg-slate-50 disabled:text-slate-500`}
         />
-        {trailing && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">{trailing}</span>}
+        {trailing && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">{trailing}</span>}
       </label>
       {hint && <p className="mt-1 px-1 text-xs text-slate-500">{hint}</p>}
     </div>

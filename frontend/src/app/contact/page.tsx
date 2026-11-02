@@ -78,7 +78,7 @@ export default function ContactPage() {
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-semibold uppercase tracking-wide text-slate-400">{title}</span>
+                    <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</span>
                     <span className="block truncate font-semibold text-slate-900">{detail}</span>
                   </span>
                 </>
@@ -104,7 +104,7 @@ export default function ContactPage() {
               <details key={q} className="group px-5 py-4 sm:px-6 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
                   {q}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden />
+                  <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">{a}</p>
               </details>

@@ -20,7 +20,7 @@ export function QuickAddButton({ product, inStock }: { product: Product; inStock
 
   if (!inStock) {
     return (
-      <span className={`${base} cursor-not-allowed bg-slate-100 text-slate-400`} aria-disabled>
+      <span className={`${base} cursor-not-allowed bg-slate-100 text-slate-500`} aria-disabled>
         Out of stock
       </span>
     );

@@ -1,0 +1,52 @@
+name: e2e
+
+# Browser tests (Playwright), accessibility checks (axe) and the Lighthouse budget,
+# against the production build running in Docker. Same steps as `make e2e`.
+on:
+  pull_request:
+    paths: ["frontend/**", "backend/**", "e2e/**", "infra/**", "docker-compose.local-prod.yml", "Makefile", ".github/workflows/e2e.yml"]
+  push:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Start the store on :8090 with demo data
+        run: make e2e-up
+
+      - name: Install test tools
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Browser and accessibility tests
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Lighthouse budget
+        working-directory: e2e
+        run: npx lhci autorun
+
+      - name: Store logs
+        if: failure()
+        run: STORE_PORT=8090 STORE_ENV_FILE=e2e/.env.e2e docker compose -p nald-e2e --env-file e2e/.env.e2e -f docker-compose.local-prod.yml logs --tail=200 backend frontend nginx
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-reports
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+            e2e/lighthouse-report/
+          if-no-files-found: ignore

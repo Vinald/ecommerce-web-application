@@ -131,6 +131,8 @@ export function Header({ categories }: { categories: Category[] }) {
             <Link
               href={user ? "/account" : "/login"}
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-slate-700 hover:bg-slate-100"
+              // The text is hidden on phones, where only the icon shows.
+              aria-label={user ? "Account" : "Sign in"}
             >
               <User className="h-5 w-5" aria-hidden />
               <span className="hidden md:inline">{user ? "Account" : "Sign in"}</span>
@@ -218,7 +220,7 @@ export function Header({ categories }: { categories: Category[] }) {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-2 py-3 text-sm">
-              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Shop</p>
+              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Shop</p>
               <Link href="/shop" className="block rounded-lg px-3 py-2.5 font-medium hover:bg-slate-50">
                 All products
               </Link>
@@ -240,7 +242,7 @@ export function Header({ categories }: { categories: Category[] }) {
                   {c.name}
                 </Link>
               ))}
-              <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Account</p>
+              <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Account</p>
               {user ? (
                 <>
                   <Link href="/account" className="block rounded-lg px-3 py-2.5 hover:bg-slate-50">
@@ -277,7 +279,7 @@ export function Header({ categories }: { categories: Category[] }) {
                   </Link>
                 </>
               )}
-              <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Help</p>
+              <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Help</p>
               <Link href="/contact" className="block rounded-lg px-3 py-2.5 hover:bg-slate-50">
                 Contact us
               </Link>

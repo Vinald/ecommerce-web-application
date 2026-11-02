@@ -27,9 +27,11 @@ const config: Config = {
           200: "#fed7aa",
           300: "#fdba74",
           400: "#fb923c",
-          500: "#f97316",
-          600: "#ea580c",
-          700: "#c2410c",
+          // 500 up are dark enough for white text and for text on white
+          // (WCAG AA, 4.5:1); the lighter shades are for tints and dark backgrounds.
+          500: "#c2410c",
+          600: "#9a3412",
+          700: "#7c2d12",
         },
       },
       fontFamily: {

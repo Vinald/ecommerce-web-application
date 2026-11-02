@@ -35,7 +35,7 @@ function FilterLink({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="border-b border-slate-100 py-4 first:pt-0 last:border-0">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{title}</h3>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</h3>
       {children}
     </div>
   );
@@ -115,7 +115,7 @@ export function ShopFilters({
               defaultValue={params.min_price ?? ""}
               className="w-full min-w-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
             />
-            <span className="text-slate-400">–</span>
+            <span className="text-slate-500">–</span>
             <input
               type="number"
               name="max_price"

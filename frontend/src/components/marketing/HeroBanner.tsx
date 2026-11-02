@@ -113,7 +113,9 @@ export function HeroBanner({
                 src={promoCategory.image}
                 alt=""
                 fill
-                sizes="(min-width: 1024px) 33vw, 50vw"
+                // In the hero, so on screen at load: fetch it first, not lazily. Full width on phones.
+                priority
+                sizes="(min-width: 1024px) 33vw, 100vw"
                 className="object-cover opacity-50 transition-transform duration-500 group-hover:scale-105"
               />
             )}

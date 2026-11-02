@@ -81,7 +81,7 @@ export function AddToCart({ product }: { product: Product }) {
           <p className="text-3xl font-extrabold tracking-tight text-slate-900">{formatPrice(unitPrice, product.currency)}</p>
           {wasPrice && (
             <>
-              <p className="text-lg text-slate-400 line-through">{formatPrice(wasPrice, product.currency)}</p>
+              <p className="text-lg text-slate-500 line-through">{formatPrice(wasPrice, product.currency)}</p>
               <span className="rounded-md bg-accent-100 px-2 py-0.5 text-sm font-semibold text-accent-700">
                 Save {formatPrice(wasPrice - unitPrice, product.currency)} (-{Math.round(((wasPrice - unitPrice) / wasPrice) * 100)}%)
               </span>
@@ -96,11 +96,11 @@ export function AddToCart({ product }: { product: Product }) {
           ) : stock <= LOW_STOCK_THRESHOLD ? (
             <span className="font-medium text-amber-600">Only {stock} left in stock</span>
           ) : (
-            <span className="flex items-center gap-1 font-medium text-emerald-600">
+            <span className="flex items-center gap-1 font-medium text-emerald-700">
               <Check className="h-4 w-4" aria-hidden /> In stock
             </span>
           )}
-          {variant && <span className="text-slate-400">· SKU {variant.sku}</span>}
+          {variant && <span className="text-slate-500">· SKU {variant.sku}</span>}
         </p>
       </div>
 
@@ -126,7 +126,7 @@ export function AddToCart({ product }: { product: Product }) {
                       selected[key] === value
                         ? "border-brand-600 bg-brand-50 text-brand-700 ring-1 ring-brand-600"
                         : "border-slate-300 bg-white text-slate-700 hover:border-brand-300"
-                    } ${soldOut ? "text-slate-400 line-through" : ""}`}
+                    } ${soldOut ? "text-slate-500 line-through" : ""}`}
                   >
                     {value}
                   </button>
@@ -160,7 +160,7 @@ export function AddToCart({ product }: { product: Product }) {
           type="button"
           onClick={handleBuyNow}
           disabled={!canBuy}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg border-2 border-brand-600 px-6 py-3 font-semibold text-brand-700 transition-all duration-150 hover:bg-brand-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400"
+          className="flex flex-1 items-center justify-center gap-2 rounded-lg border-2 border-brand-600 px-6 py-3 font-semibold text-brand-700 transition-all duration-150 hover:bg-brand-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-500"
         >
           <Zap className="h-5 w-5" aria-hidden />
           Buy now

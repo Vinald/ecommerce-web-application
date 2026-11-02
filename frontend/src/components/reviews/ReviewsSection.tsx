@@ -96,7 +96,7 @@ function ReviewItem({ review }: { review: Review }) {
         <span>·</span>
         <span>{new Date(review.created_at).toLocaleDateString("en-UG", { day: "numeric", month: "short", year: "numeric" })}</span>
         {review.verified_purchase && (
-          <span className="inline-flex items-center gap-1 font-medium text-emerald-600">
+          <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Verified purchase
           </span>
         )}

@@ -129,7 +129,7 @@ export default function DashboardReturnsPage() {
         ))}
       </div>
       {!returns ? (
-        <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-400" aria-label="Loading" />
+        <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-500" aria-label="Loading" />
       ) : returns.length === 0 ? (
         <p className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">No returns here.</p>
       ) : (

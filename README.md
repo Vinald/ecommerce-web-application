@@ -94,7 +94,14 @@ docker compose exec backend pytest
 cd frontend
 npx tsc --noEmit
 npm run lint
+
+# Browser tests: checkout on desktop and phone, accessibility (axe, WCAG 2.1 AA)
+# and the Lighthouse budget, on a throwaway copy of the store at :8090
+make e2e
+make e2e-down   # remove the copy afterwards
 ```
+
+The browser tests use their own database, so they never add test accounts or orders to your store. Reports land in `e2e/playwright-report` and `e2e/lighthouse-report`; [`e2e/lighthouserc.js`](e2e/lighthouserc.js) explains the budget.
 
 ### Environment variables
 
@@ -139,11 +146,12 @@ backend/     Django project
   templates/   branded Django admin
 frontend/    Next.js storefront (App Router): app/ pages, components/, lib/
 infra/       nginx config
+e2e/         browser tests (Playwright + axe) and the Lighthouse budget
 docs/        owner's guide, configuration, API overview
-.github/     CI workflows for backend and frontend
+.github/     CI workflows: backend, frontend, e2e
 Makefile     the production-like local stack (make help)
 ```
 
 ### CI
 
-Two GitHub Actions workflows run on push/PR: `backend-ci` (ruff + pytest against ephemeral Postgres/Redis service containers) and `frontend-ci` (ESLint + `tsc --noEmit`). Neither currently needs real secrets; tests mock out email, Google auth, and Celery tasks. If a future deploy workflow needs real credentials, add them as [GitHub Actions secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions), never as committed files.
+Three GitHub Actions workflows run on push/PR: `backend-ci` (ruff + pytest against ephemeral Postgres/Redis service containers), `frontend-ci` (ESLint + `tsc --noEmit`) and `e2e` (the production build in Docker, then Playwright checkout tests, axe accessibility checks and the Lighthouse budget; reports are attached to the run). Neither currently needs real secrets; tests mock out email, Google auth, and Celery tasks. If a future deploy workflow needs real credentials, add them as [GitHub Actions secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions), never as committed files.

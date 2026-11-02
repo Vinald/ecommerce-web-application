@@ -74,8 +74,9 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium mb-1">First name</label>
+            <label htmlFor="register-first-name" className="block text-sm font-medium mb-1">First name</label>
             <input
+            id="register-first-name"
               required
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
@@ -83,8 +84,9 @@ export default function RegisterPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Last name</label>
+            <label htmlFor="register-last-name" className="block text-sm font-medium mb-1">Last name</label>
             <input
+            id="register-last-name"
               required
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
@@ -93,8 +95,9 @@ export default function RegisterPage() {
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Email</label>
+          <label htmlFor="register-email" className="block text-sm font-medium mb-1">Email</label>
           <input
+            id="register-email"
             type="email"
             required
             value={email}
@@ -103,8 +106,9 @@ export default function RegisterPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Password</label>
+          <label htmlFor="register-password" className="block text-sm font-medium mb-1">Password</label>
           <input
+            id="register-password"
             type="password"
             required
             minLength={8}
@@ -116,8 +120,9 @@ export default function RegisterPage() {
           <p className="mt-1 text-xs text-gray-500">At least 8 characters.</p>
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Confirm password</label>
+          <label htmlFor="register-password-confirm" className="block text-sm font-medium mb-1">Confirm password</label>
           <input
+            id="register-password-confirm"
             type="password"
             required
             value={passwordConfirm}
@@ -134,7 +139,7 @@ export default function RegisterPage() {
             <p className="mt-1 text-xs text-red-600">Passwords don&apos;t match.</p>
           )}
           {passwordConfirm && passwordConfirm === password && (
-            <p className="mt-1 text-xs text-emerald-600">Passwords match.</p>
+            <p className="mt-1 text-xs text-emerald-700">Passwords match.</p>
           )}
         </div>
         <label className="flex items-start gap-2 text-sm text-gray-600">
