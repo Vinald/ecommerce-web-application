@@ -140,10 +140,18 @@ export async function searchProducts(query: string, signal?: AbortSignal): Promi
   return res.json();
 }
 
-/** One page of products for infinite scroll; `query` comes from lib/api productQuery(). */
-export async function fetchProductPage(query: string, page: number, signal?: AbortSignal): Promise<Paginated<Product>> {
+/**
+ * The next batch of products for infinite scroll; `query` comes from lib/api productQuery().
+ * `after` is a page number, or the `cursor` from the previous response's `next` link.
+ */
+export async function fetchProductPage(
+  query: string,
+  after: { page: number } | { cursor: string },
+  signal?: AbortSignal
+): Promise<Paginated<Product>> {
   const search = new URLSearchParams(query);
-  search.set("page", String(page));
+  if ("cursor" in after) search.set("cursor", after.cursor);
+  else search.set("page", String(after.page));
   const res = await fetch(`${API_URL}/catalog/products/?${search}`, { signal });
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();

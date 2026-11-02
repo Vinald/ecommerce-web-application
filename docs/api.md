@@ -30,7 +30,7 @@ The REST API lives under `/api/v1/`. Interactive docs with request and response 
 
 | Method and path | Who | What |
 |---|---|---|
-| `GET /catalog/products/` | anyone | Products. Filters: `category` (slug, includes sub-categories), `brand__slug`, `is_featured`, `min_price`, `max_price`, `in_stock`, `on_sale`, `search` (typo-tolerant), `ordering` (`price`, `-created_at`, `-rating_score`). Paginated. |
+| `GET /catalog/products/` | anyone | Products. Filters: `category` (slug, includes sub-categories), `brand__slug`, `is_featured`, `min_price`, `max_price`, `in_stock`, `on_sale`, `search` (typo-tolerant), `ordering` (`price`, `-created_at`, `-rating_score`). Paginated by `?page=N`; add `paginate=cursor` for cursor pages (follow the `next` link; used by the shop's infinite scroll; search ranked by relevance stays on page numbers). |
 | `GET /catalog/products/{slug}/` | anyone | One product with variants, images, rating and any live `flash_sale`. During a flash sale `price` is the sale price and `compare_at_price` the normal one. |
 | `GET /catalog/products/best_sellers/` | anyone | Best sellers. |
 | `GET/POST /catalog/products/{slug}/reviews/` | anyone / verified buyers | Reviews with a rating summary; buyers of delivered orders can post. |
