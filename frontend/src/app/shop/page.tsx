@@ -36,8 +36,8 @@ export default async function ShopPage({ searchParams }: Props) {
   };
   const query = productQuery(productFilters);
 
-  const [{ results: products, count }, { results: categories }, { results: brands }] = await Promise.all([
-    getProducts({ ...productFilters, page }),
+  const [{ results: products, count, next }, { results: categories }, { results: brands }] = await Promise.all([
+    getProducts({ ...productFilters, page, cursor: true }),
     getCategories(),
     getBrands(),
   ]);
@@ -153,6 +153,7 @@ export default async function ShopPage({ searchParams }: Props) {
               key={`${query}|${page}`}
               initialProducts={products}
               total={count}
+              initialNext={next}
               query={query}
               startPage={page}
               pageSize={SHOP_PAGE_SIZE}

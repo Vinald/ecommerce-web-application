@@ -44,9 +44,11 @@ export function productQuery(params?: ProductFilters) {
   return search.toString();
 }
 
-export function getProducts(params?: ProductFilters & { page?: number }) {
+/** `cursor: true` starts cursor pages (the shop's infinite scroll continues from the `next` link). */
+export function getProducts(params?: ProductFilters & { page?: number; cursor?: boolean }) {
   const search = new URLSearchParams(productQuery(params));
   if (params?.page && params.page > 1) search.set("page", String(params.page));
+  else if (params?.cursor) search.set("paginate", "cursor");
   const qs = search.toString();
   return apiFetch<Paginated<Product>>(`/catalog/products/${qs ? `?${qs}` : ""}`);
 }

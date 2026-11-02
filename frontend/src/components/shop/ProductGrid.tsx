@@ -6,41 +6,52 @@ import { fetchProductPage } from "@/lib/client-api";
 import { ProductCard } from "@/components/product/ProductCard";
 import type { Product } from "@/lib/types";
 
-const SESSION_PREFIX = "shop-grid:";
+const SESSION_PREFIX = "shop-grid:v2:"; // v2: saves a cursor, not a page number
 const MAX_RESTORED = 600; // keep sessionStorage well under its quota
 
-type Saved = { products: Product[]; nextPage: number; scrollY: number };
+/** Where the next batch starts: a cursor (normal browsing) or a page number (?page=N links, relevance search). */
+type After = { cursor: string } | { page: number } | null;
+type Saved = { products: Product[]; after: After; scrollY: number };
+
+/** The cursor in an API `next` link, or a page number when the API is paging by number. */
+function afterFrom(next: string | null, page: number): After {
+  if (!next) return null;
+  const cursor = new URL(next).searchParams.get("cursor");
+  return cursor ? { cursor } : { page: page + 1 };
+}
 
 /**
  * Infinite-scroll product grid. The server renders the first page; more
- * pages load automatically as the shopper nears the bottom. The list and
+ * pages load automatically as the shopper nears the bottom, following the
+ * API's cursor (no repeats or gaps if products are added meanwhile). The list and
  * scroll position are kept in sessionStorage so Back from a product page
  * returns to the same place. Remount (via `key`) when the filters change.
  */
 export function ProductGrid({
   initialProducts,
   total,
+  initialNext,
   query,
   startPage,
   pageSize,
 }: {
   initialProducts: Product[];
   total: number;
+  initialNext: string | null; // the first response's `next` link
   query: string; // API filter query from productQuery()
   startPage: number;
   pageSize: number;
 }) {
   const storageKey = `${SESSION_PREFIX}${query}|${startPage}`;
   const [products, setProducts] = useState(initialProducts);
-  const [nextPage, setNextPage] = useState(startPage + 1);
+  const [after, setAfter] = useState<After>(() => afterFrom(initialNext, startPage));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const sentinel = useRef<HTMLDivElement>(null);
   const pendingScroll = useRef<number | null>(null);
   const restored = useRef(false);
 
-  const lastPage = Math.max(1, Math.ceil(total / pageSize));
-  const done = nextPage > lastPage;
+  const done = after === null;
 
   // Restore the list from a previous visit (Back navigation).
   useEffect(() => {
@@ -50,7 +61,7 @@ export function ProductGrid({
         const saved: Saved = JSON.parse(raw);
         if (saved.products.length > initialProducts.length) {
           setProducts(saved.products);
-          setNextPage(saved.nextPage);
+          setAfter(saved.after);
           pendingScroll.current = saved.scrollY;
         }
       }
@@ -76,7 +87,7 @@ export function ProductGrid({
     const save = () => {
       if (!restored.current) return;
       try {
-        const data: Saved = { products: products.slice(0, MAX_RESTORED), nextPage, scrollY: window.scrollY };
+        const data: Saved = { products: products.slice(0, MAX_RESTORED), after, scrollY: window.scrollY };
         sessionStorage.setItem(storageKey, JSON.stringify(data));
       } catch {
         // quota exceeded or storage disabled: restoring is a nicety, skip it
@@ -95,25 +106,25 @@ export function ProductGrid({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pagehide", save);
     };
-  }, [products, nextPage, storageKey]);
+  }, [products, after, storageKey]);
 
   const loadMore = useCallback(async () => {
-    if (loading || done) return;
+    if (loading || after === null) return;
     setLoading(true);
     setError(false);
     try {
-      const page = await fetchProductPage(query, nextPage);
+      const page = await fetchProductPage(query, after);
       setProducts((prev) => {
         const seen = new Set(prev.map((p) => p.id));
         return [...prev, ...page.results.filter((p) => !seen.has(p.id))];
       });
-      setNextPage((n) => n + 1);
+      setAfter(afterFrom(page.next, "page" in after ? after.page : 0));
     } catch {
       setError(true);
     } finally {
       setLoading(false);
     }
-  }, [loading, done, query, nextPage]);
+  }, [loading, query, after]);
 
   // Load the next page as the sentinel approaches the viewport.
   useEffect(() => {

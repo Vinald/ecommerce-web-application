@@ -16,6 +16,7 @@ from .filters import ProductFilter, ProductSearchFilter
 from apps.core.throttling import FormRateThrottle
 
 from .models import Brand, Category, Product, Review, WishlistItem
+from .pagination import ProductCursorPagination, wants_cursor
 from .reviews import has_received
 from apps.promotions.selectors import live_flash_sales_prefetch
 
@@ -57,6 +58,16 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, ProductSearchFilter, OrderingFilter]
     filterset_class = ProductFilter
     ordering_fields = ["created_at", "price", "rating_avg", "rating_score"]
+
+    @property
+    def paginator(self):
+        # ?page=N by default (counts, shareable links); cursor pages for infinite scroll.
+        if not hasattr(self, "_paginator"):
+            if self.action == "list" and wants_cursor(self.request):
+                self._paginator = ProductCursorPagination()
+            else:
+                self._paginator = super().paginator
+        return self._paginator
 
     def get_throttles(self):
         # Only writing a review is rate limited; reading reviews never is.
