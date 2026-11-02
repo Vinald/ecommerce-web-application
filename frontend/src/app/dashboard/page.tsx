@@ -29,7 +29,7 @@ export default function DashboardPage() {
   }, []);
 
   if (error) return <p className="text-sm text-red-600">Couldn&apos;t load the dashboard. Refresh to try again.</p>;
-  if (!data) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-400" aria-label="Loading" />;
+  if (!data) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-500" aria-label="Loading" />;
 
   const open = Object.values(data.queue).reduce((a, b) => a + b, 0);
   const week = data.last_14_days.slice(-7).reduce((sum, d) => sum + d.revenue, 0);
@@ -63,7 +63,7 @@ export default function DashboardPage() {
               <li key={status}>
                 <Link href={`/dashboard/orders?status=${status}`} className="flex justify-between py-2.5 hover:text-brand-700">
                   <span>{STATUS_LABELS[status]}</span>
-                  <span className={`font-semibold ${data.queue[status] ? "text-slate-900" : "text-slate-400"}`}>{data.queue[status]}</span>
+                  <span className={`font-semibold ${data.queue[status] ? "text-slate-900" : "text-slate-500"}`}>{data.queue[status]}</span>
                 </Link>
               </li>
             ))}
@@ -109,7 +109,7 @@ export default function DashboardPage() {
             <ol className="divide-y divide-slate-100 text-sm">
               {data.best_sellers.map((b, i) => (
                 <li key={b.slug} className="flex items-center gap-3 py-2.5">
-                  <span className="w-5 text-slate-400">{i + 1}</span>
+                  <span className="w-5 text-slate-500">{i + 1}</span>
                   <Link href={`/products/${b.slug}`} className="line-clamp-1 flex-1 font-medium hover:text-brand-700">{b.product}</Link>
                   <span className="text-slate-600">{b.units} sold</span>
                 </li>

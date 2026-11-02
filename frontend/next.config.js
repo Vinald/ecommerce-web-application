@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Put <title> and the meta description in <head> for every visitor, not only for
+  // crawlers Next.js recognises, so link previews and SEO checks always see them.
+  htmlLimitedBots: /.*/,
   images: {
     // Serve images straight from the media host instead of through Next's
     // optimizer. Used by the local production stack, where the optimizer

@@ -69,8 +69,9 @@ function LoginForm() {
       <h1 className="text-2xl font-bold tracking-tight mb-6">Log in</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium mb-1">Email</label>
+          <label htmlFor="login-email" className="block text-sm font-medium mb-1">Email</label>
           <input
+            id="login-email"
             type="email"
             required
             value={email}
@@ -80,7 +81,7 @@ function LoginForm() {
         </div>
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-sm font-medium">Password</label>
+            <label htmlFor="login-password" className="block text-sm font-medium">Password</label>
             <Link
               href="/forgot-password"
               className="text-sm text-gray-500 underline hover:text-brand-600 transition-colors"
@@ -89,6 +90,7 @@ function LoginForm() {
             </Link>
           </div>
           <input
+            id="login-password"
             type="password"
             required
             value={password}

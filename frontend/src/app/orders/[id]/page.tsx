@@ -60,7 +60,7 @@ function Timeline({ order }: { order: Order }) {
             {step.state === "done" ? <Check className="h-4 w-4" aria-hidden /> : step.state === "current" ? <Clock className="h-4 w-4" aria-hidden /> : null}
           </span>
           <div className="pt-0.5">
-            <p className={`font-semibold ${step.state === "upcoming" ? "text-slate-400" : "text-slate-900"}`}>{step.label}</p>
+            <p className={`font-semibold ${step.state === "upcoming" ? "text-slate-500" : "text-slate-900"}`}>{step.label}</p>
             {step.at && step.state !== "upcoming" && <p className="text-sm text-slate-500">{when(step.at)}</p>}
           </div>
         </li>
@@ -213,7 +213,7 @@ export default function OrderDetailPage() {
               <h2 className="mb-3 text-lg font-bold">{order.delivery_method === "pickup" ? "Pickup station" : "Delivery address"}</h2>
               {order.delivery_method === "pickup" && station ? (
                 <div className="space-y-1 text-sm text-slate-700">
-                  <p className="flex items-center gap-2 font-semibold"><Store className="h-4 w-4 text-slate-400" aria-hidden />{station.name}</p>
+                  <p className="flex items-center gap-2 font-semibold"><Store className="h-4 w-4 text-slate-500" aria-hidden />{station.name}</p>
                   <p>{station.address}, {station.city}</p>
                   {station.opening_hours && <p className="text-slate-500">{station.opening_hours}</p>}
                   {station.phone && <p className="text-slate-500">{station.phone}</p>}
@@ -221,7 +221,7 @@ export default function OrderDetailPage() {
               ) : (
                 <div className="space-y-1 text-sm text-slate-700">
                   <p className="flex items-start gap-2">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
                     <span>
                       {[address.line1, address.line2, address.city, address.region, address.country].filter(Boolean).join(", ")}
                     </span>
@@ -235,7 +235,7 @@ export default function OrderDetailPage() {
               )}
               {order.contact_phone && (
                 <p className="mt-2 flex items-center gap-2 text-sm text-slate-700">
-                  <Phone className="h-4 w-4 text-slate-400" aria-hidden /> {order.contact_phone}
+                  <Phone className="h-4 w-4 text-slate-500" aria-hidden /> {order.contact_phone}
                 </p>
               )}
             </section>

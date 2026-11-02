@@ -2,8 +2,10 @@
 # `make help` lists the commands. Settings come from .env.prod (copy .env.prod.example first).
 
 COMPOSE = docker compose --env-file .env.prod -f docker-compose.local-prod.yml
+# A separate throwaway copy for the browser tests: port 8090, its own database and volumes.
+E2E = STORE_PORT=8090 docker compose -p nald-e2e --env-file e2e/.env.e2e -f docker-compose.local-prod.yml
 
-.PHONY: help up down restart logs ps admin password reset-2fa seed seed-clear migrate shell
+.PHONY: help up down restart logs ps admin password reset-2fa seed seed-clear migrate shell e2e-up e2e e2e-down
 
 help: ## List the commands
 	@grep -E "^[a-z0-9-]+:.*## " $(MAKEFILE_LIST) | awk -F ":.*## " '{printf "  make %-11s %s\n", $$1, $$2}'
@@ -46,3 +48,15 @@ migrate: ## Apply database migrations (also runs automatically on start)
 
 shell: ## Django shell
 	$(COMPOSE) exec backend python manage.py shell
+
+e2e-up: ## Start the browser-test copy on http://localhost:8090 with demo data
+	$(E2E) up -d --build --wait
+	$(E2E) restart nginx
+	$(E2E) exec -T backend python manage.py seed_demo --force --products 40
+
+e2e: e2e-up ## Run the browser tests, accessibility checks and Lighthouse budget (your store's data isn't touched)
+	cd e2e && npm ci && npx playwright install chromium && npx playwright test && npx lhci autorun
+	@echo "Reports: e2e/playwright-report and e2e/lighthouse-report. Remove the test copy with: make e2e-down"
+
+e2e-down: ## Remove the browser-test copy and its data
+	$(E2E) down -v

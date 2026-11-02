@@ -7,6 +7,8 @@
 #   docker compose -f docker-compose.local-prod.yml up --build
 #
 # For a real server with HTTPS, use docker-compose.prod.yml instead.
+# STORE_PORT (default 8080) moves it to another port; the browser tests run a
+# second copy on 8090 under its own project name (see Makefile `e2e`).
 name: nald-local-prod
 
 x-backend: &backend
@@ -18,9 +20,9 @@ x-backend: &backend
     DJANGO_SETTINGS_MODULE: config.settings.prod
     DJANGO_HTTPS: "false" # plain HTTP locally; never set this on a real server
     DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
-    CSRF_TRUSTED_ORIGINS: http://localhost:8080
-    FRONTEND_URL: http://localhost:8080
-    MEDIA_URL: http://localhost:8080/media/
+    CSRF_TRUSTED_ORIGINS: http://localhost:${STORE_PORT:-8080}
+    FRONTEND_URL: http://localhost:${STORE_PORT:-8080}
+    MEDIA_URL: http://localhost:${STORE_PORT:-8080}/media/
     POSTGRES_HOST: db
     REDIS_URL: redis://redis:6379/0
     DRF_NUM_PROXIES: "1" # nginx
@@ -73,8 +75,8 @@ services:
         # Server-side rendering talks to Django directly inside the network;
         # the browser goes through nginx on the same origin.
         NEXT_PUBLIC_API_URL: http://backend:8000/api/v1
-        NEXT_PUBLIC_SITE_URL: http://localhost:8080
-        NEXT_PUBLIC_BROWSER_API_URL: http://localhost:8080/api/v1
+        NEXT_PUBLIC_SITE_URL: http://localhost:${STORE_PORT:-8080}
+        NEXT_PUBLIC_BROWSER_API_URL: http://localhost:${STORE_PORT:-8080}/api/v1
         NEXT_PUBLIC_MEDIA_HOST: localhost
         NEXT_PUBLIC_IMAGES_UNOPTIMIZED: "true"
         NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
@@ -86,7 +88,8 @@ services:
         NEXT_PUBLIC_PLAUSIBLE_DOMAIN: ${NEXT_PUBLIC_PLAUSIBLE_DOMAIN:-}
         NEXT_PUBLIC_PLAUSIBLE_SCRIPT: ${NEXT_PUBLIC_PLAUSIBLE_SCRIPT:-}
         NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
-    image: nald-frontend:local-prod
+    # The port is baked into the build, so each port gets its own image.
+    image: nald-frontend:local-prod-${STORE_PORT:-8080}
     environment:
       HOSTNAME: 0.0.0.0
       PORT: "3000"
@@ -94,7 +97,7 @@ services:
 
   nginx:
     image: nginx:1.27-alpine
-    ports: ["8080:80"]
+    ports: ["${STORE_PORT:-8080}:80"]
     volumes:
       - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - media:/app/mediastorage:ro

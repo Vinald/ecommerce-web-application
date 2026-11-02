@@ -124,7 +124,7 @@ export default function ReportsPage() {
 
       {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
       {!report || !t ? (
-        !error && <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-400" aria-label="Loading" />
+        !error && <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-500" aria-label="Loading" />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

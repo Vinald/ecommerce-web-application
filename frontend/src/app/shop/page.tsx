@@ -18,7 +18,12 @@ type Props = { searchParams: Promise<ShopParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = await searchParams;
-  return { title: `${q ? `"${q}" | ` : ""}Shop | ${BUSINESS_SHORT_NAME}` };
+  return {
+    title: `${q ? `"${q}" | ` : ""}Shop | ${BUSINESS_SHORT_NAME}`,
+    description: q
+      ? `Results for "${q}" at ${BUSINESS_SHORT_NAME}: compare prices and order online with delivery across Uganda.`
+      : `Shop phones, electronics, fashion and home essentials at ${BUSINESS_SHORT_NAME}, with delivery across Uganda.`,
+  };
 }
 
 export default async function ShopPage({ searchParams }: Props) {

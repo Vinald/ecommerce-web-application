@@ -8,6 +8,9 @@ Versions follow the project convention: a new phase or major feature bumps the m
 - **Infinite scroll at scale** (#40): the shop loads further products by cursor instead of page number, so deep scrolling stays fast with a large catalog and products added meanwhile don't repeat or go missing.
 - **Media on S3** (#41): with `USE_S3=true`, product photos are served from S3 through a CDN and cached for a year; customers' return photos go in a private folder with links that expire after an hour. Setup steps in [configuration](docs/configuration.md#media-on-s3).
 - **Analytics** (#42): Plausible (cookie-free) or Google Analytics 4, off until `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` or `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set. Tracks product views, searches, add to cart, checkout started and orders placed with their value.
+- **Browser tests, accessibility and page-speed budget** (#43): `make e2e` and a new CI workflow run the production build on a throwaway copy (port 8090, own database). Playwright places a real order on desktop and phone, axe checks 14 pages for WCAG 2.1 AA problems, and Lighthouse enforces a budget.
+- **Accessibility fixes** found by the audit: stronger colour contrast (the orange accent is a shade darker, grey text one step darker), labelled sign-in and sign-up fields, a named account link and sort menu on phones. Every audited page now scores 100 for accessibility in Lighthouse.
+- **SEO:** the shop and every product have a meta description, sent in the page head to every visitor, and the homepage banner image loads first.
 
 ## v0.6.1: Email verification, one local setup, documentation
 

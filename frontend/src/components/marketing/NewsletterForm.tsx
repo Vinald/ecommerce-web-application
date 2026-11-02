@@ -20,7 +20,7 @@ export function NewsletterForm() {
   }
 
   if (status === "done") {
-    return <p className="text-sm text-gray-400 animate-fade-in-up">Thanks for subscribing!</p>;
+    return <p className="text-sm text-gray-500 animate-fade-in-up">Thanks for subscribing!</p>;
   }
 
   return (

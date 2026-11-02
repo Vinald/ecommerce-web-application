@@ -88,7 +88,7 @@ export default function CartPage() {
                 <button
                   type="button"
                   onClick={() => remove(item.variantId)}
-                  className="self-start rounded p-1 text-slate-400 transition-colors hover:text-red-600"
+                  className="self-start rounded p-1 text-slate-500 transition-colors hover:text-red-600"
                   aria-label={`Remove ${item.productName}`}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
@@ -128,7 +128,7 @@ export default function CartPage() {
             Proceed to checkout
           </button>
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden /> Secure, encrypted checkout
+            <ShieldCheck className="h-4 w-4 text-emerald-700" aria-hidden /> Secure, encrypted checkout
           </p>
         </aside>
       </div>

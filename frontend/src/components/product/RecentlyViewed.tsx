@@ -34,7 +34,7 @@ export function RecentlyViewed({ excludeId, className = "" }: { excludeId?: stri
   return (
     <section className={className}>
       <h2 className="mb-4 flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900">
-        <History className="h-5 w-5 text-slate-400" aria-hidden /> Recently viewed
+        <History className="h-5 w-5 text-slate-500" aria-hidden /> Recently viewed
       </h2>
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
         {items.map((p) => (

@@ -78,7 +78,7 @@ function OrderQueue() {
         <h1 className="text-2xl font-bold text-slate-900">Orders</h1>
         <label className="relative w-full sm:w-80">
           <span className="sr-only">Search orders</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -104,7 +104,7 @@ function OrderQueue() {
       </div>
 
       {!data ? (
-        <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-400" aria-label="Loading" />
+        <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-500" aria-label="Loading" />
       ) : data.results.length === 0 ? (
         <p className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">No orders here.</p>
       ) : (
@@ -165,7 +165,7 @@ function OrderQueue() {
                             {ACTION_LABELS[s]}
                           </button>
                         ))}
-                        {forward.length === 0 && <span className="text-xs text-slate-400">Done</span>}
+                        {forward.length === 0 && <span className="text-xs text-slate-500">Done</span>}
                       </div>
                     </td>
                   </tr>

@@ -295,7 +295,7 @@ export default function CheckoutPage() {
       <h1 className="mb-6 text-2xl font-bold tracking-tight sm:text-3xl">Checkout</h1>
       <form onSubmit={handlePlaceOrder} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
-          <Section step={1} title="Contact" icon={<Phone className="h-5 w-5 text-slate-400" aria-hidden />}>
+          <Section step={1} title="Contact" icon={<Phone className="h-5 w-5 text-slate-500" aria-hidden />}>
             <label className="block max-w-sm">
               <span className="mb-1.5 block text-sm font-medium text-slate-700">Phone number</span>
               <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 0772 123456" autoComplete="tel" className={input} />
@@ -303,7 +303,7 @@ export default function CheckoutPage() {
             </label>
           </Section>
 
-          <Section step={2} title="Delivery" icon={<Truck className="h-5 w-5 text-slate-400" aria-hidden />}>
+          <Section step={2} title="Delivery" icon={<Truck className="h-5 w-5 text-slate-500" aria-hidden />}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Choice selected={deliveryMethod === "delivery"} onSelect={() => setDeliveryMethod("delivery")}>
                 <span className="flex items-center gap-2 font-semibold"><Truck className="h-5 w-5 text-brand-600" aria-hidden /> Home delivery</span>
@@ -387,7 +387,7 @@ export default function CheckoutPage() {
             )}
           </Section>
 
-          <Section step={3} title="Payment" icon={<Lock className="h-5 w-5 text-slate-400" aria-hidden />}>
+          <Section step={3} title="Payment" icon={<Lock className="h-5 w-5 text-slate-500" aria-hidden />}>
             {paymentOptions.length === 0 ? (
               <p className="text-sm text-slate-500">Loading payment options…</p>
             ) : (
@@ -489,7 +489,7 @@ export default function CheckoutPage() {
               {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {submitting ? "Placing order…" : `Place order · ${formatPrice(total, currency)}`}
             </button>
-            <p className="mt-2 text-center text-xs text-slate-400">The final total is confirmed when you place the order.</p>
+            <p className="mt-2 text-center text-xs text-slate-500">The final total is confirmed when you place the order.</p>
           </section>
         </aside>
       </form>

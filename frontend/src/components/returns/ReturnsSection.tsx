@@ -155,7 +155,7 @@ export function ReturnsSection({ order, className }: { order: Order; className: 
   return (
     <section className={className}>
       <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
-        <RotateCcw className="h-5 w-5 text-slate-400" aria-hidden /> Returns
+        <RotateCcw className="h-5 w-5 text-slate-500" aria-hidden /> Returns
       </h2>
       {returns.length > 0 && (
         <ul className="mb-4 space-y-3">

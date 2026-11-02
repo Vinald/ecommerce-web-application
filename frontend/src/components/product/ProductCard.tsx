@@ -72,7 +72,7 @@ export function ProductCard({
             {formatPrice(min, product.currency)}
           </p>
           {discount && product.compare_at_price && (
-            <p className="text-xs text-slate-400 line-through">{formatPrice(product.compare_at_price, product.currency)}</p>
+            <p className="text-xs text-slate-500 line-through">{formatPrice(product.compare_at_price, product.currency)}</p>
           )}
         </div>
         <Link
@@ -90,7 +90,7 @@ export function ProductCard({
         {product.description && (
           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">{product.description}</p>
         )}
-        <p className="mt-2 flex items-center gap-1 text-xs text-slate-400">
+        <p className="mt-2 flex items-center gap-1 text-xs text-slate-500">
           <MapPin className="h-3 w-3 shrink-0" aria-hidden />
           <span className="truncate">Kampala · Delivery across Uganda</span>
         </p>

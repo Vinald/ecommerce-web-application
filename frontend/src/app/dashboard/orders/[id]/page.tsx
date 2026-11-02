@@ -49,7 +49,7 @@ export default function StaffOrderPage() {
   }
 
   if (missing) return <p className="text-sm text-slate-500">Order not found.</p>;
-  if (!order) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-400" aria-label="Loading" />;
+  if (!order) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-500" aria-label="Loading" />;
 
   const card = "rounded-2xl border border-slate-200 bg-white p-5";
   const address = order.shipping_address ?? {};

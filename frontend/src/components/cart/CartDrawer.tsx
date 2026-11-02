@@ -95,7 +95,7 @@ export function CartDrawer() {
                   <button
                     type="button"
                     onClick={() => remove(item.variantId)}
-                    className="self-start rounded p-1 text-slate-400 hover:text-red-600"
+                    className="self-start rounded p-1 text-slate-500 hover:text-red-600"
                     aria-label={`Remove ${item.productName}`}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden />

@@ -14,7 +14,7 @@ export function RevenueChart({ days }: { days: { date: string; orders: number; r
               className="rounded-t bg-brand-500 transition-colors group-hover:bg-brand-700"
               style={{ height: `${Math.max(2, (d.revenue / max) * 100)}%` }}
             />
-            <span className="mt-1 h-3 text-center text-[10px] text-slate-400">{i % labelEvery === 0 ? date.getDate() : ""}</span>
+            <span className="mt-1 h-3 text-center text-[10px] text-slate-500">{i % labelEvery === 0 ? date.getDate() : ""}</span>
             <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-xs text-white group-hover:block">
               {date.toLocaleDateString("en-UG", { day: "numeric", month: "short" })}: {formatPrice(d.revenue, "UGX")} · {d.orders} order{d.orders === 1 ? "" : "s"}
             </span>
