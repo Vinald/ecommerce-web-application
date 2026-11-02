@@ -39,7 +39,7 @@ jobs:
 
       - name: Store logs
         if: failure()
-        run: STORE_PORT=8090 docker compose -p nald-e2e --env-file e2e/.env.e2e -f docker-compose.local-prod.yml logs --tail=200 backend frontend nginx
+        run: STORE_PORT=8090 STORE_ENV_FILE=e2e/.env.e2e docker compose -p nald-e2e --env-file e2e/.env.e2e -f docker-compose.local-prod.yml logs --tail=200 backend frontend nginx
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -7,7 +7,8 @@
 #   docker compose -f docker-compose.local-prod.yml up --build
 #
 # For a real server with HTTPS, use docker-compose.prod.yml instead.
-# STORE_PORT (default 8080) moves it to another port; the browser tests run a
+# STORE_PORT (default 8080) moves it to another port and STORE_ENV_FILE (default
+# .env.prod) picks the settings file; the browser tests run a
 # second copy on 8090 under its own project name (see Makefile `e2e`).
 name: nald-local-prod
 
@@ -15,7 +16,7 @@ x-backend: &backend
   build:
     context: ./backend
   image: nald-backend:local-prod
-  env_file: .env.prod
+  env_file: ${STORE_ENV_FILE:-.env.prod}
   environment: &backend-env
     DJANGO_SETTINGS_MODULE: config.settings.prod
     DJANGO_HTTPS: "false" # plain HTTP locally; never set this on a real server
@@ -35,7 +36,7 @@ x-backend: &backend
 services:
   db:
     image: postgres:16-alpine
-    env_file: .env.prod
+    env_file: ${STORE_ENV_FILE:-.env.prod}
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-ecommerce}"]

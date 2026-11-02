@@ -3,7 +3,7 @@
 
 COMPOSE = docker compose --env-file .env.prod -f docker-compose.local-prod.yml
 # A separate throwaway copy for the browser tests: port 8090, its own database and volumes.
-E2E = STORE_PORT=8090 docker compose -p nald-e2e --env-file e2e/.env.e2e -f docker-compose.local-prod.yml
+E2E = STORE_PORT=8090 STORE_ENV_FILE=e2e/.env.e2e docker compose -p nald-e2e --env-file e2e/.env.e2e -f docker-compose.local-prod.yml
 
 .PHONY: help up down restart logs ps admin password reset-2fa seed seed-clear migrate shell e2e-up e2e e2e-down
 
