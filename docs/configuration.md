@@ -79,6 +79,8 @@ Never commit these files; they're gitignored. Leaving an integration's keys empt
 | Variable | What it does |
 |---|---|
 | `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_BUSINESS_HOURS` | Contact details shown in the header, footer, Contact page and packing slips. |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Turn on [Plausible](https://plausible.io) analytics for this domain (e.g. `yourdomain.com`). No cookies, so no consent banner. In Plausible, add the goals **Add to cart**, **Begin checkout** and **Purchase** (with revenue in UGX). Self-hosting? Point `NEXT_PUBLIC_PLAUSIBLE_SCRIPT` at your script URL. |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Or use Google Analytics 4 (`G-XXXXXXX`), which receives the standard ecommerce events `view_item`, `add_to_cart`, `begin_checkout`, `purchase` and `search`. GA4 sets cookies: mention it in your privacy policy. Set only one of the two. |
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_BROWSER_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_MEDIA_HOST` | Set by the compose files; only change them for an unusual setup. |
 
 ## Media, monitoring and server deploys

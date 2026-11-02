@@ -7,7 +7,7 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { loadStripe } from "@stripe/stripe-js";
 import { Banknote, Building2, CreditCard, Loader2, Lock, MapPin, Phone, Smartphone, Store, Tag, Truck, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useCart } from "@/context/CartContext";
+import { analyticsItem, useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import {
   apiErrorMessage,
@@ -21,6 +21,7 @@ import {
   type VoucherQuote,
 } from "@/lib/client-api";
 import { formatPrice } from "@/lib/format";
+import { track } from "@/lib/analytics";
 import { ProductImage } from "@/components/product/ProductImage";
 import type { Address, Order, Paginated, PaymentMethod } from "@/lib/types";
 
@@ -117,6 +118,14 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!authLoading && !user) router.replace("/login?next=/checkout");
   }, [authLoading, user, router]);
+
+  // Once per visit, with whatever is in the cart on arrival.
+  const [checkoutTracked, setCheckoutTracked] = useState(false);
+  useEffect(() => {
+    if (checkoutTracked || !user || items.length === 0) return;
+    track("begin_checkout", { currency: items[0].currency, value: subtotalCents, items: items.map(analyticsItem) });
+    setCheckoutTracked(true);
+  }, [checkoutTracked, user, items, subtotalCents]);
 
   useEffect(() => {
     if (!user) return;
@@ -247,6 +256,13 @@ export default function CheckoutPage() {
       return;
     }
 
+    track("purchase", {
+      transaction_id: order.id,
+      currency: order.currency,
+      value: order.total_cents,
+      payment_type: paymentMethod || undefined,
+      items: items.map(analyticsItem),
+    });
     // The order exists now; empty the cart even if starting payment fails (it can be retried from the order page).
     clear();
     try {

@@ -80,6 +80,8 @@ On **Dashboard > Returns** (tab **Needs attention**):
 
 **Dashboard > Reports:** choose 7, 30 or 90 days, this month or your own dates. You see revenue, average order, discounts, refunds and cancellations, revenue by day, and breakdowns by category, payment method and online versus in store. **Download orders (CSV)** gives a spreadsheet of every order in the period.
 
+**Visitor analytics** (where shoppers come from, which products they look at, how many reach checkout) live in Plausible or Google Analytics once one is set up; see [configuration](configuration.md). The dashboard's reports cover orders and money; analytics cover visits.
+
 ## Emails and texts customers receive
 
 | When | Email | SMS |
