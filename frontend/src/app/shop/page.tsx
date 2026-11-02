@@ -6,6 +6,7 @@ import { formatPrice } from "@/lib/format";
 import { SHOP_PAGE_SIZE, shopHref, type ShopParams } from "@/lib/shop";
 import { parentOf } from "@/lib/categories";
 import { ProductGrid } from "@/components/shop/ProductGrid";
+import { TrackEvent } from "@/components/analytics/Analytics";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { MobileFilters } from "@/components/shop/MobileFilters";
 import { SortSelect } from "@/components/shop/SortSelect";
@@ -81,6 +82,7 @@ export default async function ShopPage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+      {params.q && <TrackEvent event="search" searchTerm={params.q} />}
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },

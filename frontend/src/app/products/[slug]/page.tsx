@@ -13,6 +13,7 @@ import { ProductSection } from "@/components/product/ProductSection";
 import { ShareButton } from "@/components/product/ShareButton";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { RecentlyViewed, RecordProductView } from "@/components/product/RecentlyViewed";
+import { TrackEvent } from "@/components/analytics/Analytics";
 import { WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { Countdown } from "@/components/promotions/Countdown";
 import { SoldBar } from "@/components/promotions/SoldBar";
@@ -272,6 +273,14 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <RecordProductView product={product} />
+      <TrackEvent
+        event="view_item"
+        currency={product.currency}
+        value={product.price}
+        items={[
+          { item_id: product.id, item_name: product.name, item_category: product.category.name, price: product.price, quantity: 1 },
+        ]}
+      />
       <RecentlyViewed excludeId={product.id} className="mt-12" />
 
       {related.length > 0 && (

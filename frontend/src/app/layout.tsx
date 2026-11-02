@@ -10,6 +10,7 @@ import { getCategories } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { Providers } from "./providers";
 import { VerifyEmailBanner } from "@/components/layout/VerifyEmailBanner";
+import { Analytics } from "@/components/analytics/Analytics";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ScrollToTopButton />
           <CartDrawer />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );

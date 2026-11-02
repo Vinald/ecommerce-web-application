@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { clientFetch } from "@/lib/client-api";
+import { track, type AnalyticsItem } from "@/lib/analytics";
 
 export type CartItem = {
   variantId: string;
@@ -15,6 +16,18 @@ export type CartItem = {
   attributes: Record<string, string>;
   quantity: number;
 };
+
+/** A cart line in the shape analytics expects (prices are whole UGX). */
+export function analyticsItem(item: CartItem): AnalyticsItem {
+  return {
+    item_id: item.productSlug,
+    item_name: item.productName,
+    item_category: item.categorySlug ?? undefined,
+    item_variant: Object.values(item.attributes).join(" / ") || undefined,
+    price: item.unitPriceCents,
+    quantity: item.quantity,
+  };
+}
 
 type CartContextValue = {
   items: CartItem[];
@@ -95,6 +108,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
     // Show the cart drawer as confirmation of what was just added.
     setDrawerOpen(true);
+    track("add_to_cart", {
+      currency: item.currency,
+      value: item.unitPriceCents * quantity,
+      items: [analyticsItem({ ...item, quantity })],
+    });
   }
 
   function updateQuantity(variantId: string, quantity: number) {
