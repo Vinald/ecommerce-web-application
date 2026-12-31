@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { RevenueChart } from "@/components/dashboard/RevenueChart";
@@ -65,13 +65,17 @@ export default function ReportsPage() {
   const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
 
-  const load = useCallback(() => {
+  useEffect(() => {
+    // Changing From then To fires two requests; drop the older one if it lands last.
+    let stale = false;
     setError(null);
     fetchSalesReport(from, to)
-      .then(setReport)
-      .catch((err) => setError(apiErrorMessage(err) ?? "Couldn't load the report."));
+      .then((r) => !stale && setReport(r))
+      .catch((err) => !stale && setError(apiErrorMessage(err) ?? "Couldn't load the report."));
+    return () => {
+      stale = true;
+    };
   }, [from, to]);
-  useEffect(() => load(), [load]);
 
   async function download() {
     setDownloading(true);
